@@ -1,0 +1,247 @@
+/* DO NOT CHANGE */
+@import "tailwindcss";
+@import "tw-animate-css";
+@custom-variant dark (&:is(.dark *));
+
+/* DO NOT CHANGE */
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-adom-deep: var(--adom-deep);
+  --color-adom-moss: var(--adom-moss);
+  --color-adom-rind: var(--adom-rind);
+  --color-adom-amber: var(--adom-amber);
+  --font-display: var(--font-sans);
+}
+
+/* CHANGE VALUES FOR THEME — Adom: green backpack / trail expedition */
+@theme inline {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --radius: 0.9rem;
+  /* warm canvas paper */
+  --background: oklch(0.975 0.014 105);
+  --foreground: oklch(0.26 0.035 145);
+  --card: oklch(0.993 0.008 105);
+  --card-foreground: oklch(0.26 0.035 145);
+  --popover: oklch(0.993 0.008 105);
+  --popover-foreground: oklch(0.26 0.035 145);
+  /* deep forest green — the backpack canvas */
+  --primary: oklch(0.475 0.113 155);
+  --primary-foreground: oklch(0.985 0.01 120);
+  /* light moss tint for chips / secondary surfaces */
+  --secondary: oklch(0.929 0.033 140);
+  --secondary-foreground: oklch(0.36 0.075 152);
+  --muted: oklch(0.94 0.018 110);
+  --muted-foreground: oklch(0.475 0.03 140);
+  --accent: oklch(0.9 0.06 135);
+  --accent-foreground: oklch(0.33 0.08 152);
+  --destructive: oklch(0.577 0.215 27.3);
+  --border: oklch(0.885 0.028 130);
+  --input: oklch(0.905 0.025 130);
+  --ring: oklch(0.55 0.11 152);
+  --chart-1: oklch(0.475 0.113 155);
+  --chart-2: oklch(0.72 0.14 95);
+  --chart-3: oklch(0.64 0.11 185);
+  --chart-4: oklch(0.62 0.16 40);
+  --chart-5: oklch(0.55 0.1 300);
+  --sidebar: oklch(0.4 0.085 152);
+  --sidebar-foreground: oklch(0.93 0.03 130);
+  --sidebar-primary: oklch(0.985 0.01 120);
+  --sidebar-primary-foreground: oklch(0.4 0.085 152);
+  --sidebar-accent: oklch(0.465 0.09 152);
+  --sidebar-accent-foreground: oklch(0.95 0.02 130);
+  --sidebar-border: oklch(0.52 0.085 152);
+  --sidebar-ring: oklch(0.7 0.1 145);
+
+  /* Adom brand extras (used via arbitrary values / components) */
+  --adom-deep: oklch(0.325 0.075 152);
+  --adom-moss: oklch(0.65 0.13 145);
+  --adom-rind: oklch(0.74 0.135 75);
+  /* straps / buckles leather tan */
+  --adom-amber: oklch(0.66 0.145 65);
+}
+
+.dark {
+  /* night-camp: deep pine */
+  --background: oklch(0.185 0.035 152);
+  --foreground: oklch(0.945 0.02 120);
+  --card: oklch(0.225 0.045 152);
+  --card-foreground: oklch(0.945 0.02 120);
+  --popover: oklch(0.225 0.045 152);
+  --popover-foreground: oklch(0.945 0.02 120);
+  --primary: oklch(0.735 0.14 148);
+  --primary-foreground: oklch(0.2 0.05 152);
+  --secondary: oklch(0.28 0.05 152);
+  --secondary-foreground: oklch(0.92 0.03 130);
+  --muted: oklch(0.265 0.04 152);
+  --muted-foreground: oklch(0.7 0.035 135);
+  --accent: oklch(0.32 0.06 148);
+  --accent-foreground: oklch(0.93 0.03 130);
+  --destructive: oklch(0.65 0.19 25);
+  --border: oklch(0.32 0.045 150);
+  --input: oklch(0.34 0.045 150);
+  --ring: oklch(0.6 0.11 150);
+  --chart-1: oklch(0.735 0.14 148);
+  --chart-2: oklch(0.75 0.14 95);
+  --chart-3: oklch(0.7 0.11 185);
+  --chart-4: oklch(0.68 0.15 40);
+  --chart-5: oklch(0.65 0.1 300);
+  --sidebar: oklch(0.16 0.03 152);
+  --sidebar-foreground: oklch(0.93 0.025 130);
+  --sidebar-primary: oklch(0.735 0.14 148);
+  --sidebar-primary-foreground: oklch(0.2 0.05 152);
+  --sidebar-accent: oklch(0.24 0.04 152);
+  --sidebar-accent-foreground: oklch(0.93 0.025 130);
+  --sidebar-border: oklch(0.3 0.04 152);
+  --sidebar-ring: oklch(0.55 0.1 150);
+
+  --adom-deep: oklch(0.145 0.03 152);
+  --adom-moss: oklch(0.6 0.12 145);
+  --adom-rind: oklch(0.7 0.12 75);
+  --adom-amber: oklch(0.68 0.13 65);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not([disabled]),
+  [role="button"]:not([disabled]) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--adom-moss);
+    color: white;
+  }
+}
+
+@layer utilities {
+  /* topo contour backdrop used on hero + auth sections */
+  .adom-topo {
+    background-image: radial-gradient(
+        circle at 20% 30%,
+        transparent 24px,
+        color-mix(in oklab, var(--adom-moss) 16%, transparent) 24px,
+        color-mix(in oklab, var(--adom-moss) 16%, transparent) 25px,
+        transparent 25px
+      ),
+      radial-gradient(
+        circle at 60% 10%,
+        transparent 40px,
+        color-mix(in oklab, var(--adom-moss) 12%, transparent) 40px,
+        color-mix(in oklab, var(--adom-moss) 12%, transparent) 41px,
+        transparent 41px
+      ),
+      radial-gradient(
+        circle at 85% 60%,
+        transparent 56px,
+        color-mix(in oklab, var(--adom-moss) 14%, transparent) 56px,
+        color-mix(in oklab, var(--adom-moss) 14%, transparent) 57px,
+        transparent 57px
+      );
+    background-size: 220px 220px, 220px 220px, 220px 220px;
+  }
+  .adom-trail-grid {
+    background-image: linear-gradient(
+        color-mix(in oklab, var(--adom-moss) 10%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--adom-moss) 10%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 44px 44px;
+  }
+  .adom-stitch {
+    border-style: dashed;
+  }
+  .adom-text-gradient {
+    background: linear-gradient(
+      92deg,
+      var(--primary) 0%,
+      var(--adom-moss) 55%,
+      var(--adom-amber) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* canvas texture on big brand surfaces */
+  .adom-canvas {
+    background-image: repeating-linear-gradient(
+      45deg,
+      color-mix(in oklab, white 4%, transparent) 0 2px,
+      transparent 2px 6px
+    );
+  }
+}
+
+/* Outfit display font */
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/outfit/v11/QGYvz_MVcBeNP4NJuktqQ4E.woff2)
+    format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/outfit/v11/QGYvz_MVcBeNP4NJuKf0RaY.woff2)
+    format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+20C0-20FF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
