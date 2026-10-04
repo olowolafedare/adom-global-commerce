@@ -1,4 +1,4 @@
-// Adom shared domain helpers — categories, money, order lifecycle.
+// Adom shared domain helpers — categories, money, order lifecycle and seed catalog.
 
 import type { LucideIcon } from "lucide-react";
 import {
