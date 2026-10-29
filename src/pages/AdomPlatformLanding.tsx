@@ -26,7 +26,7 @@ export default function AdomLanding() {
   const [error, setError] = useState("");
   const [userEmail, setUserEmail] = useState<string | null>(null);
 
-  useMemo(() => {
+  useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUserEmail(data.user?.email ?? null));
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUserEmail(session?.user?.email ?? null));
     return () => listener.subscription.unsubscribe();
