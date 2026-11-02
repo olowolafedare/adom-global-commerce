@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import {supabase} from "@/lib/supabase";
+import XedruoIdentityGate from "@/components/XedruoIdentityGate";
 import { Search, ShoppingBag, Store, Truck, MapPin, Heart, Plus, LogIn, Package, UserCircle2 } from "lucide-react";
-
-const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL || "https://ydhgxyklucrcqmivtvcu.supabase.co",
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_SBS-hnI6lAOdi5UnrLu2HA_GlvG0_av",
-  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } }
-);
 
 const categories = ["All", "Phones & Electronics", "Fashion", "Home", "Beauty", "Food & Groceries", "Vehicles", "Services"];
 const products = [
@@ -53,7 +48,7 @@ export default function AdomLanding() {
 
   const logout = async () => { await supabase.auth.signOut(); setUserEmail(null); };
 
-  return <div className="min-h-screen bg-slate-50 text-slate-900">
+  return <div className="min-h-screen bg-slate-50 text-slate-900"><XedruoIdentityGate/>
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex min-h-16 max-w-7xl items-center gap-5 px-4 py-3 lg:px-8">
         <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="text-2xl font-black tracking-tight text-emerald-700">ADOM</button>
