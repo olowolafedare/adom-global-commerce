@@ -28,6 +28,8 @@ export type ApiConfig = {
   freeDeliveryFrom: number;
 };
 
+export type ApiCategory = { id: string; label: string; product_count?: number };
+
 export class ApiError extends Error {
   status: number;
 
@@ -76,6 +78,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   config: () => request<ApiConfig>("/api/config"),
 
+  categories: () => request<{ categories: ApiCategory[]; source?: "database" | "bundled" }>("/api/categories"),
+
   me: () => request<{ user: ApiUser | null }>("/api/auth/me"),
 
   login: (body: { email: string; password: string }) =>
@@ -122,6 +126,19 @@ export const api = {
     }
     return result;
   },
+
+  cart: () => request<{ items: { id: string; qty: number }[] }>("/api/cart"),
+
+  saveCart: (items: { id: string; qty: number }[]) =>
+    request<{ ok: boolean }>("/api/cart", { method: "PUT", body: JSON.stringify({ items }) }),
+
+  addresses: () => request<{ addresses: {
+    id: string; label: string; recipient: string | null; phone: string | null;
+    address: string; city: string; region: string | null; country_code: string; is_default: boolean;
+  }[] }>("/api/addresses"),
+
+  saveAddress: (body: { label?: string; address: string; city: string; phone?: string; region?: string; countryCode?: string; isDefault?: boolean }) =>
+    request<{ address: { id: string } }>("/api/addresses", { method: "POST", body: JSON.stringify(body) }),
 
   createOrder: (body: {
     items: { id: string; qty: number }[];
