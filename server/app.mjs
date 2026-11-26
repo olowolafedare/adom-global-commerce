@@ -8,7 +8,7 @@ import {
   hasDatabase,
   mapProduct,
   sql,
-} from "./db.mjs";
+} from "../packages/database/client/index.mjs";
 import {
   SESSION_COOKIE,
   SESSION_DAYS,
