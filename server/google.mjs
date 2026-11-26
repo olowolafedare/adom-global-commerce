@@ -1,4 +1,4 @@
-import { HttpError } from "./db.mjs";
+import { HttpError } from "../packages/database/client/index.mjs";
 
 /**
  * Verifies a Google credential (ID token) or OAuth access token with Google.
