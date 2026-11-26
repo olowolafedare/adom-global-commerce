@@ -34,12 +34,12 @@ export function hashToken(token, env) {
   return crypto.createHmac("sha256", pepper).update(token).digest("hex");
 }
 
-export function sessionCookieOptions() {
+export function sessionCookieOptions(env) {
   return {
     httpOnly: true,
     sameSite: "Lax",
     path: "/",
-    secure: process.env.NODE_ENV === "production",
+    secure: env?.NODE_ENV === "production" || env?.RUNTIME_TARGET === "cloudflare" || (typeof process !== "undefined" && process.env.NODE_ENV === "production"),
     maxAge: SESSION_MAX_AGE,
   };
 }
