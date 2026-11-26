@@ -249,6 +249,27 @@ app.post("/api/auth/logout", async (c) => {
 
 /* --------------------------------- products --------------------------------- */
 
+app.get("/api/categories", async (c) => {
+  if (!hasDatabase(c.env)) {
+    return c.json({ categories: catalogue.categories.filter((item) => item.id !== "all"), source: "bundled" });
+  }
+  const rows = await database(c).query(
+    `SELECT c.slug AS id, c.name AS label, count(p.id)::int AS product_count
+       FROM categories c LEFT JOIN products p ON p.category_slug = c.slug AND p.status = 'published'
+      WHERE c.is_active = TRUE GROUP BY c.slug ORDER BY c.position, c.name`,
+  );
+  return c.json({ categories: rows, source: "database" });
+});
+
+const PRODUCT_SELECT = `SELECT p.id, p.name, p.category_slug AS category, p.seller, p.location,
+       pv.price, pv.compare_at_price AS old_price, p.badge, p.icon,
+       (SELECT pi.url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.position LIMIT 1) AS image,
+       p.rating, p.reviews, COALESCE(i.quantity-i.reserved,0)::int AS stock,
+       p.express, p.blurb, p.specs
+  FROM products p
+  JOIN product_variants pv ON pv.product_id=p.id AND pv.is_default=TRUE AND pv.is_available=TRUE
+  JOIN inventory i ON i.variant_id=pv.id`;
+
 app.get("/api/products", async (c) => {
   if (!hasDatabase(c.env)) {
     return c.json({ products: catalogue.products, source: "bundled" });
@@ -260,25 +281,57 @@ app.get("/api/products", async (c) => {
   const category = c.req.query("category");
   if (category && category !== "all") {
     params.push(category);
-    conditions.push(`category = $${params.length}`);
+    conditions.push(`p.category_slug = $${params.length}`);
   }
 
   const search = c.req.query("q")?.trim();
   if (search) {
     params.push(`%${search}%`);
     conditions.push(
-      `(name ILIKE $${params.length} OR seller ILIKE $${params.length} OR category ILIKE $${params.length})`,
+      `(p.name ILIKE $${params.length} OR p.seller ILIKE $${params.length} OR p.category_slug ILIKE $${params.length})`,
     );
   }
 
-  if (c.req.query("express") === "1") conditions.push(`express = TRUE`);
+  if (c.req.query("express") === "1") conditions.push(`p.express = TRUE`);
+  conditions.push(`p.status = 'published'`);
 
   const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
   const rows = await database(c).query(
-    `SELECT * FROM products ${where} ORDER BY created_at ASC, id ASC`,
+    `${PRODUCT_SELECT} ${where} ORDER BY p.created_at ASC, p.id ASC`,
     params,
   );
   return c.json({ products: rows.map(mapProduct), source: "database" });
+});
+
+app.get("/api/products/:id", async (c) => {
+  if (!hasDatabase(c.env)) {
+    const product = catalogue.products.find((item) => item.id === c.req.param("id"));
+    if (!product) throw new HttpError(404, "Product not found.");
+    return c.json({ product, source: "bundled" });
+  }
+  const rows = await database(c).query(
+    `${PRODUCT_SELECT} WHERE p.id=$1 AND p.status='published' LIMIT 1`,
+    [c.req.param("id")],
+  );
+  if (!rows.length) throw new HttpError(404, "Product not found.");
+  return c.json({ product: mapProduct(rows[0]), source: "database" });
+});
+
+app.get("/api/inventory/:productId", async (c) => {
+  if (!hasDatabase(c.env)) {
+    const product = catalogue.products.find((item) => item.id === c.req.param("productId"));
+    if (!product) throw new HttpError(404, "Product not found.");
+    return c.json({ productId: product.id, available: product.stock, source: "bundled" });
+  }
+  const rows = await database(c).query(
+    `SELECT p.id AS product_id, COALESCE(i.quantity-i.reserved,0)::int AS available
+       FROM products p JOIN product_variants v ON v.product_id=p.id AND v.is_default
+       JOIN inventory i ON i.variant_id=v.id
+      WHERE p.id=$1 AND p.status='published'`,
+    [c.req.param("productId")],
+  );
+  if (!rows.length) throw new HttpError(404, "Product not found.");
+  return c.json({ ...rows[0], source: "database" });
 });
 
 /* ---------------------------------- orders ---------------------------------- */
