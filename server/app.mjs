@@ -537,14 +537,26 @@ app.post("/api/payments/events", async (c) => {
       [provider,eventId,transactionRef,type],
     );
     if (!eventRows.length) return { duplicate: true };
+    let nextOrderStatus = transition.order;
     if (type === "payment.refunded") {
       const payments = await tx.query("SELECT * FROM payments WHERE transaction_ref=$1 AND order_id=$2 FOR UPDATE",[transactionRef,order.id]);
       if (!payments.length) throw new HttpError(404,"Payment record was not found for this refund.");
+      if (!["succeeded", "partially_refunded"].includes(payments[0].status)) throw new HttpError(409,"Only a successful payment can be refunded.");
       const refundAmount = Number(event.amount);
       if (!Number.isFinite(refundAmount) || refundAmount <= 0 || refundAmount > Number(payments[0].amount)) throw new HttpError(400,"Refund amount is invalid.");
+      const refunded = await tx.query(
+        "SELECT COALESCE(sum(amount),0)::numeric AS total FROM refunds WHERE payment_id=$1 AND status='succeeded'",
+        [payments[0].id],
+      );
+      const refundedTotal = Number(refunded[0].total) + refundAmount;
+      if (refundedTotal > Number(payments[0].amount)) {
+        throw new HttpError(409, "Refund amount exceeds the remaining paid balance.");
+      }
       const refundRef = String(event.refundRef ?? eventId).slice(0,200);
       await tx.query("INSERT INTO refunds(payment_id,refund_ref,amount,status) VALUES($1,$2,$3,'succeeded') ON CONFLICT(refund_ref) DO NOTHING",[payments[0].id,refundRef,refundAmount]);
-      await tx.query("UPDATE payments SET status='refunded',updated_at=now() WHERE id=$1",[payments[0].id]);
+      const fullyRefunded = refundedTotal === Number(payments[0].amount);
+      await tx.query("UPDATE payments SET status=$2,updated_at=now() WHERE id=$1",[payments[0].id,fullyRefunded?"refunded":"partially_refunded"]);
+      if (!fullyRefunded) nextOrderStatus = order.status;
     } else {
       const amount = Number(event.amount);
       const currency = String(event.currency ?? "").toUpperCase();
@@ -555,10 +567,10 @@ app.post("/api/payments/events", async (c) => {
          ON CONFLICT(transaction_ref) DO UPDATE SET status=EXCLUDED.status,provider_reference=EXCLUDED.provider_reference,updated_at=now()`,
         [order.id,provider,transactionRef,transition.payment,amount,currency,String(event.providerReference??"").slice(0,200)||null]);
     }
-    if (order.status !== transition.order) {
-      await tx.query("UPDATE orders SET status=$2,updated_at=now() WHERE id=$1",[order.id,transition.order]);
+    if (order.status !== nextOrderStatus) {
+      await tx.query("UPDATE orders SET status=$2,updated_at=now() WHERE id=$1",[order.id,nextOrderStatus]);
       await tx.query("INSERT INTO order_status_history(order_id,from_status,to_status,note) VALUES($1,$2,$3,$4)",
-        [order.id,order.status,transition.order,"Payment provider event"]);
+        [order.id,order.status,nextOrderStatus,"Payment provider event"]);
     }
     return { duplicate: false };
   });
