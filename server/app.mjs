@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
@@ -334,129 +333,166 @@ app.get("/api/inventory/:productId", async (c) => {
   return c.json({ ...rows[0], source: "database" });
 });
 
-/* ---------------------------------- orders ---------------------------------- */
+async function ensureCustomer(tx, user) {
+  const rows = await tx.query(
+    `INSERT INTO customers(auth_subject,email,name) VALUES($1,$2,$3)
+     ON CONFLICT(auth_subject) DO UPDATE SET email=EXCLUDED.email,
+       name=COALESCE(EXCLUDED.name,customers.name),updated_at=now() RETURNING id`,
+    [String(user.id), user.email, user.name ?? null],
+  );
+  return rows[0].id;
+}
 
-app.post("/api/orders", async (c) => {
+app.get("/api/cart", async (c) => {
+  const user = await requireUser(c);
+  const items = await database(c).query(
+    `SELECT p.id,ci.quantity AS qty FROM carts ca
+       JOIN customers cu ON cu.id=ca.customer_id JOIN cart_items ci ON ci.cart_id=ca.id
+       JOIN product_variants v ON v.id=ci.variant_id JOIN products p ON p.id=v.product_id
+      WHERE cu.auth_subject=$1 ORDER BY ci.updated_at`, [String(user.id)]);
+  return c.json({ items });
+});
+
+app.put("/api/cart", async (c) => {
   const user = await requireUser(c);
   const body = await readJson(c);
-
-  const address = String(body.address ?? "").trim();
-  const city = String(body.city ?? "").trim() || null;
-  const phone = String(body.phone ?? "").trim() || null;
-  if (address.length < 8) throw new HttpError(400, "Add a delivery address with street and area.");
-  if (address.length > 400) throw new HttpError(400, "That delivery address is too long.");
-
-  const rawItems = Array.isArray(body.items) ? body.items : [];
-  if (!rawItems.length) throw new HttpError(400, "Your cart is empty.");
-  if (rawItems.length > 20) throw new HttpError(400, "Too many different items in one order.");
-
+  if (!Array.isArray(body.items) || body.items.length > 20) throw new HttpError(400,"Cart must contain at most 20 product lines.");
   const wanted = new Map();
-  for (const item of rawItems) {
-    const id = String(item?.id ?? "");
-    const qty = Number(item?.qty ?? 0);
-    if (!id || !Number.isFinite(qty) || qty < 1 || qty > 20) {
-      throw new HttpError(400, "One of the cart items has an invalid quantity.");
-    }
-    wanted.set(id, Math.min(20, (wanted.get(id) ?? 0) + Math.floor(qty)));
+  for (const item of body.items) {
+    const id = String(item?.id ?? ""), qty = Number(item?.qty);
+    if (!id || !Number.isSafeInteger(qty) || qty < 1 || qty > 20) throw new HttpError(400,"A cart item has an invalid product or quantity.");
+    wanted.set(id,qty);
   }
-
-  const placeholders = [...wanted.keys()].map((_, index) => `$${index + 1}`).join(", ");
-  const rows = await database(c).query(
-    `SELECT * FROM products WHERE id IN (${placeholders})`,
-    [...wanted.keys()],
-  );
-  if (!rows.length) throw new HttpError(400, "Those products are no longer available.");
-
-  const items = rows.map((row) => {
-    const qty = wanted.get(row.id) ?? 1;
-    return {
-      id: row.id,
-      name: row.name,
-      image: row.image,
-      qty,
-      price: Number(row.price),
-      lineTotal: Number(row.price) * qty,
-    };
+  await database(c).transaction(async (tx) => {
+    const customerId = await ensureCustomer(tx,user);
+    const cart = (await tx.query(`INSERT INTO carts(customer_id) VALUES($1) ON CONFLICT(customer_id) DO UPDATE SET updated_at=now() RETURNING id`,[customerId]))[0];
+    await tx.query("DELETE FROM cart_items WHERE cart_id=$1",[cart.id]);
+    if (!wanted.size) return;
+    const variants = await tx.query(
+      `SELECT p.id,v.id AS variant_id,COALESCE(i.quantity-i.reserved,0)::int AS stock
+         FROM products p JOIN product_variants v ON v.product_id=p.id AND v.is_default AND v.is_available
+         JOIN inventory i ON i.variant_id=v.id WHERE p.id=ANY($1::text[]) AND p.status='published'
+         FOR UPDATE OF i`, [[...wanted.keys()]]);
+    if (variants.length !== wanted.size) throw new HttpError(409,"A product in your cart is no longer available.");
+    for (const item of variants) {
+      const qty=wanted.get(item.id);
+      if (qty>item.stock) throw new HttpError(409,"A product in your cart no longer has enough stock.");
+      await tx.query("INSERT INTO cart_items(cart_id,variant_id,quantity) VALUES($1,$2,$3)",[cart.id,item.variant_id,qty]);
+    }
   });
-
-  const subtotal = Math.round(items.reduce((sum, item) => sum + item.lineTotal, 0) * 100) / 100;
-  const freeFrom = Number(catalogue.freeDeliveryFrom ?? 0);
-  const deliveryFee = subtotal >= freeFrom ? 0 : Number(catalogue.deliveryFee ?? 0);
-  const total = Math.round((subtotal + deliveryFee) * 100) / 100;
-  const ref = `AD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-
-  const inserted = await database(c).query(
-    `INSERT INTO orders
-       (ref, user_id, email, items, subtotal, delivery_fee, total, currency, address, city, phone, status)
-     VALUES ($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,$10,$11,'placed')
-     RETURNING id, ref, subtotal, delivery_fee, total, currency, status, created_at`,
-    [
-      ref,
-      user.id,
-      user.email,
-      JSON.stringify(items),
-      subtotal,
-      deliveryFee,
-      total,
-      catalogue.currency,
-      address,
-      city,
-      phone,
-    ],
-  );
-
-  const order = inserted[0];
-  await Promise.all(
-    items.map((item) =>
-      database(c).query(`UPDATE products SET stock = GREATEST(stock - $2, 0) WHERE id = $1`, [
-        item.id,
-        item.qty,
-      ]),
-    ),
-  );
-
-  return c.json(
-    {
-      order: {
-        id: order.id,
-        ref: order.ref,
-        items,
-        subtotal: Number(order.subtotal),
-        deliveryFee: Number(order.delivery_fee),
-        total: Number(order.total),
-        currency: order.currency,
-        status: order.status,
-        createdAt: order.created_at,
-      },
-    },
-    201,
-  );
+  return c.json({ok:true});
 });
 
-app.get("/api/orders", async (c) => {
-  const user = await requireUser(c);
-  const rows = await database(c).query(
-    `SELECT id, ref, items, subtotal, delivery_fee, total, currency, status, address, city, created_at
-       FROM orders WHERE user_id = $1 ORDER BY created_at DESC LIMIT 20`,
-    [user.id],
-  );
-  return c.json({
-    orders: rows.map((row) => ({
-      id: row.id,
-      ref: row.ref,
-      items: row.items,
-      subtotal: Number(row.subtotal),
-      deliveryFee: Number(row.delivery_fee),
-      total: Number(row.total),
-      currency: row.currency,
-      status: row.status,
-      address: row.address,
-      city: row.city,
-      createdAt: row.created_at,
-    })),
-  });
+app.get("/api/addresses", async (c) => {
+  const user=await requireUser(c);
+  const addresses=await database(c).query(
+    `SELECT a.id,a.label,a.recipient,a.phone,a.address,a.city,a.region,a.country_code,a.is_default
+       FROM customer_addresses a JOIN customers cu ON cu.id=a.customer_id
+      WHERE cu.auth_subject=$1 ORDER BY a.is_default DESC,a.created_at DESC`,[String(user.id)]);
+  return c.json({addresses});
 });
 
+app.post("/api/addresses", async (c) => {
+  const user=await requireUser(c), body=await readJson(c);
+  const address=String(body.address??"").trim(), city=String(body.city??"").trim();
+  const phone=String(body.phone??"").trim()||null, isDefault=Boolean(body.isDefault);
+  if(address.length<8||address.length>400||!city||city.length>100) throw new HttpError(400,"Enter a valid delivery address and city.");
+  const result=await database(c).transaction(async(tx)=>{
+    const customerId=await ensureCustomer(tx,user);
+    if(isDefault) await tx.query("UPDATE customer_addresses SET is_default=FALSE WHERE customer_id=$1",[customerId]);
+    return tx.query(
+      `INSERT INTO customer_addresses(customer_id,label,recipient,phone,address,city,region,country_code,is_default)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)
+       RETURNING id,label,recipient,phone,address,city,region,country_code,is_default`,
+      [customerId,String(body.label??"Delivery address").slice(0,80),user.name??null,phone,address,city,
+       String(body.region??"").slice(0,100)||null,String(body.countryCode??"NG").toUpperCase().slice(0,2),isDefault]);
+  });
+  return c.json({address:result[0]},201);
+});
+
+app.delete("/api/addresses/:id",async(c)=>{
+  const user=await requireUser(c);
+  const rows=await database(c).query(
+    `DELETE FROM customer_addresses a USING customers cu WHERE a.customer_id=cu.id
+      AND cu.auth_subject=$1 AND a.id=$2 RETURNING a.id`,[String(user.id),c.req.param("id")]);
+  if(!rows.length) throw new HttpError(404,"Address not found.");
+  return c.json({ok:true});
+});
+
+app.post("/api/orders",async(c)=>{
+  const user=await requireUser(c), body=await readJson(c);
+  const address=String(body.address??"").trim(),city=String(body.city??"").trim(),phone=String(body.phone??"").trim()||null;
+  if(address.length<8||address.length>400) throw new HttpError(400,"Enter a valid delivery address.");
+  if(!city||city.length>100) throw new HttpError(400,"Enter a valid delivery city.");
+  const raw=Array.isArray(body.items)?body.items:[];
+  if(!raw.length) throw new HttpError(400,"Your cart is empty.");
+  if(raw.length>20) throw new HttpError(400,"Too many different items in one order.");
+  const wanted=new Map();
+  for(const item of raw){
+    const id=String(item?.id??""),qty=Number(item?.qty);
+    if(!id||!Number.isSafeInteger(qty)||qty<1||qty>20) throw new HttpError(400,"A cart item has an invalid quantity.");
+    wanted.set(id,Math.min(20,(wanted.get(id)??0)+qty));
+  }
+  const order=await database(c).transaction(async(tx)=>{
+    const customerId=await ensureCustomer(tx,user),ids=[...wanted.keys()];
+    const products=await tx.query(
+      `SELECT p.id,p.name,v.id AS variant_id,v.sku,v.price,
+         (SELECT pi.url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.position LIMIT 1) AS image,
+         COALESCE(i.quantity-i.reserved,0)::int AS stock
+       FROM products p JOIN product_variants v ON v.product_id=p.id AND v.is_default AND v.is_available
+       JOIN inventory i ON i.variant_id=v.id WHERE p.id=ANY($1::text[]) AND p.status='published'
+       FOR UPDATE OF i`,[ids]);
+    if(products.length!==ids.length) throw new HttpError(409,"A product is no longer available.");
+    const items=products.map((p)=>{
+      const qty=wanted.get(p.id);
+      if(qty>p.stock) throw new HttpError(409,`${p.name} does not have enough stock.`);
+      const price=Number(p.price);
+      return {id:p.id,variantId:p.variant_id,sku:p.sku,name:p.name,image:p.image,qty,price,lineTotal:price*qty};
+    });
+    const subtotal=Math.round(items.reduce((sum,item)=>sum+item.lineTotal,0)*100)/100;
+    const configs=await tx.query("SELECT value FROM store_settings WHERE key='delivery'");
+    const config=configs[0]?.value??{};
+    const freeFrom=Number(config.freeDeliveryFrom??catalogue.freeDeliveryFrom);
+    const deliveryFee=subtotal>=freeFrom?0:Number(config.deliveryFee??catalogue.deliveryFee);
+    const total=Math.round((subtotal+deliveryFee)*100)/100;
+    const ref=`AD-${globalThis.crypto.randomUUID().slice(0,8).toUpperCase()}`;
+    const created=(await tx.query(
+      `INSERT INTO orders(ref,customer_id,address,city,phone,subtotal,delivery_fee,total,currency,status)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'placed')
+       RETURNING id,ref,subtotal,delivery_fee,total,currency,status,created_at`,
+      [ref,customerId,address,city,phone,subtotal,deliveryFee,total,config.currency??catalogue.currency]))[0];
+    await tx.query("INSERT INTO order_status_history(order_id,to_status,note) VALUES($1,'placed','Order created')",[created.id]);
+    for(const item of items){
+      await tx.query(
+        `INSERT INTO order_items(order_id,product_id,variant_id,sku,product_name,image_url,quantity,unit_price,line_total)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+        [created.id,item.id,item.variantId,item.sku,item.name,item.image,item.qty,item.price,item.lineTotal]);
+      await tx.query("UPDATE inventory SET quantity=quantity-$2,updated_at=now() WHERE variant_id=$1",[item.variantId,item.qty]);
+      await tx.query("INSERT INTO inventory_movements(variant_id,quantity_change,reason,reference) VALUES($1,$2,'order',$3)",[item.variantId,-item.qty,ref]);
+    }
+    return {...created,items};
+  });
+  return c.json({order:{id:order.id,ref:order.ref,
+    items:order.items.map(({id,name,image,qty,price,lineTotal})=>({id,name,image,qty,price,lineTotal})),
+    subtotal:Number(order.subtotal),deliveryFee:Number(order.delivery_fee),total:Number(order.total),
+    currency:order.currency,status:order.status,createdAt:order.created_at}},201);
+});
+
+app.get("/api/orders",async(c)=>{
+  const user=await requireUser(c);
+  const rows=await database(c).query(
+    `SELECT o.id,o.ref,o.subtotal,o.delivery_fee,o.total,o.currency,o.status,o.address,o.city,o.created_at
+       FROM orders o JOIN customers cu ON cu.id=o.customer_id WHERE cu.auth_subject=$1
+       ORDER BY o.created_at DESC LIMIT 20`,[String(user.id)]);
+  const orders=await Promise.all(rows.map(async(row)=>{
+    const items=await database(c).query(
+      `SELECT product_id AS id,product_name AS name,image_url AS image,quantity AS qty,
+              unit_price AS price,line_total AS "lineTotal" FROM order_items WHERE order_id=$1 ORDER BY id`,[row.id]);
+    return {id:row.id,ref:row.ref,items,subtotal:Number(row.subtotal),deliveryFee:Number(row.delivery_fee),
+      total:Number(row.total),currency:row.currency,status:row.status,createdAt:row.created_at};
+  }));
+  return c.json({orders});
+});
 /* --------------------------------- errors ---------------------------------- */
 
 app.notFound((c) =>
@@ -469,7 +505,7 @@ app.onError((error, c) => {
   if (error instanceof HttpError) {
     return c.json({ error: error.message }, error.status);
   }
-  console.error("[adom-api]", error);
+  console.error("[adom-api] request failed", error?.name ?? "Error");
   return c.json({ error: "Something went wrong on our side. Please try again." }, 500);
 });
 
