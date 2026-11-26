@@ -5,7 +5,7 @@ import { HttpError } from "./db.mjs";
  * tokeninfo validates the token signature server-side, so the browser can never
  * invent an identity — we only trust what Google returns for our client id.
  */
-export async function verifyGoogleIdentity({ credential, accessToken }) {
+export async function verifyGoogleIdentity({ credential, accessToken, expectedClient }) {
   const field = credential ? "id_token" : "access_token";
   const token = credential || accessToken;
   if (typeof token !== "string" || token.length < 20) {
@@ -27,7 +27,6 @@ export async function verifyGoogleIdentity({ credential, accessToken }) {
     throw new HttpError(401, "Google rejected this sign-in. Please try again.");
   }
 
-  const expectedClient = process.env.GOOGLE_CLIENT_ID;
   if (expectedClient && payload.aud && payload.aud !== expectedClient) {
     throw new HttpError(401, "This Google client is not allowed to sign in to Adom.");
   }
