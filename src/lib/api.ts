@@ -66,6 +66,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     );
   }
 
+  if (payload === null || typeof payload !== "object") {
+    throw new ApiError(response.status, "The Adom service returned an invalid response. Please try again.");
+  }
+
   return payload as T;
 }
 
@@ -94,15 +98,19 @@ export const api = {
 
   logout: () => request<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
 
-  products: (params?: { category?: string; q?: string; express?: boolean }) => {
+  products: async (params?: { category?: string; q?: string; express?: boolean }) => {
     const search = new URLSearchParams();
     if (params?.category && params.category !== "all") search.set("category", params.category);
     if (params?.q) search.set("q", params.q);
     if (params?.express) search.set("express", "1");
     const query = search.toString();
-    return request<{ products: Product[]; source?: "database" | "bundled" }>(
+    const result = await request<{ products: Product[]; source?: "database" | "bundled" }>(
       `/api/products${query ? `?${query}` : ""}`,
     );
+    if (!Array.isArray(result.products)) {
+      throw new ApiError(502, "The Adom service returned an invalid catalogue. Showing the saved catalogue instead.");
+    }
+    return result;
   },
 
   createOrder: (body: {
