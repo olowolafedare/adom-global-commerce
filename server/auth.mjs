@@ -30,7 +30,11 @@ export function createSessionToken() {
 
 /** Tokens are stored hashed, so a database leak cannot be replayed as a session. */
 export function hashToken(token, env) {
-  const pepper = env?.SESSION_SECRET ?? (typeof process !== "undefined" ? process.env.SESSION_SECRET : undefined) ?? "adom-local-development";
+  const runtime = env ?? (typeof process !== "undefined" ? process.env : undefined) ?? {};
+  const pepper = runtime.SESSION_SECRET ?? (runtime.NODE_ENV === "production" || runtime.RUNTIME_TARGET === "cloudflare"
+    ? null
+    : "adom-local-development");
+  if (!pepper) throw new Error("SESSION_SECRET must be configured for deployed authentication.");
   return crypto.createHmac("sha256", pepper).update(token).digest("hex");
 }
 
