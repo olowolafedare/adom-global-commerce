@@ -1,0 +1,155 @@
+import type { Product } from "./catalog";
+
+export type ApiUser = {
+  id: string;
+  email: string;
+  name: string | null;
+  avatarUrl: string | null;
+  provider: "email" | "google" | string;
+  createdAt: string | null;
+};
+
+export type ApiOrder = {
+  id: string;
+  ref: string;
+  items: { id: string; name: string; image: string | null; qty: number; price: number; lineTotal: number }[];
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+  currency: string;
+  status: string;
+  createdAt: string;
+};
+
+export type ApiConfig = {
+  googleClientId: string | null;
+  currency: string;
+  deliveryFee: number;
+  freeDeliveryFrom: number;
+};
+
+export type ApiCategory = { id: string; label: string; product_count?: number };
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${BASE}${path}`, {
+      ...init,
+      credentials: "include",
+      headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    });
+  } catch {
+    throw new ApiError(
+      0,
+      "Can't reach the Adom service. Start it with `npm run dev:api` and try again.",
+    );
+  }
+
+  const payload = (await response.json().catch(() => null)) as
+    | (Record<string, unknown> & { error?: string })
+    | null;
+
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      payload?.error ?? `Request failed (${response.status}). Please try again.`,
+    );
+  }
+
+  if (payload === null || typeof payload !== "object") {
+    throw new ApiError(response.status, "The Adom service returned an invalid response. Please try again.");
+  }
+
+  return payload as T;
+}
+
+export const api = {
+  config: () => request<ApiConfig>("/api/config"),
+
+  categories: () => request<{ categories: ApiCategory[]; source?: "database" | "bundled" }>("/api/categories"),
+
+  me: () => request<{ user: ApiUser | null }>("/api/auth/me"),
+
+  login: (body: { email: string; password: string }) =>
+    request<{ user: ApiUser }>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  register: (body: { name?: string; email: string; password: string }) =>
+    request<{ user: ApiUser }>("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  google: (body: { accessToken?: string; credential?: string }) =>
+    request<{ user: ApiUser }>("/api/auth/google", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  logout: () => request<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
+
+  products: async (params?: { category?: string; q?: string; express?: boolean }) => {
+    const search = new URLSearchParams();
+    if (params?.category && params.category !== "all") search.set("category", params.category);
+    if (params?.q) search.set("q", params.q);
+    if (params?.express) search.set("express", "1");
+    const query = search.toString();
+    const result = await request<{ products: Product[]; source?: "database" | "bundled" }>(
+      `/api/products${query ? `?${query}` : ""}`,
+    );
+    if (
+      !Array.isArray(result.products) ||
+      !result.products.every(
+        (product) =>
+          product &&
+          typeof product.id === "string" &&
+          typeof product.name === "string" &&
+          typeof product.price === "number" &&
+          typeof product.category === "string",
+      )
+    ) {
+      throw new ApiError(502, "The Adom service returned an invalid catalogue. Showing the saved catalogue instead.");
+    }
+    return result;
+  },
+
+  cart: () => request<{ items: { id: string; qty: number }[] }>("/api/cart"),
+
+  saveCart: (items: { id: string; qty: number }[]) =>
+    request<{ ok: boolean }>("/api/cart", { method: "PUT", body: JSON.stringify({ items }) }),
+
+  addresses: () => request<{ addresses: {
+    id: string; label: string; recipient: string | null; phone: string | null;
+    address: string; city: string; region: string | null; country_code: string; is_default: boolean;
+  }[] }>("/api/addresses"),
+
+  saveAddress: (body: { label?: string; address: string; city: string; phone?: string; region?: string; countryCode?: string; isDefault?: boolean }) =>
+    request<{ address: { id: string } }>("/api/addresses", { method: "POST", body: JSON.stringify(body) }),
+
+  createOrder: (body: {
+    items: { id: string; qty: number }[];
+    address: string;
+    city?: string;
+    phone?: string;
+  }) =>
+    request<{ order: ApiOrder }>("/api/orders", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  orders: () => request<{ orders: ApiOrder[] }>("/api/orders"),
+};
