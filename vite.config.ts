@@ -96,6 +96,13 @@ export default defineConfig({
     // Bind to all interfaces so the browser runtime's server-ready event fires.
     host: true,
     port: 5173,
+    proxy: {
+      // The Node/Neon API runs next to Vite and is reached same-origin in dev.
+      "/api": {
+        target: process.env.API_PROXY_TARGET ?? "http://127.0.0.1:8787",
+        changeOrigin: true,
+      },
+    },
     // Keep HMR on, but disable full-screen error overlay
     hmr: {
       overlay: false,

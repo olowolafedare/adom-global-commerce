@@ -1,0 +1,120 @@
+import type { Product } from "./catalog";
+
+export type ApiUser = {
+  id: string;
+  email: string;
+  name: string | null;
+  avatarUrl: string | null;
+  provider: "email" | "google" | string;
+  createdAt: string | null;
+};
+
+export type ApiOrder = {
+  id: string;
+  ref: string;
+  items: { id: string; name: string; image: string | null; qty: number; price: number; lineTotal: number }[];
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+  currency: string;
+  status: string;
+  createdAt: string;
+};
+
+export type ApiConfig = {
+  googleClientId: string | null;
+  currency: string;
+  deliveryFee: number;
+  freeDeliveryFrom: number;
+};
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${BASE}${path}`, {
+      ...init,
+      credentials: "include",
+      headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    });
+  } catch {
+    throw new ApiError(
+      0,
+      "Can't reach the Adom service. Start it with `npm run dev:api` and try again.",
+    );
+  }
+
+  const payload = (await response.json().catch(() => null)) as
+    | (Record<string, unknown> & { error?: string })
+    | null;
+
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      payload?.error ?? `Request failed (${response.status}). Please try again.`,
+    );
+  }
+
+  return payload as T;
+}
+
+export const api = {
+  config: () => request<ApiConfig>("/api/config"),
+
+  me: () => request<{ user: ApiUser | null }>("/api/auth/me"),
+
+  login: (body: { email: string; password: string }) =>
+    request<{ user: ApiUser }>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  register: (body: { name?: string; email: string; password: string }) =>
+    request<{ user: ApiUser }>("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  google: (body: { accessToken?: string; credential?: string }) =>
+    request<{ user: ApiUser }>("/api/auth/google", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  logout: () => request<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
+
+  products: (params?: { category?: string; q?: string; express?: boolean }) => {
+    const search = new URLSearchParams();
+    if (params?.category && params.category !== "all") search.set("category", params.category);
+    if (params?.q) search.set("q", params.q);
+    if (params?.express) search.set("express", "1");
+    const query = search.toString();
+    return request<{ products: Product[]; source?: "database" | "bundled" }>(
+      `/api/products${query ? `?${query}` : ""}`,
+    );
+  },
+
+  createOrder: (body: {
+    items: { id: string; qty: number }[];
+    address: string;
+    city?: string;
+    phone?: string;
+  }) =>
+    request<{ order: ApiOrder }>("/api/orders", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  orders: () => request<{ orders: ApiOrder[] }>("/api/orders"),
+};
