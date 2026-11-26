@@ -75,9 +75,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
   const [authLoading, setAuthLoading] = useState(true);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("signin");
-  const [googleClientId, setGoogleClientId] = useState<string | null>(
-    (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) || null,
-  );
+  const [googleClientId, setGoogleClientId] = useState<string | null>(null);
   const [cart, setCart] = useState<CartLine[]>(readCart);
   const [cartOpen, setCartOpen] = useState(false);
   const [lastOrder, setLastOrder] = useState<ApiOrder | null>(null);
