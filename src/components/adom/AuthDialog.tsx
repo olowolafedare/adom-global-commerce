@@ -211,26 +211,30 @@ export function AuthDialog() {
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={handleGoogle}
-              disabled={busy !== null}
-              className={cn(
-                "mt-6 flex h-[52px] w-full items-center justify-center gap-3 rounded-[14px] border border-[#047857]/12 bg-white text-[16px] font-semibold text-[#0F172A] shadow-[0_2px_10px_-6px_rgba(15,23,42,0.25)] transition hover:-translate-y-px hover:border-[#047857]/25 hover:bg-white/70 active:translate-y-0 active:scale-[0.995] disabled:opacity-60",
-                focusRing,
-              )}
-            >
-              {busy === "google" ? <Loader2 className="size-4 animate-spin" /> : <GoogleMark />}
-              Continue with Google
-            </button>
+            {googleClientId && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleGoogle}
+                  disabled={busy !== null}
+                  className={cn(
+                    "mt-6 flex h-[52px] w-full items-center justify-center gap-3 rounded-[14px] border border-[#047857]/12 bg-white text-[16px] font-semibold text-[#0F172A] shadow-[0_2px_10px_-6px_rgba(15,23,42,0.25)] transition hover:-translate-y-px hover:border-[#047857]/25 hover:bg-white/70 active:translate-y-0 active:scale-[0.995] disabled:opacity-60",
+                    focusRing,
+                  )}
+                >
+                  {busy === "google" ? <Loader2 className="size-4 animate-spin" /> : <GoogleMark />}
+                  Continue with Google
+                </button>
 
-            <div className="my-6 flex items-center gap-3">
-              <span className="h-px flex-1 bg-[#047857]/10" />
-              <span className="text-[11.5px] font-semibold uppercase tracking-[0.22em] text-slate-500">
-                or use email
-              </span>
-              <span className="h-px flex-1 bg-[#047857]/10" />
-            </div>
+                <div className="my-6 flex items-center gap-3">
+                  <span className="h-px flex-1 bg-[#047857]/10" />
+                  <span className="text-[11.5px] font-semibold uppercase tracking-[0.22em] text-slate-500">
+                    or use email
+                  </span>
+                  <span className="h-px flex-1 bg-[#047857]/10" />
+                </div>
+              </>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-3.5">
               <AnimatePresence initial={false}>
