@@ -1,6 +1,7 @@
 import { HttpError } from "../packages/database/client/index.mjs";
 
 /**
+
  * Verifies a Google credential (ID token) or OAuth access token with Google.
  * tokeninfo validates the token signature server-side, so the browser can never
  * invent an identity — we only trust what Google returns for our client id.
