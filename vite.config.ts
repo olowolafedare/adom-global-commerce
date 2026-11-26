@@ -8,6 +8,7 @@ import { defineConfig } from "vite";
 export default defineConfig({
   // Keep the storefront in apps/web while Vercel continues using the repo root.
   root: path.resolve(__dirname, "apps/web"),
+  envDir: __dirname,
   plugins: [react(), vlyPlugin(), tailwindcss()],
   resolve: {
     alias: {
