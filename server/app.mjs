@@ -129,7 +129,7 @@ async function startSession(c, user) {
     `INSERT INTO sessions (user_id, token_hash, expires_at) VALUES ($1, $2, $3)`,
     [user.id, hashToken(token, c.env), expires.toISOString()],
   );
-  setCookie(c, SESSION_COOKIE, token, sessionCookieOptions());
+  setCookie(c, SESSION_COOKIE, token, sessionCookieOptions(c.env));
   return publicUser(user);
 }
 
@@ -492,6 +492,77 @@ app.get("/api/orders",async(c)=>{
       total:Number(row.total),currency:row.currency,status:row.status,createdAt:row.created_at};
   }));
   return c.json({orders});
+});
+
+async function verifyWebhookSignature(raw, signature, secret) {
+  if (!secret || !/^(?:sha256=)?[a-f0-9]{64}$/i.test(signature ?? "")) return false;
+  const key = await globalThis.crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  const digest = new Uint8Array(await globalThis.crypto.subtle.sign("HMAC", key, new TextEncoder().encode(raw)));
+  const expected = [...digest].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const received = signature.replace(/^sha256=/i, "").toLowerCase();
+  let mismatch = expected.length ^ received.length;
+  for (let i = 0; i < expected.length; i++) mismatch |= expected.charCodeAt(i) ^ (received.charCodeAt(i) || 0);
+  return mismatch === 0;
+}
+
+app.post("/api/payments/events", async (c) => {
+  const raw = await c.req.text();
+  if (raw.length > 64_000) throw new HttpError(413, "Payment event is too large.");
+  if (!(await verifyWebhookSignature(raw, c.req.header("x-adom-signature"), setting(c.env, "PAYMENT_WEBHOOK_SECRET")))) {
+    throw new HttpError(401, "Payment event signature is invalid.");
+  }
+  let event;
+  try { event = JSON.parse(raw); } catch { throw new HttpError(400, "Payment event must be valid JSON."); }
+  const { provider, eventId, type, transactionRef, orderRef } = event ?? {};
+  if (![provider,eventId,type,transactionRef,orderRef].every((value) => typeof value === "string" && value.length > 0 && value.length <= 200)) {
+    throw new HttpError(400, "Payment event is missing required identifiers.");
+  }
+  const transitions = {
+    "payment.succeeded": { payment: "succeeded", order: "confirmed" },
+    "payment.failed": { payment: "failed", order: "payment_failed" },
+    "payment.refunded": { payment: "refunded", order: "refunded" },
+  };
+  const transition = transitions[type];
+  if (!transition) throw new HttpError(400, "Unsupported payment event type.");
+
+  const result = await database(c).transaction(async (tx) => {
+    const orders = await tx.query("SELECT * FROM orders WHERE ref=$1 FOR UPDATE", [orderRef]);
+    if (!orders.length) throw new HttpError(404, "Payment order was not found.");
+    const order = orders[0];
+    const eventRows = await tx.query(
+      `INSERT INTO payment_events(provider,event_id,transaction_ref,event_type)
+       VALUES($1,$2,$3,$4) ON CONFLICT(provider,event_id) DO NOTHING RETURNING id`,
+      [provider,eventId,transactionRef,type],
+    );
+    if (!eventRows.length) return { duplicate: true };
+    if (type === "payment.refunded") {
+      const payments = await tx.query("SELECT * FROM payments WHERE transaction_ref=$1 AND order_id=$2 FOR UPDATE",[transactionRef,order.id]);
+      if (!payments.length) throw new HttpError(404,"Payment record was not found for this refund.");
+      const refundAmount = Number(event.amount);
+      if (!Number.isFinite(refundAmount) || refundAmount <= 0 || refundAmount > Number(payments[0].amount)) throw new HttpError(400,"Refund amount is invalid.");
+      const refundRef = String(event.refundRef ?? eventId).slice(0,200);
+      await tx.query("INSERT INTO refunds(payment_id,refund_ref,amount,status) VALUES($1,$2,$3,'succeeded') ON CONFLICT(refund_ref) DO NOTHING",[payments[0].id,refundRef,refundAmount]);
+      await tx.query("UPDATE payments SET status='refunded',updated_at=now() WHERE id=$1",[payments[0].id]);
+    } else {
+      const amount = Number(event.amount);
+      const currency = String(event.currency ?? "").toUpperCase();
+      if (!Number.isFinite(amount) || amount !== Number(order.total) || currency !== order.currency.trim()) throw new HttpError(400,"Payment amount or currency does not match the order.");
+      await tx.query(
+        `INSERT INTO payments(order_id,provider,transaction_ref,status,amount,currency,provider_reference)
+         VALUES($1,$2,$3,$4,$5,$6,$7)
+         ON CONFLICT(transaction_ref) DO UPDATE SET status=EXCLUDED.status,provider_reference=EXCLUDED.provider_reference,updated_at=now()`,
+        [order.id,provider,transactionRef,transition.payment,amount,currency,String(event.providerReference??"").slice(0,200)||null]);
+    }
+    if (order.status !== transition.order) {
+      await tx.query("UPDATE orders SET status=$2,updated_at=now() WHERE id=$1",[order.id,transition.order]);
+      await tx.query("INSERT INTO order_status_history(order_id,from_status,to_status,note) VALUES($1,$2,$3,$4)",
+        [order.id,order.status,transition.order,"Payment provider event"]);
+    }
+    return { duplicate: false };
+  });
+  return c.json({ ok: true, ...result });
 });
 /* --------------------------------- errors ---------------------------------- */
 
