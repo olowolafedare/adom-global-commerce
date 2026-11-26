@@ -107,7 +107,17 @@ export const api = {
     const result = await request<{ products: Product[]; source?: "database" | "bundled" }>(
       `/api/products${query ? `?${query}` : ""}`,
     );
-    if (!Array.isArray(result.products)) {
+    if (
+      !Array.isArray(result.products) ||
+      !result.products.every(
+        (product) =>
+          product &&
+          typeof product.id === "string" &&
+          typeof product.name === "string" &&
+          typeof product.price === "number" &&
+          typeof product.category === "string",
+      )
+    ) {
       throw new ApiError(502, "The Adom service returned an invalid catalogue. Showing the saved catalogue instead.");
     }
     return result;
