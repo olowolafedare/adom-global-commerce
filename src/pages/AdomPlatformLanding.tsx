@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 
 import { AdomProvider, useAdom } from "@/context/adom";
-import { api } from "@/lib/api";
+import { api, type ApiCategory } from "@/lib/api";
 import {
   CATEGORY_LIST,
   FREE_DELIVERY_FROM,
@@ -134,24 +134,26 @@ function StatsBand() {
 /* -------------------------------- catalogue -------------------------------- */
 
 function Catalogue() {
-  const [products, setProducts] = useState<Product[]>(PRODUCT_CATALOGUE);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<ApiCategory[]>(CATEGORY_LIST.filter((item) => item.id !== "all"));
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
   const [expressOnly, setExpressOnly] = useState(false);
-  const [live, setLive] = useState(false);
+  const [catalogueState, setCatalogueState] = useState<"loading" | "database" | "preview" | "error">("loading");
 
   useEffect(() => {
     let alive = true;
-    api
-      .products()
-      .then((result) => {
-        if (!alive) return;
-        if (result.products.length) setProducts(result.products);
-        setLive(result.source === "database");
-      })
-      .catch(() => {
-        /* Fall back to the bundled catalogue when the API is offline. */
-      });
+    Promise.allSettled([api.products(), api.categories()]).then(([productResult, categoryResult]) => {
+      if (!alive) return;
+      if (categoryResult.status === "fulfilled") setCategories(categoryResult.value.categories);
+      if (productResult.status === "fulfilled") {
+        setProducts(productResult.value.products);
+        setCatalogueState(productResult.value.source === "database" ? "database" : "preview");
+      } else {
+        setProducts(PRODUCT_CATALOGUE);
+        setCatalogueState("error");
+      }
+    });
     return () => {
       alive = false;
     };
@@ -197,10 +199,13 @@ function Catalogue() {
             <span
               className={cn(
                 "size-1.5 rounded-full",
-                live ? "animate-pulse bg-emerald-500" : "bg-[#047857]/25",
+                catalogueState === "database" ? "animate-pulse bg-emerald-500" : "bg-[#047857]/25",
               )}
             />
-            {live ? "Live catalogue Â· Neon" : "Catalogue preview Â· connect Neon"}
+            {catalogueState === "loading" && "Loading catalogue…"}
+            {catalogueState === "database" && "Live catalogue · Neon"}
+            {catalogueState === "preview" && "Catalogue preview · local sample"}
+            {catalogueState === "error" && "Preview · catalogue service unavailable"}
             <span className="mx-1 h-3 w-px bg-[#047857]/15" />
             {products.length} products
           </div>
@@ -208,7 +213,7 @@ function Catalogue() {
 
         <Reveal delay={0.08} className="mt-8">
           <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(104px,1fr))]">
-            {CATEGORY_LIST.filter(
+            {[{ id: "all", label: "All" }, ...categories].filter(
               (item) => item.id === "all" || (counts.get(item.id) ?? 0) > 0,
             ).map((item) => {
               const Icon = CATEGORY_ICONS[item.id] ?? LayoutGrid;
@@ -313,7 +318,11 @@ function Catalogue() {
               Nothing on this trail yet
             </h3>
             <p className="mt-1.5 max-w-[280px] text-[14.5px] text-slate-600">
-              Try another search or clear the filters â€” the full catalogue is one tap away.
+              {catalogueState === "loading"
+                ? "The catalogue is loading. Products will appear here when ready."
+                : catalogueState === "database" && products.length === 0
+                  ? "There are no published products yet. Please check back soon."
+                  : "Try another search or clear the filters — the full catalogue is one tap away."}
             </p>
             <button
               type="button"
