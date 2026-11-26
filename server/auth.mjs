@@ -29,8 +29,8 @@ export function createSessionToken() {
 }
 
 /** Tokens are stored hashed, so a database leak cannot be replayed as a session. */
-export function hashToken(token) {
-  const pepper = process.env.SESSION_SECRET || "adom-local-development";
+export function hashToken(token, env) {
+  const pepper = env?.SESSION_SECRET ?? (typeof process !== "undefined" ? process.env.SESSION_SECRET : undefined) ?? "adom-local-development";
   return crypto.createHmac("sha256", pepper).update(token).digest("hex");
 }
 
