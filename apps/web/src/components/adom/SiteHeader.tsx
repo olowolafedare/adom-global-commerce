@@ -24,15 +24,13 @@ import { cn } from "@/lib/utils";
 import { AdomMark, GoogleMark, Marquee, softEase } from "./primitives";
 
 const NAV = [
-  { label: "Marketplace", href: "#catalogue" },
+  { label: "Shop", href: "#catalogue" },
   { label: "How it works", href: "#how" },
-  { label: "Sell", href: "#sell" },
-  { label: "Ride", href: "#ride" },
 ];
 
 const TICKER = [
   "Free delivery over ₦150,000",
-  "Same-day riders in 32 cities",
+  "Same-day delivery in 32 cities",
   "Buyer protection on every order",
   "Pay on delivery available",
   "One account across the Xedruo ecosystem",

@@ -12,13 +12,13 @@ import {
 } from "lucide-react";
 
 import { useAdom } from "@/context/adom";
-import { PRODUCT_MAP, SELLER_NAMES } from "@/lib/catalog";
+import { CATEGORY_LIST, PRODUCT_MAP } from "@/lib/catalog";
 import { AdomMark, Eyebrow, Marquee, softEase } from "./primitives";
 import { ProductArt } from "./ProductArt";
 
 const TRUST = [
   { icon: ShieldCheck, label: "Buyer protection" },
-  { icon: Truck, label: "Same-day riders" },
+  { icon: Truck, label: "Same-day delivery" },
   { icon: Timer, label: "Pay on delivery" },
 ];
 
@@ -50,7 +50,7 @@ export function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: softEase }}
             >
-              <Eyebrow>Global commerce · local riders</Eyebrow>
+              <Eyebrow>Global commerce · local delivery</Eyebrow>
             </motion.div>
 
             <motion.h1
