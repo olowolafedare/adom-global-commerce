@@ -6,7 +6,7 @@ import { Client } from "pg";
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error("Set DATABASE_URL before running migrations.");
 
-const migrationsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "migrations");
+const migrationsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../migrations");
 const client = new Client({ connectionString });
 
 try {
