@@ -8,12 +8,29 @@ import {
   mapProduct,
   sql,
 } from "../packages/database/client/index.mjs";
+import {
+  ADOM_SESSION_COOKIE,
+  GOOGLE_STATE_COOKIE,
+  CentralAuthError,
+  centralAuthLogin,
+  centralAuthRegister,
+  centralAuthGoogleStart,
+  centralAuthGoogleExchange,
+  centralAuthLogout,
+  decryptToken,
+  encryptToken,
+  expiresAt,
+  generateSessionToken,
+  hashSessionToken,
+  parseCookies,
+  sealState,
+  openState,
+  sessionCookieHeader,
+  clearCookieHeader,
+  setting,
+} from "./central-auth.mjs";
 
 const app = new Hono();
-
-function setting(env, name) {
-  return env?.[name] ?? (typeof process !== "undefined" ? process.env[name] : undefined);
-}
 
 function database(c) {
   const configured = c.get("database");
@@ -80,6 +97,21 @@ app.use("/api/auth/*", async (c, next) => {
 
 /* --------------------------------- helpers ---------------------------------- */
 
+function isCentralAuthConfigured(env) {
+  return Boolean(setting(env, "XEDRUO_CENTRAL_AUTH_URL") && setting(env, "XEDRUO_CENTRAL_AUTH_API_KEY") && setting(env, "ADOM_SESSION_SECRET"));
+}
+
+function getFrontendOrigin(env) {
+  const origin = (setting(env, "ADOM_FRONTEND_ORIGIN") || setting(env, "CORS_ORIGIN") || "http://localhost:8787").trim();
+  return new URL(origin).origin;
+}
+
+function getGoogleCallbackUri(env) {
+  const configured = (setting(env, "ADOM_BACKEND_ORIGIN") || setting(env, "CORS_ORIGIN") || "").trim();
+  const origin = configured ? new URL(configured).origin : getFrontendOrigin(env);
+  return new URL("/api/auth/google/callback", origin).toString();
+}
+
 async function readJson(c) {
   try {
     const body = await c.req.json();
@@ -89,22 +121,106 @@ async function readJson(c) {
   }
 }
 
-async function currentUser() {
-  // Central Auth validation is intentionally not implemented until Xedruo
-  // provides the approved server-side verifier contract.
-  return null;
+async function ensureCentralProfile(tx, identity, env) {
+  const subject = String(identity.id ?? "").trim();
+  if (!subject) throw new HttpError(401, "Central Auth returned no identity.");
+  const email = typeof identity.email === "string" && identity.email.trim() ? identity.email.trim() : null;
+  const name = typeof identity.displayName === "string" && identity.displayName.trim()
+    ? identity.displayName.trim()
+    : typeof identity.name === "string" && identity.name.trim() ? identity.name.trim() : null;
+  const users = await tx.query(
+    `INSERT INTO users(central_auth_subject,email,name,provider,email_verified)
+     VALUES($1,$2,$3,'central_auth',$4)
+     ON CONFLICT(central_auth_subject) DO UPDATE SET
+       email=COALESCE(EXCLUDED.email,users.email),
+       name=COALESCE(EXCLUDED.name,users.name),
+       provider='central_auth',email_verified=EXCLUDED.email_verified,
+       last_login_at=now()
+     RETURNING id,email,name,central_auth_subject`,
+    [subject, email, name, Boolean(identity.email && identity.emailVerified !== false)],
+  );
+  const user = users[0];
+  await tx.query(
+    `INSERT INTO customers(auth_subject,email,name)
+     VALUES($1,$2,$3)
+     ON CONFLICT(auth_subject) DO UPDATE SET
+       email=COALESCE(EXCLUDED.email,customers.email),
+       name=COALESCE(EXCLUDED.name,customers.name),updated_at=now()`,
+    [subject, email ?? user.email ?? "", name ?? user.name ?? null],
+  );
+  const configuredAdmins = String(setting(env, "XEDRUO_SUPER_ADMIN_SUBJECT_IDS") ?? "")
+    .split(",").map((value) => value.trim()).filter(Boolean);
+  if (configuredAdmins.includes(subject)) {
+    await tx.query(
+      `INSERT INTO adom_roles(identity_id,role,is_active) VALUES($1,'super_administrator',true)
+       ON CONFLICT(identity_id,role) DO UPDATE SET is_active=true,updated_at=now()`,
+      [subject],
+    );
+  }
+  return { id: subject, localId: user.id, email: email ?? user.email ?? "", name: name ?? user.name ?? null };
+}
+
+async function createLocalSession(c, identity, accessToken = null, refreshToken = null, accessExpiresAt = null) {
+  const db = database(c);
+  const sessionExpiresAt = expiresAt();
+  const rawToken = generateSessionToken();
+  const tokenHash = hashSessionToken(rawToken);
+  const user = await db.transaction(async (tx) => {
+    const profile = await ensureCentralProfile(tx, identity, c.env);
+    await tx.query(
+      `INSERT INTO sessions(user_id,token_hash,expires_at,auth_mode,access_token_encrypted,refresh_token_encrypted,access_token_expires_at,user_agent,ip_address,last_used_at)
+       VALUES($1,$2,$3,'central_auth',$4,$5,$6,$7,$8,now())`,
+      [profile.localId, tokenHash, sessionExpiresAt,
+       encryptToken(c.env, accessToken), encryptToken(c.env, refreshToken), accessExpiresAt,
+       c.req.header("user-agent")?.slice(0,500) ?? null, clientIp(c).slice(0,100)],
+    );
+    return profile;
+  });
+  c.header("Set-Cookie", sessionCookieHeader(c.env, rawToken, sessionExpiresAt));
+  return user;
+}
+
+async function currentUser(c) {
+  const cookies = parseCookies(c.req.header("cookie") ?? "");
+  const rawToken = cookies[ADOM_SESSION_COOKIE];
+  if (!rawToken) return null;
+  const db = database(c);
+  const rows = await db.query(
+    `SELECT s.id AS session_id,s.access_token_encrypted,s.user_id,u.central_auth_subject,u.email,u.name,
+            s.expires_at
+       FROM sessions s JOIN users u ON u.id=s.user_id
+      WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at>now() LIMIT 1`,
+    [hashSessionToken(rawToken)],
+  );
+  if (!rows.length) return null;
+  const row = rows[0];
+  await db.query("UPDATE sessions SET last_used_at=now() WHERE id=$1", [row.session_id]);
+  const permissions = await db.query(
+    `SELECT permission FROM adom_admin_permissions
+      WHERE identity_id=$1 AND is_active=true
+     UNION SELECT role FROM adom_roles WHERE identity_id=$1 AND is_active=true`,
+    [row.central_auth_subject],
+  );
+  return {
+    id: row.central_auth_subject,
+    localId: row.user_id,
+    email: row.email ?? "",
+    name: row.name ?? null,
+    permissions: permissions.map((item) => item.permission),
+  };
 }
 
 async function requireUser(c) {
-  await currentUser(c);
-  throw new HttpError(503, "Xedruo Central Auth is not configured for this environment.");
+  const user = await currentUser(c);
+  if (!user) throw new HttpError(401, "Sign in required.");
+  return user;
 }
 
 /* ------------------------------- public config ------------------------------ */
 
 app.get("/api/config", (c) =>
   c.json({
-    googleClientId: setting(c.env, "GOOGLE_CLIENT_ID") ?? null,
+    googleClientId: isCentralAuthConfigured(c.env) ? "central-auth" : null,
     currency: catalogue.currency,
     deliveryFee: catalogue.deliveryFee,
     freeDeliveryFrom: catalogue.freeDeliveryFrom,
@@ -121,28 +237,124 @@ app.get("/api/health", async (c) => {
       database = false;
     }
   }
-  return c.json({ ok: true, database, centralAuth: Boolean(setting(c.env, "CENTRAL_AUTH_ORIGIN") && setting(c.env, "CENTRAL_AUTH_JWKS_URL")) });
+  return c.json({ ok: true, database, centralAuth: isCentralAuthConfigured(c.env) });
 });
 
 /* ----------------------------------- auth ----------------------------------- */
 
-app.get("/api/auth/me", async (c) =>
-  c.json({ user: null, centralAuth: { configured: false } }, 200, { "Cache-Control": "no-store" }),
-);
+app.get("/api/auth/me", async (c) => {
+  const user = await currentUser(c);
+  return c.json({ user: user ? {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    avatarUrl: null,
+    provider: "central_auth",
+    createdAt: null,
+  } : null, permissions: user?.permissions ?? [], centralAuth: { configured: isCentralAuthConfigured(c.env) } }, 200, { "Cache-Control": "no-store" });
+});
 
-app.post("/api/auth/register", async (c) =>
-  c.json({ error: "Xedruo Central Auth is not configured for this environment.", code: "central_auth_not_configured" }, 503),
-);
+app.get("/api/admin/me", async (c) => {
+  const user = await requireUser(c);
+  const admin = user.permissions.some((permission) => permission === "super_administrator" || permission.includes("administrator") || permission.includes("manager") || permission === "customer_support");
+  if (!admin) throw new HttpError(403, "You do not have Adom administrative access.");
+  return c.json({ user, permissions: user.permissions, centralAuthConfigured: isCentralAuthConfigured(c.env) });
+});
 
-app.post("/api/auth/login", async (c) =>
-  c.json({ error: "Xedruo Central Auth is not configured for this environment.", code: "central_auth_not_configured" }, 503),
-);
+app.post("/api/auth/register", async (c) => {
+  try {
+    const body = await readJson(c);
+    const phoneNumber = String(body.phoneNumber ?? "").trim();
+    const countryCode = String(body.countryCode ?? "").trim().toUpperCase();
+    const password = String(body.password ?? "");
+    const displayName = String(body.name ?? body.displayName ?? "").trim();
+    const email = typeof body.email === "string" ? body.email.trim() : undefined;
+    if (!phoneNumber || !/^[A-Z]{2}$/.test(countryCode) || password.length < 8 || !displayName) {
+      throw new HttpError(400, "Enter a valid name, country, phone number, and password.");
+    }
+    const result = await centralAuthRegister(c.env, { phoneNumber, countryCode, password, displayName, ...(email ? { email } : {}) });
+    return c.json({ user: result.user, next: "google_link" }, 201);
+  } catch (error) {
+    if (error instanceof CentralAuthError) throw new HttpError(error.status, error.message);
+    throw error;
+  }
+});
 
-app.post("/api/auth/google", async (c) =>
-  c.json({ error: "Use the approved Xedruo Central Auth Google flow.", code: "central_auth_not_configured" }, 503),
-);
+app.post("/api/auth/login", async (c) => {
+  try {
+    const body = await readJson(c);
+    const xedruoId = String(body.xedruoId ?? body.email ?? "").trim();
+    const password = String(body.password ?? "");
+    if (!xedruoId || !password) throw new HttpError(400, "Xedruo ID and password are required.");
+    const { result, identity } = await centralAuthLogin(c.env, xedruoId, password, c.req.header("user-agent"));
+    const sessionExpires = new Date(result.session.expiresAt);
+    const expires = Number.isFinite(sessionExpires.getTime()) ? sessionExpires : expiresAt();
+    await createLocalSession(c, {
+      id: identity.id,
+      email: identity.email,
+      name: identity.display_name ?? identity.displayName ?? identity.xedruo_id,
+    }, result.tokens.accessToken, result.tokens.refreshToken,
+       new Date(Date.now() + result.tokens.expiresIn * 1000));
+    return c.json({ ok: true, user: { id: identity.id, email: identity.email ?? null, name: identity.display_name ?? null } });
+  } catch (error) {
+    if (error instanceof CentralAuthError) throw new HttpError(error.status, error.message);
+    throw error;
+  }
+});
 
-app.post("/api/auth/logout", async (c) => c.json({ ok: true }));
+app.post("/api/auth/google", async (c) => {
+  try {
+    const callbackUri = getGoogleCallbackUri(c.env);
+    const state = generateSessionToken();
+    const sealed = sealState(c.env, state);
+    const result = await centralAuthGoogleStart(c.env, callbackUri, state);
+    const authorizationUrl = new URL(result.authorizationUrl);
+    if (authorizationUrl.protocol !== "https:") throw new HttpError(502, "Central Auth returned an invalid Google authorization URL.");
+    c.header("Set-Cookie", `${GOOGLE_STATE_COOKIE}=${encodeURIComponent(sealed)}; HttpOnly; SameSite=Lax; Path=/api/auth/google/callback; Max-Age=600${setting(c.env,"NODE_ENV") === "production" ? "; Secure" : ""}`);
+    return c.json({ authorizationUrl: authorizationUrl.toString(), success: true }, 200, { "Cache-Control": "no-store" });
+  } catch (error) {
+    if (error instanceof CentralAuthError) throw new HttpError(error.status, error.message);
+    throw error;
+  }
+});
+
+app.get("/api/auth/google/callback", async (c) => {
+  const url = new URL(c.req.url);
+  const code = url.searchParams.get("code")?.trim();
+  const state = url.searchParams.get("state")?.trim();
+  const cookies = parseCookies(c.req.header("cookie") ?? "");
+  const expectedState = openState(c.env, cookies[GOOGLE_STATE_COOKIE]);
+  c.header("Set-Cookie", clearCookieHeader(c.env, GOOGLE_STATE_COOKIE, "/api/auth/google/callback"));
+  const frontendOrigin = getFrontendOrigin(c.env);
+  const redirect = (path) => c.redirect(new URL(path, frontendOrigin).toString(), 302);
+  if (!code || !state || !expectedState || state !== expectedState) return redirect("/?auth_error=oauth_failed");
+  try {
+    const result = await centralAuthGoogleExchange(c.env, code);
+    const identityId = typeof result.identity?.id === "string" ? result.identity.id.trim() : "";
+    if (!identityId) throw new Error("Central Auth returned no identity.");
+    await createLocalSession(c, { id: identityId, email: null, name: null });
+    return redirect("/?auth=success");
+  } catch (error) {
+    return redirect("/?auth_error=oauth_failed");
+  }
+});
+
+app.post("/api/auth/logout", async (c) => {
+  const cookies = parseCookies(c.req.header("cookie") ?? "");
+  const rawToken = cookies[ADOM_SESSION_COOKIE];
+  if (rawToken) {
+    const rows = await database(c).query(
+      `SELECT s.id,s.access_token_encrypted,u.central_auth_subject FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.revoked_at IS NULL`,
+      [hashSessionToken(rawToken)],
+    );
+    if (rows.length) {
+      await centralAuthLogout(c.env, decryptToken(c.env, rows[0].access_token_encrypted));
+      await database(c).query("UPDATE sessions SET revoked_at=now(),updated_at=now() WHERE id=$1", [rows[0].id]);
+    }
+  }
+  c.header("Set-Cookie", clearCookieHeader(c.env, ADOM_SESSION_COOKIE, "/"));
+  return c.json({ ok: true });
+});
 
 /* --------------------------------- products --------------------------------- */
 
