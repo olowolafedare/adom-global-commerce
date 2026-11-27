@@ -1,7 +1,9 @@
 import { Client, Pool } from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
+import * as schema from "../schema/index.mjs";
 import catalogue from "../../shared/catalog.json" with { type: "json" };
 
-export { catalogue };
+export { catalogue, schema };
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -14,6 +16,17 @@ export class HttpError extends Error {
 let pool;
 let poolUrl;
 
+function isWorkerRuntime(env) {
+  return Boolean(
+    env?.RUNTIME_TARGET === "cloudflare" ||
+      env?.HYPERDRIVE ||
+      env?.ASSETS ||
+      env?.R2 ||
+      env?.CACHE_KV ||
+      typeof globalThis.WebSocketPair !== "undefined",
+  );
+}
+
 function connectionDetails(env) {
   const connectionString =
     env?.HYPERDRIVE?.connectionString ||
@@ -21,7 +34,7 @@ function connectionDetails(env) {
     (typeof process !== "undefined" ? process.env.DATABASE_URL : undefined);
   return {
     connectionString,
-    useHyperdrive: Boolean(env?.HYPERDRIVE?.connectionString),
+    requestScoped: Boolean(env?.HYPERDRIVE?.connectionString) || isWorkerRuntime(env),
   };
 }
 
@@ -30,23 +43,25 @@ export function hasDatabase(env) {
 }
 
 /**
- * Returns a request-scoped query interface. Node uses a small reusable
- * pool; Workers use a short-lived pg Client backed by Cloudflare Hyperdrive's
- * own global pool. SQL and commerce operations stay runtime-independent.
+ * Returns a request-scoped database interface with both parameterized SQL and
+ * Drizzle ORM (`orm`). Cloudflare Workers use a per-request pg.Client backed
+ * by Hyperdrive (or direct Neon connection string); Node.js uses a small Pool.
  */
 export function sql(env) {
-  const { connectionString, useHyperdrive } = connectionDetails(env);
+  const { connectionString, requestScoped } = connectionDetails(env);
   if (!connectionString) {
     throw new HttpError(503, "The Adom database is not configured yet.");
   }
 
-  if (useHyperdrive) {
+  if (requestScoped) {
     const client = new Client({ connectionString });
     let connected;
     const connect = () => (connected ??= client.connect());
+    const orm = drizzle(client, { schema });
     const queryOnClient = async (queryable, text, values = []) =>
       (await queryable.query(text, values)).rows;
-    const database = {
+    return {
+      orm,
       query: async (text, values = []) => {
         await connect();
         return queryOnClient(client, text, values);
@@ -55,7 +70,9 @@ export function sql(env) {
         await connect();
         await client.query("BEGIN");
         try {
+          const txOrm = drizzle(client, { schema });
           const result = await operation({
+            orm: txOrm,
             query: (text, values = []) => queryOnClient(client, text, values),
           });
           await client.query("COMMIT");
@@ -66,13 +83,15 @@ export function sql(env) {
         }
       },
       close: async () => {
-        if (connected) {
+        if (!connected) return;
+        try {
           await connected;
           await client.end();
+        } catch {
+          /* Connection failed or already closed. */
         }
       },
     };
-    return database;
   }
 
   if (!pool || poolUrl !== connectionString) {
@@ -82,12 +101,15 @@ export function sql(env) {
   }
 
   return {
+    orm: drizzle(pool, { schema }),
     query: async (text, values = []) => (await pool.query(text, values)).rows,
     transaction: async (operation) => {
       const client = await pool.connect();
       try {
         await client.query("BEGIN");
+        const txOrm = drizzle(client, { schema });
         const result = await operation({
+          orm: txOrm,
           query: async (text, values = []) => (await client.query(text, values)).rows,
         });
         await client.query("COMMIT");
