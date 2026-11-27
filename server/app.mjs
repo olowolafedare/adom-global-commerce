@@ -153,29 +153,9 @@ app.get("/api/auth/me", async (c) => {
   return c.json({ user: publicUser(user) }, 200, { "Cache-Control": "no-store" });
 });
 
-app.post("/api/auth/register", async (c) => {
-  const body = await readJson(c);
-  const email = normaliseEmail(body.email);
-  const password = String(body.password ?? "");
-  const name = String(body.name ?? "").trim().slice(0, 80) || null;
-
-  if (!isEmail(email)) throw new HttpError(400, "Enter a valid email address.");
-  if (password.length < 8) throw new HttpError(400, "Use at least 8 characters for your password.");
-  if (password.length > 200) throw new HttpError(400, "That password is too long.");
-
-  const existing = await database(c).query(`SELECT id FROM users WHERE email = $1 LIMIT 1`, [email]);
-  if (existing.length) throw new HttpError(409, "An account with this email already exists. Sign in instead.");
-
-  const inserted = await database(c).query(
-    `INSERT INTO users (email, name, provider, password_hash, email_verified, last_login_at)
-     VALUES ($1, $2, 'email', $3, FALSE, NOW())
-     RETURNING *`,
-    [email, name, await hashPassword(password)],
-  );
-
-  const user = await startSession(c, inserted[0]);
-  return c.json({ user }, 201);
-});
+app.post("/api/auth/register", async (c) =>
+  c.json({ error: "Xedruo Central Auth is not configured for this environment.", code: "central_auth_not_configured" }, 503),
+);
 
 app.post("/api/auth/login", async (c) => {
   const body = await readJson(c);
