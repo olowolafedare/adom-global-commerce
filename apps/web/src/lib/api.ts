@@ -82,22 +82,22 @@ export const api = {
 
   me: () => request<{ user: ApiUser | null }>("/api/auth/me"),
 
-  login: (body: { email: string; password: string }) =>
+  login: (body: { xedruoId: string; password: string }) =>
     request<{ user: ApiUser }>("/api/auth/login", {
       method: "POST",
       body: JSON.stringify(body),
     }),
 
-  register: (body: { name?: string; email: string; password: string }) =>
+  register: (body: { name: string; phoneNumber: string; countryCode: string; email?: string; password: string }) =>
     request<{ user: ApiUser }>("/api/auth/register", {
       method: "POST",
       body: JSON.stringify(body),
     }),
 
-  google: (body: { accessToken?: string; credential?: string }) =>
-    request<{ user: ApiUser }>("/api/auth/google", {
+  google: () =>
+    request<{ authorizationUrl: string }>("/api/auth/google", {
       method: "POST",
-      body: JSON.stringify(body),
+      body: JSON.stringify({}),
     }),
 
   logout: () => request<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
