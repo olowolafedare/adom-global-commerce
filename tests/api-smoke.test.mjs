@@ -39,7 +39,7 @@ test("customer data routes require authentication", async () => {
     ["/api/orders", {}],
   ]) {
     const response = await app.request(path, init);
-    assert.equal(response.status, 503, `${init.method ?? "GET"} ${path}`);
+    assert.equal(response.status, 401, `${init.method ?? "GET"} ${path}`);
   }
 });
 
