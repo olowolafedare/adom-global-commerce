@@ -75,7 +75,7 @@ export function HowItWorks() {
         </div>
 
         <div className="mt-12 grid gap-8 lg:grid-cols-[0.86fr_1.14fr] lg:gap-14">
-          <div role="tablist" aria-label="Choose a role" className="flex flex-col">
+          <div role="tablist" aria-label="How it works" className="flex flex-col">
             {STEPS.map((step) => {
               const isActive = step.id === active;
               return (
@@ -187,7 +187,7 @@ function PanelHeader({ icon: Icon, title, meta }: { icon: typeof Store; title: s
 function BuyPanel() {
   return (
     <>
-      <PanelHeader icon={ShoppingBag} title="Marketplace" meta="Lagos · NG" />
+      <PanelHeader icon={ShoppingBag} title="Catalogue" meta="Lagos · NG" />
 
       <div className="mt-5 flex-1 space-y-3">
         <div className="rounded-2xl border border-white/8 bg-white/[0.04] p-3">

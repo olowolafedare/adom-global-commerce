@@ -259,7 +259,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
       setCart([]);
       setLastOrder(order);
       toast.success(`Order ${order.ref} placed`, {
-        description: "A rider will be assigned near you shortly.",
+        description: "A courier will be assigned near you shortly.",
       });
       return order;
     },

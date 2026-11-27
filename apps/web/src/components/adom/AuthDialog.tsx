@@ -123,8 +123,8 @@ export function AuthDialog() {
                 <span className="text-[#FDE047]">Every</span> trail.
               </h2>
               <p className="mt-5 max-w-[270px] text-[15.5px] leading-[1.7] text-[#F8FAFC]/85">
-                Buy from verified sellers, open a storefront or earn as a rider — one Adom account
-                covers the whole route.
+                Shop everyday essentials and track every delivery — one Adom account covers it
+                all.
               </p>
             </div>
 
@@ -146,7 +146,7 @@ export function AuthDialog() {
                 <div>
                   <p className="font-display text-[26px] font-medium leading-none">5,000+</p>
                   <p className="mt-1.5 text-[11.5px] uppercase tracking-[0.16em] text-[#F8FAFC]/65">
-                    Verified sellers
+                    Products listed
                   </p>
                 </div>
                 <div>
@@ -172,8 +172,8 @@ export function AuthDialog() {
               </DialogTitle>
               <DialogDescription className="mt-2.5 max-w-[42ch] text-[15px] leading-relaxed text-slate-600">
                 {authMode === "signup"
-                  ? "Create one account for shopping, selling and deliveries."
-                  : "Sign in to sync your cart, orders and storefront."}
+                  ? "Create one account for shopping and deliveries."
+                  : "Sign in to sync your cart and orders."}
               </DialogDescription>
             </motion.div>
 
