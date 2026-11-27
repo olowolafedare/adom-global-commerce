@@ -11,7 +11,7 @@ export class XedruoAuthError extends Error {
   }
 }
 
-const DEFAULT_AUTH_ORIGIN = "https://xedruo.com";
+const DEFAULT_AUTH_ORIGIN = "https://auth.xedruo.com";
 const b64url = (bytes) => {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
