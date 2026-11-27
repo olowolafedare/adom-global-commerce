@@ -319,6 +319,7 @@ export function CartDrawer() {
                             onChange={(event) => setCity(event.target.value)}
                             placeholder="City"
                             autoComplete="address-level2"
+                            required
                             className={fieldClass}
                           />
                           <input

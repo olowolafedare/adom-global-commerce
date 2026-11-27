@@ -33,11 +33,13 @@ export function AuthDialog() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState<"email" | "google" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authOpen) {
       setBusy(null);
       setError(null);
+      setNotice(null);
       setPassword("");
       setShowPassword(false);
     }
@@ -45,16 +47,18 @@ export function AuthDialog() {
 
   useEffect(() => {
     setError(null);
+    setNotice(null);
   }, [authMode]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy("email");
     setError(null);
+    setNotice(null);
     try {
       if (authMode === "signup") {
         await signUp(name, phoneNumber, countryCode, password);
-        setError("Registration created. Continue with Google to link and sign in.");
+        setNotice("Registration created. Continue with Google to link and sign in.");
       } else {
         await signIn(xedruoId, password);
       }
@@ -216,7 +220,7 @@ export function AuthDialog() {
                 <div className="my-6 flex items-center gap-3">
                   <span className="h-px flex-1 bg-[#047857]/10" />
                   <span className="text-[11.5px] font-semibold uppercase tracking-[0.22em] text-slate-500">
-                    or use email
+                    or use Xedruo ID
                   </span>
                   <span className="h-px flex-1 bg-[#047857]/10" />
                 </div>
@@ -317,6 +321,18 @@ export function AuthDialog() {
               </label>
 
               <AnimatePresence initial={false}>
+                {notice && (
+                  <motion.p
+                    role="status"
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2, ease: softEase }}
+                    className="rounded-xl border border-[#047857]/20 bg-[#ECFDF5] px-3.5 py-2.5 text-[14px] leading-relaxed text-[#065F46]"
+                  >
+                    {notice}
+                  </motion.p>
+                )}
                 {error && (
                   <motion.p
                     role="alert"
@@ -352,7 +368,7 @@ export function AuthDialog() {
 
             <p className="mt-5 flex items-start gap-1.5 text-[12.5px] leading-relaxed text-slate-500">
               <ShieldCheck className="mt-0.5 size-3.5 shrink-0" />
-              Passwords are hashed with scrypt. Sessions stay in an http-only cookie.
+              Authentication is verified by Xedruo Central Auth. Sessions stay in an http-only cookie.
             </p>
           </section>
         </div>
