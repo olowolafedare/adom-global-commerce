@@ -31,9 +31,9 @@ type AdomContextValue = {
   openAuth: (mode?: AuthMode) => void;
   closeAuth: () => void;
   changeAuthMode: (mode: AuthMode) => void;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (name: string, email: string, password: string) => Promise<void>;
-  signInWithGoogle: (accessToken: string) => Promise<void>;
+  signIn: (xedruoId: string, password: string) => Promise<void>;
+  signUp: (name: string, phoneNumber: string, countryCode: string, password: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   cart: CartLine[];
   cartLines: { product: Product; qty: number }[];
@@ -160,16 +160,20 @@ export function AdomProvider({ children }: { children: ReactNode }) {
     toast.success(message, { description: nextUser.email });
   }, []);
 
-  const signIn = useCallback(async () => {
-    throw new Error("Sign-in is awaiting the approved Xedruo Central Auth integration.");
-  }, []);
+  const signIn = useCallback(async (xedruoId: string, password: string) => {
+    const result = await api.login({ xedruoId, password });
+    const session = await api.me();
+    if (!session.user) throw new Error("Central Auth sign-in could not restore the Adom session.");
+    completeAuth(session.user, "Welcome back.");
+  }, [completeAuth]);
 
-  const signUp = useCallback(async () => {
-    throw new Error("Registration is awaiting the approved Xedruo Central Auth integration.");
+  const signUp = useCallback(async (name: string, phoneNumber: string, countryCode: string, password: string) => {
+    await api.register({ name, phoneNumber, countryCode, password });
   }, []);
 
   const signInWithGoogle = useCallback(async () => {
-    throw new Error("Google sign-in is available only through Xedruo Central Auth.");
+    const result = await api.google();
+    window.location.assign(result.authorizationUrl);
   }, []);
 
   const signOut = useCallback(async () => {
