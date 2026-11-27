@@ -1,6 +1,5 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 
 import {
   HttpError,
@@ -9,7 +8,6 @@ import {
   mapProduct,
   sql,
 } from "../packages/database/client/index.mjs";
-import { SESSION_COOKIE, hashToken, publicUser } from "./auth.mjs";
 
 const app = new Hono();
 
@@ -91,34 +89,15 @@ async function readJson(c) {
   }
 }
 
-async function currentUser(c) {
-  const token = getCookie(c, SESSION_COOKIE);
-  if (!token) return null;
-  const rows = await database(c).query(
-    `SELECT u.* FROM sessions s
-       JOIN users u ON u.id = s.user_id
-      WHERE s.token_hash = $1 AND s.expires_at > NOW()
-      LIMIT 1`,
-    [hashToken(token, c.env)],
-  );
-  return rows[0] ?? null;
+async function currentUser() {
+  // Central Auth validation is intentionally not implemented until Xedruo
+  // provides the approved server-side verifier contract.
+  return null;
 }
 
 async function requireUser(c) {
-  const user = await currentUser(c);
-  if (!user) throw new HttpError(401, "Sign in to continue.");
-  return user;
-}
-
-async function startSession(c, user) {
-  const token = createSessionToken();
-  const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000);
-  await database(c).query(
-    `INSERT INTO sessions (user_id, token_hash, expires_at) VALUES ($1, $2, $3)`,
-    [user.id, hashToken(token, c.env), expires.toISOString()],
-  );
-  setCookie(c, SESSION_COOKIE, token, sessionCookieOptions(c.env));
-  return publicUser(user);
+  await currentUser(c);
+  throw new HttpError(503, "Xedruo Central Auth is not configured for this environment.");
 }
 
 /* ------------------------------- public config ------------------------------ */
@@ -147,72 +126,23 @@ app.get("/api/health", async (c) => {
 
 /* ----------------------------------- auth ----------------------------------- */
 
-app.get("/api/auth/me", async (c) => {
-  if (!hasDatabase(c.env)) return c.json({ user: null });
-  const user = await currentUser(c);
-  return c.json({ user: publicUser(user) }, 200, { "Cache-Control": "no-store" });
-});
+app.get("/api/auth/me", async (c) =>
+  c.json({ user: null, centralAuth: { configured: false } }, 200, { "Cache-Control": "no-store" }),
+);
 
 app.post("/api/auth/register", async (c) =>
   c.json({ error: "Xedruo Central Auth is not configured for this environment.", code: "central_auth_not_configured" }, 503),
 );
 
-app.post("/api/auth/login", async (c) => {
-  const body = await readJson(c);
-  const email = normaliseEmail(body.email);
-  const password = String(body.password ?? "");
-  if (!isEmail(email) || !password) throw new HttpError(400, "Enter your email and password.");
+app.post("/api/auth/login", async (c) =>
+  c.json({ error: "Xedruo Central Auth is not configured for this environment.", code: "central_auth_not_configured" }, 503),
+);
 
-  const rows = await database(c).query(`SELECT * FROM users WHERE email = $1 LIMIT 1`, [email]);
-  const account = rows[0];
-  if (!account) throw new HttpError(401, "Email or password is incorrect.");
-  if (!account.password_hash) {
-    throw new HttpError(409, "This account was created with Google. Continue with Google instead.");
-  }
-  if (!(await verifyPassword(password, account.password_hash))) {
-    throw new HttpError(401, "Email or password is incorrect.");
-  }
+app.post("/api/auth/google", async (c) =>
+  c.json({ error: "Use the approved Xedruo Central Auth Google flow.", code: "central_auth_not_configured" }, 503),
+);
 
-  const updated = await database(c).query(
-    `UPDATE users SET last_login_at = NOW() WHERE id = $1 RETURNING *`,
-    [account.id],
-  );
-  const user = await startSession(c, updated[0]);
-  return c.json({ user });
-});
-
-app.post("/api/auth/google", async (c) => {
-  const body = await readJson(c);
-  const identity = await verifyGoogleIdentity({
-    credential: body.credential,
-    accessToken: body.accessToken,
-    expectedClient: setting(c.env, "GOOGLE_CLIENT_ID"),
-  });
-
-  const rows = await database(c).query(
-    `INSERT INTO users (email, name, avatar_url, provider, email_verified, last_login_at)
-     VALUES ($1, $2, $3, 'google', TRUE, NOW())
-     ON CONFLICT (email) DO UPDATE SET
-       name = COALESCE(EXCLUDED.name, users.name),
-       avatar_url = COALESCE(EXCLUDED.avatar_url, users.avatar_url),
-       email_verified = TRUE,
-       last_login_at = NOW()
-     RETURNING *`,
-    [identity.email, identity.name, identity.picture],
-  );
-
-  const user = await startSession(c, rows[0]);
-  return c.json({ user });
-});
-
-app.post("/api/auth/logout", async (c) => {
-  const token = getCookie(c, SESSION_COOKIE);
-  if (token) {
-    await database(c).query(`DELETE FROM sessions WHERE token_hash = $1`, [hashToken(token, c.env)]);
-  }
-  deleteCookie(c, SESSION_COOKIE, { path: "/" });
-  return c.json({ ok: true });
-});
+app.post("/api/auth/logout", async (c) => c.json({ ok: true }));
 
 /* --------------------------------- products --------------------------------- */
 
