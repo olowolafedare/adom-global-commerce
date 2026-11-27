@@ -3,7 +3,6 @@ import { Toaster } from "sonner";
 import {
   ArrowRight,
   ArrowUpRight,
-  Bike,
   Car,
   Check,
   ChevronRight,
@@ -30,7 +29,6 @@ import {
   CATEGORY_LIST,
   FREE_DELIVERY_FROM,
   PRODUCT_CATALOGUE,
-  SELLER_NAMES,
   formatNaira,
   type Product,
 } from "@/lib/catalog";
@@ -63,7 +61,7 @@ const CATEGORY_ICONS: Record<string, typeof Store> = {
 };
 
 const STATS: { value: number; suffix: string; label: string; decimals?: number }[] = [
-  { value: 5000, suffix: "+", label: "Verified sellers" },
+  { value: 5000, suffix: "+", label: "Products listed" },
   { value: 32, suffix: "", label: "Cities on the map" },
   { value: 28, suffix: " min", label: "Average delivery" },
   { value: 1.2, suffix: "M", label: "Orders delivered", decimals: 1 },
@@ -78,7 +76,6 @@ export default function AdomPlatformLanding() {
         <StatsBand />
         <Catalogue />
         <HowItWorks />
-        <SellAndRide />
         <ClosingCta />
         <SiteFooter />
         <MobileTabBar />
@@ -266,7 +263,7 @@ function Catalogue() {
                 id="catalogue-search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search products, stores or cities…"
+                placeholder="Search products or categories…"
                 className="h-11 w-full rounded-xl border border-transparent bg-white pl-10 pr-9 text-[15px] outline-none transition placeholder:text-slate-500 focus:border-[#047857]/25 focus:ring-4 focus:ring-[#047857]/6"
               />
               {query && (
@@ -351,188 +348,6 @@ function Catalogue() {
   );
 }
 
-/* -------------------------------- sell/ride -------------------------------- */
-
-function SellAndRide() {
-  const { user, openAuth } = useAdom();
-
-  const sellerCta = () => {
-    if (user) {
-      document.getElementById("closing-cta")?.scrollIntoView({ behavior: "smooth" });
-      return;
-    }
-    openAuth("signup");
-  };
-
-  return (
-    <section id="sell" className="bg-[#F8FAFC] pb-20 sm:pb-24">
-      <div className="mx-auto max-w-[1240px] px-6 sm:px-10">
-        <Reveal className="max-w-2xl">
-          <Eyebrow tone="light">Buy · sell · deliver</Eyebrow>
-          <h2 className="mt-4 font-display text-[clamp(2.2rem,4.7vw,3.7rem)] font-normal leading-[1.02] tracking-[-0.032em]">
-            Built for both sides
-            <br className="hidden sm:block" /> of the <span className="text-slate-500">counter.</span>
-          </h2>
-        </Reveal>
-
-        <div className="mt-10 grid gap-4 lg:grid-cols-[1.08fr_0.92fr]">
-          <Reveal>
-            <div className="relative flex h-full flex-col overflow-hidden rounded-[26px] bg-[#047857] p-6 text-[#F8FAFC] sm:p-9">
-              <div className="adom-grain absolute inset-0" aria-hidden="true" />
-              <div
-                className="pointer-events-none absolute -right-24 -top-24 size-[26rem] rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.18),transparent_65%)] blur-2xl"
-                aria-hidden="true"
-              />
-              <div className="relative">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/12 px-3 py-1 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[#F8FAFC]/75">
-                  <Store className="size-3 text-[#FDE047]" />
-                  For sellers
-                </span>
-                <h3 className="mt-5 max-w-[22ch] font-display text-[clamp(1.6rem,3vw,2.3rem)] font-normal leading-[1.06] tracking-[-0.04em]">
-                  Your storefront, live before your coffee cools.
-                </h3>
-                <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-[#F8FAFC]/70">
-                  List products, set prices and get paid. Adom brings the buyers, the checkout and
-                  the rider — you keep the craft.
-                </p>
-
-                <ul className="mt-6 space-y-2.5">
-                  {[
-                    "Unlimited listings with photos and specs",
-                    "Orders, stock and payouts in one dashboard",
-                    "Seller protection on every disputed order",
-                  ].map((line) => (
-                    <li key={line} className="flex items-start gap-2.5 text-[14px] text-[#F8FAFC]/90">
-                      <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#FDE047] text-[#0F172A]">
-                        <Check className="size-2.5" strokeWidth={3} />
-                      </span>
-                      {line}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <button
-                    type="button"
-                    onClick={sellerCta}
-                    className="group flex h-11 items-center justify-center gap-2 rounded-full bg-[#FDE047] px-5 text-[14.5px] font-bold text-[#0F172A] transition hover:bg-[#FACC15]"
-                  >
-                    {user ? "Seller dashboard" : "Open a store"}
-                    <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                  </button>
-                  <span className="text-[12.5px] text-[#F8FAFC]/60">
-                    No setup fee · no monthly subscription
-                  </span>
-                </div>
-
-                <div className="mt-8 space-y-2 rounded-2xl border border-white/8 bg-white/[0.03] p-3">
-                  {PRODUCT_CATALOGUE.slice(0, 2).map((product) => (
-                    <div key={product.id} className="flex items-center gap-3 rounded-xl bg-white/[0.03] p-2">
-                      <ProductArt
-                        product={product}
-                        className="size-9 rounded-lg"
-                        iconClassName="size-4"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13px] font-medium">{product.name}</p>
-                        <p className="text-[11px] text-[#F8FAFC]/60">{product.seller}</p>
-                      </div>
-                      <span className="shrink-0 text-[13px] font-semibold text-[#FDE047]">
-                        {formatNaira(product.price)}
-                      </span>
-                      <span className="rounded-full bg-emerald-400/12 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-300">
-                        Live
-                      </span>
-                    </div>
-                  ))}
-                  <p className="px-1 pt-1 text-[11px] uppercase tracking-[0.16em] text-[#F8FAFC]/50">
-                    Recently listed by sellers near you
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delay={0.1}>
-            <div
-              id="ride"
-              className="relative flex h-full flex-col overflow-hidden rounded-[26px] border border-[#047857]/10 bg-white/60 p-6 sm:p-9"
-            >
-              <div className="absolute inset-0 adom-topo opacity-40" aria-hidden="true" />
-              <div className="relative flex h-full flex-col">
-                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#047857]/12 bg-white px-3 py-1 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-slate-600">
-                  <Bike className="size-3 text-[#047857]" />
-                  For riders
-                </span>
-                <h3 className="mt-5 max-w-[22ch] font-display text-[clamp(1.6rem,3vw,2.3rem)] font-normal leading-[1.06] tracking-[-0.04em]">
-                  Turn the route you know into income.
-                </h3>
-                <p className="mt-3 max-w-[40ch] text-[15px] leading-relaxed text-slate-600">
-                  Accept nearby pickups, follow the in-app route and get paid the same day. Bike,
-                  keke or car — if it moves, it earns.
-                </p>
-
-                <div className="mt-7 grid grid-cols-2 gap-2">
-                  <div className="rounded-2xl border border-[#047857]/10 bg-white p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                      Average week
-                    </p>
-                    <p className="mt-1.5 font-display text-[24px] font-medium tracking-[-0.03em]">
-                      ₦18,450
-                    </p>
-                    <p className="text-[12px] text-emerald-600">12 deliveries</p>
-                  </div>
-                  <div className="rounded-2xl border border-[#047857]/10 bg-white p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                      Payouts
-                    </p>
-                    <p className="mt-1.5 font-display text-[24px] font-medium tracking-[-0.03em]">
-                      Instant
-                    </p>
-                    <p className="text-[12px] text-slate-500">Xedruo wallet</p>
-                  </div>
-                </div>
-
-                <div className="relative mt-3 overflow-hidden rounded-2xl bg-[#047857] p-4 text-[#F8FAFC]">
-                  <div className="adom-dotgrid absolute inset-0 opacity-30" aria-hidden="true" />
-                  <div className="relative flex items-center justify-between">
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FDE047]/80">
-                        Live request
-                      </p>
-                      <p className="mt-1 text-[14px] font-semibold">Fresh Basket → Yaba</p>
-                      <p className="mt-1 flex items-center gap-1.5 text-[11.5px] text-[#F8FAFC]/70">
-                        <MapPin className="size-3" /> 2.4 km · 14 min · ₦1,250
-                      </p>
-                    </div>
-                    <span className="grid size-9 place-items-center rounded-full bg-[#FDE047] text-[#0F172A]">
-                      <ChevronRight className="size-4" />
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-auto flex flex-col gap-2 pt-7 sm:flex-row sm:items-center">
-                  <button
-                    type="button"
-                    onClick={() => (user ? undefined : openAuth("signup"))}
-                    className="group flex h-11 items-center justify-center gap-2 rounded-full bg-[#047857] px-5 text-[14.5px] font-semibold text-[#F8FAFC] transition hover:bg-[#065F46]"
-                  >
-                    {user ? "Rider hub" : "Become a rider"}
-                    <ChevronRight className="size-4 text-[#FDE047] transition-transform group-hover:translate-x-0.5" />
-                  </button>
-                  <span className="text-[12.5px] text-slate-500">
-                    Weekly payouts · flexible hours
-                  </span>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* -------------------------------- closing CTA ------------------------------- */
 
 function ClosingCta() {
@@ -577,8 +392,8 @@ function ClosingCta() {
           </h2>
           <p className="mx-auto mt-5 max-w-[46ch] text-[16px] leading-relaxed text-[#F8FAFC]/70">
             {user
-              ? `Signed in as ${user.email}. Your pack, orders and storefront live under this one account.`
-              : "Create one Adom account for buying, selling and delivering. Google takes about four seconds."}
+              ? `Signed in as ${user.email}. Your pack and orders live under this one account.`
+              : "Create one Adom account to shop and track every delivery. Google takes about four seconds."}
           </p>
 
           <div className="mt-8 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
@@ -632,7 +447,7 @@ function ClosingCta() {
               <Package className="size-3.5" /> Free returns in 7 days
             </span>
             <span className="flex items-center gap-1.5">
-              <Store className="size-3.5" /> 5,000+ sellers
+              <Store className="size-3.5" /> 5,000+ products
             </span>
           </div>
         </Reveal>
