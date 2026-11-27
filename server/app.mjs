@@ -121,7 +121,7 @@ app.get("/api/health", async (c) => {
       database = false;
     }
   }
-  return c.json({ ok: true, database, google: Boolean(setting(c.env, "GOOGLE_CLIENT_ID")) });
+  return c.json({ ok: true, database, centralAuth: Boolean(setting(c.env, "CENTRAL_AUTH_ORIGIN") && setting(c.env, "CENTRAL_AUTH_JWKS_URL")) });
 });
 
 /* ----------------------------------- auth ----------------------------------- */
