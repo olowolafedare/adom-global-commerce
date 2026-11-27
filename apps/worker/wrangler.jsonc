@@ -5,10 +5,39 @@
   "compatibility_date": "2026-11-26",
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
-    "RUNTIME_TARGET": "cloudflare"
+    "RUNTIME_TARGET": "cloudflare",
+    "CENTRAL_AUTH_ORIGIN": "https://auth.xedruo.com",
+    "PUBLIC_MEDIA_URL": ""
+  },
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      "bucket_name": "adom-public-media",
+      "preview_bucket_name": "adom-public-media-preview"
+    },
+    {
+      "binding": "PRIVATE_DOCUMENTS",
+      "bucket_name": "adom-private-documents",
+      "preview_bucket_name": "adom-private-documents-preview"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CACHE_KV",
+      "id": "REPLACE_WITH_KV_NAMESPACE_ID",
+      "preview_id": "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "ADOM_TASKS",
+        "queue": "adom-tasks"
+      }
+    ]
   },
   "assets": {
-    "directory": "../web/dist",
+    "directory": "../../dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]

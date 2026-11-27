@@ -17,6 +17,9 @@ export default defineConfig({
     dedupe: ["react", "react/jsx-runtime", "react-dom", "react-dom/client"],
   },
   build: {
+    // Emit into the repository root so static hosts and Cloudflare Pages use dist.
+    outDir: path.resolve(__dirname, "dist"),
+    emptyOutDir: true,
     // Enable source maps for better debugging (disable in production if needed)
     sourcemap: false,
     // Optimize chunk splitting
