@@ -93,39 +93,10 @@ export const categories = pgTable("categories", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
-export const businesses = pgTable("businesses", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  ownerUserId: uuid("owner_user_id")
-    .notNull()
-    .references(() => users.id),
-  legalName: text("legal_name").notNull(),
-  status: text("status").notNull().default("pending"),
-  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
-});
-
-export const stores = pgTable(
-  "stores",
-  {
-    id: uuid("id").defaultRandom().primaryKey(),
-    businessId: uuid("business_id")
-      .notNull()
-      .references(() => businesses.id, { onDelete: "cascade" }),
-    slug: text("slug").notNull().unique(),
-    name: text("name").notNull(),
-    status: text("status").notNull().default("draft"),
-    settings: jsonb("settings").notNull().default({}),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
-  },
-  (table) => [index("stores_business_status_idx").on(table.businessId, table.status)],
-);
-
 export const products = pgTable(
   "products",
   {
     id: text("id").primaryKey(),
-    storeId: uuid("store_id").references(() => stores.id),
     categorySlug: text("category_slug")
       .notNull()
       .references(() => categories.slug),
@@ -145,7 +116,6 @@ export const products = pgTable(
   },
   (table) => [
     index("products_category_status_idx").on(table.categorySlug, table.status, table.createdAt),
-    index("products_store_status_idx").on(table.storeId, table.status),
   ],
 );
 
