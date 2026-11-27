@@ -11,7 +11,6 @@ import {
   Truck,
 } from "lucide-react";
 
-import { useAdom } from "@/context/adom";
 import { CATEGORY_LIST, PRODUCT_MAP } from "@/lib/catalog";
 import { AdomMark, Eyebrow, Marquee, softEase } from "./primitives";
 import { ProductArt } from "./ProductArt";
@@ -23,7 +22,6 @@ const TRUST = [
 ];
 
 export function Hero() {
-  const { openAuth, user } = useAdom();
   const reduce = useReducedMotion();
 
   const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -72,8 +70,9 @@ export function Hero() {
               transition={{ duration: 0.7, ease: softEase, delay: 0.16 }}
               className="mt-6 max-w-[48ch] text-[16.5px] leading-[1.75] text-[#F8FAFC]/85 sm:text-[17.5px]"
             >
-              Adom is the marketplace and delivery network for real life. Shop verified stores,
-              sell your own products, and watch every order travel from the shelf to your door.
+              Adom is the online store and delivery network for real life. Shop everyday
+              essentials, add them to your pack, and watch every order travel from the shelf to
+              your door.
             </motion.p>
 
             <motion.div
@@ -92,10 +91,10 @@ export function Hero() {
               </button>
               <button
                 type="button"
-                onClick={() => (user ? goTo("sell") : openAuth("signup"))}
+                onClick={() => goTo("how")}
                 className="group flex h-[52px] items-center justify-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] px-7 text-[15.5px] font-semibold text-[#F8FAFC] backdrop-blur transition hover:border-white/25 hover:bg-white/10 active:scale-[0.98]"
               >
-                Sell on Adom
+                How it works
                 <ChevronRight className="size-4 text-[#FDE047] transition-transform group-hover:translate-x-0.5" />
               </button>
             </motion.div>
@@ -127,10 +126,12 @@ export function Hero() {
         <div className="flex flex-col gap-3 border-t border-white/10 py-5 sm:flex-row sm:items-center sm:gap-7">
           <span className="flex shrink-0 items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-[#F8FAFC]/55">
             <Sparkles className="size-3 text-[#FDE047]/70" />
-            Verified sellers
+            Shop by category
           </span>
           <Marquee
-            items={SELLER_NAMES}
+            items={CATEGORY_LIST.filter((category) => category.id !== "all").map(
+              (category) => category.label,
+            )}
             duration={48}
             itemClassName="font-display text-[15px] font-medium tracking-[-0.01em] text-[#F8FAFC]/70"
           />
@@ -202,7 +203,7 @@ function OrderConsole() {
               <span className="grid size-6 place-items-center rounded-full bg-[#FDE047] text-[#0F172A]">
                 <Truck className="size-3" />
               </span>
-              <span className="text-[11.5px] font-medium text-[#F8FAFC]/95">Rider · 1.2 km</span>
+              <span className="text-[11.5px] font-medium text-[#F8FAFC]/95">Courier · 1.2 km</span>
             </motion.div>
 
             <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-lg bg-[#047857]/80 px-2.5 py-1.5 text-[11.5px] text-[#F8FAFC]/90 backdrop-blur">
