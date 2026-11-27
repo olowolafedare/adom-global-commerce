@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, User, X } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, ShieldCheck, User, X } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAdom } from "@/context/adom";
@@ -26,7 +26,9 @@ export function AuthDialog() {
   } = useAdom();
 
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [countryCode, setCountryCode] = useState("NG");
+  const [xedruoId, setXedruoId] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState<"email" | "google" | null>(null);
@@ -48,12 +50,30 @@ export function AuthDialog() {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy("email");
-    setError("Sign-in is awaiting the approved Xedruo Central Auth integration.");
-    setBusy(null);
+    setError(null);
+    try {
+      if (authMode === "signup") {
+        await signUp(name, phoneNumber, countryCode, password);
+        setError("Registration created. Continue with Google to link and sign in.");
+      } else {
+        await signIn(xedruoId, password);
+      }
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Authentication failed.");
+    } finally {
+      setBusy(null);
+    }
   };
 
   const handleGoogle = async () => {
-    setError("Google sign-in will be available through Xedruo Central Auth.");
+    setBusy("google");
+    setError(null);
+    try {
+      await signInWithGoogle();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not start Google sign-in.");
+      setBusy(null);
+    }
   };
 
   return (
@@ -232,19 +252,46 @@ export function AuthDialog() {
                 )}
               </AnimatePresence>
 
-              <label className="relative block">
-                <span className="sr-only">Email address</span>
-                <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
-                <input
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="name@example.com"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  className={inputClass}
-                />
-              </label>
+              {authMode === "signup" ? (
+                <div className="grid grid-cols-[92px_1fr] gap-2">
+                  <label className="relative block">
+                    <span className="sr-only">Country code</span>
+                    <input
+                      value={countryCode}
+                      onChange={(event) => setCountryCode(event.target.value.toUpperCase())}
+                      placeholder="NG"
+                      maxLength={2}
+                      required
+                      className="h-[52px] w-full rounded-[14px] border border-[#047857]/12 bg-white px-3 text-center text-[15px] uppercase outline-none focus:border-[#047857]/45 focus:ring-4 focus:ring-[#047857]/8"
+                    />
+                  </label>
+                  <label className="relative block">
+                    <span className="sr-only">Phone number</span>
+                    <input
+                      value={phoneNumber}
+                      onChange={(event) => setPhoneNumber(event.target.value)}
+                      placeholder="8012345678"
+                      type="tel"
+                      autoComplete="tel"
+                      required
+                      className={inputClass.replace(" px-11", " px-4")}
+                    />
+                  </label>
+                </div>
+              ) : (
+                <label className="relative block">
+                  <span className="sr-only">Xedruo ID</span>
+                  <User className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+                  <input
+                    value={xedruoId}
+                    onChange={(event) => setXedruoId(event.target.value)}
+                    placeholder="Xedruo ID"
+                    autoComplete="username"
+                    required
+                    className={inputClass}
+                  />
+                </label>
+              )}
 
               <label className="relative block">
                 <span className="sr-only">Password</span>
