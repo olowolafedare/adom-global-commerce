@@ -145,8 +145,8 @@ export function CartDrawer() {
                   We&apos;ve got it from here.
                 </h3>
                 <p className="mt-2 max-w-[280px] text-[15.5px] leading-relaxed text-slate-600">
-                  Order <span className="font-semibold text-[#0F172A]">{lastOrder.ref}</span> is with
-                  our seller network. A rider near you will pick it up shortly.
+                  Order <span className="font-semibold text-[#0F172A]">{lastOrder.ref}</span> is being
+                  prepared. A courier near you will pick it up shortly.
                 </p>
                 <div className="mt-6 w-full space-y-2 rounded-2xl border border-[#047857]/10 bg-white/60 p-4 text-left text-[15px]">
                   {lastOrder.items.map((item) => (
@@ -180,7 +180,7 @@ export function CartDrawer() {
                   Nothing packed yet
                 </h3>
                 <p className="mt-2 max-w-[240px] text-[15.5px] leading-relaxed text-slate-600">
-                  Browse the catalogue and add what you need. Riders are standing by.
+                  Browse the catalogue and add what you need. Couriers are standing by.
                 </p>
                 <button
                   type="button"
@@ -190,7 +190,7 @@ export function CartDrawer() {
                   }}
                   className="mt-6 flex h-11 items-center gap-2 rounded-xl bg-[#047857] px-5 text-[15px] font-semibold text-[#F8FAFC] transition hover:bg-[#065F46]"
                 >
-                  Browse the market
+                  Browse the catalogue
                   <ArrowRight className="size-4" />
                 </button>
               </div>
