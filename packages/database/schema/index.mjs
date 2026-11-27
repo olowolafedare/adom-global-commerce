@@ -10,7 +10,6 @@ import {
   char,
   bigint,
   index,
-  uniqueIndex,
   primaryKey,
 } from "drizzle-orm/pg-core";
 
@@ -333,25 +332,6 @@ export const storeSettings = pgTable("store_settings", {
   value: jsonb("value").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
-
-export const fulfillmentRecords = pgTable(
-  "fulfillment_records",
-  {
-    id: uuid("id").defaultRandom().primaryKey(),
-    orderId: uuid("order_id")
-      .notNull()
-      .references(() => orders.id, { onDelete: "cascade" }),
-    storeId: uuid("store_id")
-      .notNull()
-      .references(() => stores.id),
-    status: text("status").notNull().default("placed"),
-    subtotal: numeric("subtotal", { precision: 12, scale: 2 }).notNull().default("0"),
-    shippingReference: text("shipping_reference"),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
-  },
-  (table) => [uniqueIndex("fulfillment_order_store_idx").on(table.orderId, table.storeId)],
-);
 
 export const mediaAssets = pgTable("media_assets", {
   id: uuid("id").defaultRandom().primaryKey(),
