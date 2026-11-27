@@ -39,12 +39,12 @@ test("customer data routes require authentication", async () => {
     ["/api/orders", {}],
   ]) {
     const response = await app.request(path, init);
-    assert.equal(response.status, 401, `${init.method ?? "GET"} ${path}`);
+    assert.equal(response.status, 503, `${init.method ?? "GET"} ${path}`);
   }
 });
 
 test("health reports an unconfigured database without throwing", async () => {
   const response = await app.request("/api/health");
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { ok: true, database: false, google: false });
+  assert.deepEqual(await response.json(), { ok: true, database: false, centralAuth: false });
 });

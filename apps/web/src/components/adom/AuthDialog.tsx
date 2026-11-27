@@ -4,7 +4,6 @@ import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, User, X } fr
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAdom } from "@/context/adom";
-import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { AdomMark, GoogleMark, softEase } from "./primitives";
 

@@ -160,29 +160,17 @@ export function AdomProvider({ children }: { children: ReactNode }) {
     toast.success(message, { description: nextUser.email });
   }, []);
 
-  const signIn = useCallback(
-    async (email: string, password: string) => {
-      const { user: nextUser } = await api.login({ email, password });
-      completeAuth(nextUser, "Welcome back");
-    },
-    [completeAuth],
-  );
+  const signIn = useCallback(async () => {
+    throw new Error("Sign-in is awaiting the approved Xedruo Central Auth integration.");
+  }, []);
 
-  const signUp = useCallback(
-    async (name: string, email: string, password: string) => {
-      const { user: nextUser } = await api.register({ name, email, password });
-      completeAuth(nextUser, "Your Adom account is ready");
-    },
-    [completeAuth],
-  );
+  const signUp = useCallback(async () => {
+    throw new Error("Registration is awaiting the approved Xedruo Central Auth integration.");
+  }, []);
 
-  const signInWithGoogle = useCallback(
-    async (accessToken: string) => {
-      const { user: nextUser } = await api.google({ accessToken });
-      completeAuth(nextUser, "Signed in with Google");
-    },
-    [completeAuth],
-  );
+  const signInWithGoogle = useCallback(async () => {
+    throw new Error("Google sign-in is available only through Xedruo Central Auth.");
+  }, []);
 
   const signOut = useCallback(async () => {
     try {
