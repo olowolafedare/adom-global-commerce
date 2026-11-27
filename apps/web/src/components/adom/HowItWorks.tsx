@@ -46,7 +46,7 @@ const STEPS = [
 ] as const;
 
 export function HowItWorks() {
-  const [active, setActive] = useState<(typeof STEPS)[number]["id"]>("buy");
+  const [active, setActive] = useState<(typeof STEPS)[number]["id"]>("shop");
   const reduce = useReducedMotion();
   const current = STEPS.find((step) => step.id === active)!;
 
