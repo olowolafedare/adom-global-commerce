@@ -5,7 +5,6 @@ import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, User, X } fr
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAdom } from "@/context/adom";
 import { ApiError } from "@/lib/api";
-import { requestGoogleAccessToken } from "@/lib/google";
 import { cn } from "@/lib/utils";
 import { AdomMark, GoogleMark, softEase } from "./primitives";
 
@@ -49,44 +48,13 @@ export function AuthDialog() {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setError(null);
     setBusy("email");
-    try {
-      if (authMode === "signup") {
-        await signUp(name.trim(), email.trim(), password);
-      } else {
-        await signIn(email.trim(), password);
-      }
-    } catch (cause) {
-      setError(
-        cause instanceof ApiError
-          ? cause.message
-          : cause instanceof Error
-            ? cause.message
-            : "Could not sign you in. Please try again.",
-      );
-    } finally {
-      setBusy(null);
-    }
+    setError("Sign-in is awaiting the approved Xedruo Central Auth integration.");
+    setBusy(null);
   };
 
   const handleGoogle = async () => {
-    setError(null);
-    if (!googleClientId) {
-      setError(
-        "Google sign-in is not configured yet. Add GOOGLE_CLIENT_ID to .env and restart the API.",
-      );
-      return;
-    }
-    setBusy("google");
-    try {
-      const token = await requestGoogleAccessToken(googleClientId);
-      await signInWithGoogle(token);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Google sign-in failed. Please try again.");
-    } finally {
-      setBusy(null);
-    }
+    setError("Google sign-in will be available through Xedruo Central Auth.");
   };
 
   return (
