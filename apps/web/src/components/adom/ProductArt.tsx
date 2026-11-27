@@ -32,7 +32,7 @@ const TONES: Record<string, string> = {
 
 /**
  * Icon artwork for a product. Deliberately not a photograph: the storefront
- * uses crisp SVGs until real seller photography is uploaded through the API.
+ * uses crisp SVGs until real product photography is uploaded through the API.
  */
 export function ProductArt({
   product,
