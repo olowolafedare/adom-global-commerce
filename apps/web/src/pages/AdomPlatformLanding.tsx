@@ -2,12 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Toaster } from "sonner";
 import {
   ArrowRight,
-  ArrowUpRight,
   Car,
-  Check,
-  ChevronRight,
   LayoutGrid,
-  MapPin,
   Package,
   Search,
   ShieldCheck,
@@ -460,21 +456,12 @@ function ClosingCta() {
 
 const FOOTER_LINKS = [
   {
-    title: "Marketplace",
+    title: "Shop",
     links: [
       { label: "Browse products", href: "#catalogue" },
       { label: "Express delivery", href: "#catalogue" },
-      { label: "Top sellers", href: "#catalogue" },
+      { label: "Shop by category", href: "#catalogue" },
       { label: "Your pack", href: "#catalogue" },
-    ],
-  },
-  {
-    title: "Earn with Adom",
-    links: [
-      { label: "Open a storefront", href: "#sell" },
-      { label: "Become a rider", href: "#ride" },
-      { label: "How payouts work", href: "#sell" },
-      { label: "Seller protection", href: "#sell" },
     ],
   },
   {
@@ -498,8 +485,8 @@ function SiteFooter() {
           <div>
             <AdomMark tone="light" />
             <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-[#F8FAFC]/65">
-              The global marketplace and local delivery network. Buy, sell and move things — one
-              trail, one account.
+              The global store and local delivery network. Shop everyday essentials and move
+              anything, one trail, one account.
             </p>
             <button
               type="button"
@@ -509,17 +496,6 @@ function SiteFooter() {
               Open your pack
               <ArrowRight className="size-3.5 text-[#FDE047]" />
             </button>
-
-            <div className="mt-6 flex flex-wrap gap-2">
-              {SELLER_NAMES.slice(0, 4).map((seller) => (
-                <span
-                  key={seller}
-                  className="rounded-full border border-white/8 px-2.5 py-1 text-[11.5px] text-[#F8FAFC]/60"
-                >
-                  {seller}
-                </span>
-              ))}
-            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
@@ -566,7 +542,7 @@ function SiteFooter() {
       </div>
 
       <Marquee
-        items={["Buy", "Sell", "Deliver"]}
+        items={["Shop", "Pay", "Receive"]}
         duration={40}
         className="border-t border-white/8 py-3"
         itemClassName="text-[11.5px] uppercase tracking-[0.3em] text-[#F8FAFC]/20"
@@ -587,7 +563,6 @@ function MobileTabBar() {
       <div className="mx-auto flex h-14 max-w-md items-center justify-around px-3 text-[#F8FAFC]">
         {[
           { icon: Store, label: "Shop", action: () => scrollTo("catalogue") },
-          { icon: Bike, label: "Ride", action: () => scrollTo("ride") },
           { icon: Package, label: "Pack", action: () => setCartOpen(true), badge: cartCount },
           {
             icon: Sparkles,
