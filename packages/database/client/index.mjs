@@ -30,7 +30,7 @@ export function hasDatabase(env) {
 }
 
 /**
- * Returns a request-scoped query interface. Vercel/Node uses a small reusable
+ * Returns a request-scoped query interface. Node uses a small reusable
  * pool; Workers use a short-lived pg Client backed by Cloudflare Hyperdrive's
  * own global pool. SQL and commerce operations stay runtime-independent.
  */
