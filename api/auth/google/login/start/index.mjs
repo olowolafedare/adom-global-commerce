@@ -22,14 +22,15 @@ googleLoginStartRoute.post("/", async (c) => {
     const secure =
       new URL(c.req.url).protocol === "https:" ||
       c.req.header("cf-connecting-ip") !== undefined;
-    const callbackUri = new URL(
-      "/api/auth/google/callback",
+    const backendOrigin =
       env.ADOM_BACKEND_ORIGIN ||
-        (typeof process !== "undefined"
-          ? process.env.ADOM_BACKEND_ORIGIN
-          : undefined) ||
-        "http://localhost:8787",
-    ).toString();
+      (typeof process !== "undefined"
+        ? process.env.ADOM_BACKEND_ORIGIN
+        : undefined);
+    if (!backendOrigin) {
+      throw new Error("ADOM_BACKEND_ORIGIN is not configured.");
+    }
+    const callbackUri = new URL("/api/auth/google/callback", backendOrigin).toString();
 
     const { transaction, sealed } =
       createApplicationGoogleLoginTransaction(env);

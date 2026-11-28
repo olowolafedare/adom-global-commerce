@@ -43,8 +43,10 @@ googleCallbackRoute.get("/", async (c) => {
     env.ADOM_FRONTEND_ORIGIN ||
     (typeof process !== "undefined"
       ? process.env.ADOM_FRONTEND_ORIGIN
-      : undefined) ||
-    "http://localhost:8787";
+      : undefined);
+  if (!origin) {
+    throw new Error("ADOM_FRONTEND_ORIGIN is not configured.");
+  }
 
   const cookies = parseCookies(c.req.header("cookie") ?? "");
 
