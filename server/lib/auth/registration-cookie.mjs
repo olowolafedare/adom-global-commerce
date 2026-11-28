@@ -8,13 +8,13 @@ export const ADOM_REGISTRATION_COOKIE = "adom_registration_continuation";
 export const ADOM_REGISTRATION_COOKIE_MAX_AGE = 10 * 60;
 export const ADOM_REGISTRATION_COOKIE_PATH = "/api/auth";
 
-export function sealRegistration(env, input) {
+export async function sealRegistration(env, input) {
   const payload = JSON.stringify({
     ...input,
     returnTo: getSafeAuthReturnTo(input.returnTo),
     expiresAt: Date.now() + ADOM_REGISTRATION_COOKIE_MAX_AGE * 1000,
   });
-  return encryptToken(env, payload);
+  return await encryptToken(env, payload);
 }
 
 export async function openRegistration(env, value) {

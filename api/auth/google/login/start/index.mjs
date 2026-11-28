@@ -33,7 +33,7 @@ googleLoginStartRoute.post("/", async (c) => {
     const callbackUri = new URL("/api/auth/google/callback", backendOrigin).toString();
 
     const { transaction, sealed } =
-      createApplicationGoogleLoginTransaction(env);
+      await createApplicationGoogleLoginTransaction(env);
     const result = await centralAuthGoogleStart(
       env,
       callbackUri,

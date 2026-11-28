@@ -31,7 +31,7 @@ googleRegisterStartRoute.post("/", async (c) => {
 
     const cookieHeader = c.req.header("cookie") ?? "";
     const cookies = parseCookies(cookieHeader);
-    const registration = openRegistration(
+    const registration = await openRegistration(
       env,
       cookies[ADOM_REGISTRATION_COOKIE],
     );
