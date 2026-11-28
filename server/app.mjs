@@ -3,10 +3,10 @@ import { Hono } from "hono";
 import { hasDatabase } from "../packages/database/client/index.mjs";
 import { setting } from "./central-auth.mjs";
 import { errorResponse } from "./http.mjs";
-import { authRoutes } from "./routes/auth.mjs";
-import { customerRoutes } from "./routes/customers.mjs";
-import { orderRoutes } from "./routes/orders.mjs";
-import { productRoutes } from "./routes/products.mjs";
+import { authRoutes } from "../api/auth/index.mjs";
+import { customerRoutes } from "../api/customers/index.mjs";
+import { orderRoutes } from "../api/orders/index.mjs";
+import { productRoutes } from "../api/products/index.mjs";
 
 export const app = new Hono();
 
@@ -18,7 +18,7 @@ app.route("/api", customerRoutes);
 app.get("/api/health", (c) =>
   c.json({
     ok: true,
-    database: hasDatabase(),
+    database: hasDatabase(c.env),
     centralAuth: Boolean(
       setting(c.env, "XEDRUO_CENTRAL_AUTH_URL") && setting(c.env, "XEDRUO_CENTRAL_AUTH_API_KEY"),
     ),
