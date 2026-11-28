@@ -40,13 +40,14 @@ const LOCAL_APPLICATION_SESSION_MS = 24 * 60 * 60 * 1000;
 export const authRoutes = new Hono();
 
 function loginRedirect(env, code) {
-  const origin = (env as Record<string, string | undefined>)?.ADOM_FRONTEND_ORIGIN
-    ?? (typeof process !== "undefined" ? process.env.ADOM_FRONTEND_ORIGIN : undefined)
-    ?? "http://localhost:8787";
-  return `${origin}/?auth_error=${encodeURIComponent(code)}`;
+  const origin =
+    env.ADOM_FRONTEND_ORIGIN ||
+    (typeof process !== "undefined" ? process.env.ADOM_FRONTEND_ORIGIN : undefined) ||
+    "http://localhost:8787";
+  return origin + "/?auth_error=" + encodeURIComponent(code);
 }
 
-function secureFlag(env, reqUrl: string, forwardedIp?: string) {
+function secureFlag(env, reqUrl, forwardedIp) {
   return isHttpsRequest(env, reqUrl, forwardedIp);
 }
 
@@ -54,8 +55,8 @@ authRoutes.post("/login", async (c) => {
   try {
     const body = await c.req.json().catch(() => null);
     const xedruoId =
-      typeof body?.xedruoId === "string" ? body.xedruoId.trim() : "";
-    const password = typeof body?.password === "string" ? body.password : "";
+      typeof body.xedruoId === "string" ? body.xedruoId.trim() : "";
+    const password = typeof body.password === "string" ? body.password : "";
 
     if (!xedruoId || !password) {
       return c.json({ error: "Xedruo ID and password are required." }, 400);
@@ -65,7 +66,7 @@ authRoutes.post("/login", async (c) => {
     const result = await centralAuthLogin(env, xedruoId, password, c.req.header("user-agent"));
 
     const identity = await centralAuthMe(env, result.tokens.accessToken);
-    if (identity.user?.id !== result.user?.id) {
+    if (identity.user.id !== result.user.id) {
       return c.json({ error: "Identity verification failed." }, 401);
     }
 
@@ -94,27 +95,23 @@ authRoutes.post("/login", async (c) => {
     c.header("set-cookie", session.cookieHeader);
     return c.json({ success: true });
   } catch (error) {
-    if (error instanceof CentralAuthError) {
-      return errorResponse(c, error);
-    }
     return errorResponse(c, error);
   }
 });
 
 authRoutes.post("/register", async (c) => {
-  let stage = "central_auth_registration";
   try {
     const env = envOf(c);
     const secure = secureFlag(env, c.req.url, c.req.header("cf-connecting-ip"));
     const body = await c.req.json().catch(() => null);
     const phoneNumber =
-      typeof body?.phoneNumber === "string" ? body.phoneNumber.trim() : "";
+      typeof body.phoneNumber === "string" ? body.phoneNumber.trim() : "";
     const countryCode =
-      typeof body?.countryCode === "string" ? body.countryCode.trim().toUpperCase() : "";
-    const password = typeof body?.password === "string" ? body.password : "";
+      typeof body.countryCode === "string" ? body.countryCode.trim().toUpperCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
     const displayName =
-      typeof body?.displayName === "string" ? body.displayName.trim() : "";
-    const returnTo = getSafeAuthReturnTo(body?.returnTo);
+      typeof body.displayName === "string" ? body.displayName.trim() : "";
+    const returnTo = getSafeAuthReturnTo(body.returnTo);
 
     if (!password || password.length < 8 || password.length > 1024) {
       return c.json({ error: "Password must be between 8 and 1024 characters." }, 400);
@@ -138,16 +135,17 @@ authRoutes.post("/register", async (c) => {
     const response = c.json({ success: true, next: "google_link" }, 201);
     response.headers.set(
       "set-cookie",
-      `${ADOM_REGISTRATION_COOKIE}=${sealRegistration(env, {
-        ...registration,
-        returnTo,
-      })}; ${registrationCookieOptions(env, secure)}`,
+      ADOM_REGISTRATION_COOKIE +
+        "=" +
+        sealRegistration(env, { ...registration, returnTo }) +
+        "; " +
+        registrationCookieOptions(env, secure),
     );
     return response;
   } catch (error) {
     if (error instanceof CentralAuthError) {
       const status = error.status >= 400 && error.status <= 599 ? error.status : 502;
-      const messages: Record<number, string> = {
+      const messages = {
         400: "Check your phone number, country, display name, and password, then try again.",
         409: "These details are already linked to an Adom identity. Try signing in or continuing an existing Google link.",
         422: "Check your phone number, country, display name, and password, then try again.",
@@ -180,9 +178,9 @@ authRoutes.post("/google/login", async (c) => {
     const secure = secureFlag(env, c.req.url, c.req.header("cf-connecting-ip"));
     const callbackUri = new URL(
       "/api/auth/google/callback",
-      (env as Record<string, string | undefined>)?.ADOM_BACKEND_ORIGIN
-        ?? (typeof process !== "undefined" ? process.env.ADOM_BACKEND_ORIGIN : undefined)
-        ?? "http://localhost:8787",
+      env.ADOM_BACKEND_ORIGIN ||
+        (typeof process !== "undefined" ? process.env.ADOM_BACKEND_ORIGIN : undefined) ||
+        "http://localhost:8787",
     ).toString();
 
     const { transaction, sealed } = createApplicationGoogleLoginTransaction(env);
@@ -198,14 +196,21 @@ authRoutes.post("/google/login", async (c) => {
     );
     response.headers.set(
       "set-cookie",
-      `${ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE}=${sealed}; ${applicationGoogleLoginCookieOptions(env, secure)}`,
+      ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE +
+        "=" +
+        sealed +
+        "; " +
+        applicationGoogleLoginCookieOptions(env, secure),
     );
 
     const returnTo = nextParam ? getSafeAuthReturnTo(nextParam) : null;
     if (returnTo && returnTo !== "/") {
       response.headers.append(
         "set-cookie",
-        `adom_auth_return_to=${encodeURIComponent(returnTo)}; ${applicationGoogleLoginCookieOptions(env, secure)}`,
+        "adom_auth_return_to=" +
+          encodeURIComponent(returnTo) +
+          "; " +
+          applicationGoogleLoginCookieOptions(env, secure),
       );
     }
 
@@ -230,10 +235,9 @@ authRoutes.post("/google/register", async (c) => {
     const secure = secureFlag(env, c.req.url, c.req.header("cf-connecting-ip"));
     const callbackUri = googleCallbackUrl(env);
 
-    const registration = openRegistration(
-      env,
-      c.req.header("cookie") ? parseCookies(c.req.header("cookie"))[ADOM_REGISTRATION_COOKIE] : undefined,
-    );
+    const cookieHeader = c.req.header("cookie") ?? "";
+    const cookies = parseCookies(cookieHeader);
+    const registration = openRegistration(env, cookies[ADOM_REGISTRATION_COOKIE]);
     if (!registration) {
       return c.json(
         { error: "Your registration link expired. Please create your account again." },
@@ -261,7 +265,10 @@ authRoutes.post("/google/register", async (c) => {
     if (returnTo && returnTo !== "/") {
       response.headers.append(
         "set-cookie",
-        `adom_auth_return_to=${encodeURIComponent(returnTo)}; ${applicationGoogleLoginCookieOptions(env, secure)}`,
+        "adom_auth_return_to=" +
+          encodeURIComponent(returnTo) +
+          "; " +
+          applicationGoogleLoginCookieOptions(env, secure),
       );
     }
 
@@ -284,33 +291,38 @@ authRoutes.get("/google/callback", async (c) => {
   const url = new URL(c.req.url);
   const code = url.searchParams.get("code")?.trim() ?? "";
   const state = url.searchParams.get("state");
-  const origin = (env as Record<string, string | undefined>)?.ADOM_FRONTEND_ORIGIN
-    ?? (typeof process !== "undefined" ? process.env.ADOM_FRONTEND_ORIGIN : undefined)
-    ?? "http://localhost:8787";
+  const origin =
+    env.ADOM_FRONTEND_ORIGIN ||
+    (typeof process !== "undefined" ? process.env.ADOM_FRONTEND_ORIGIN : undefined) ||
+    "http://localhost:8787";
 
   const cookies = parseCookies(c.req.header("cookie") ?? "");
 
-  const clearPendingCookies = (response: Response) => {
+  const clearPendingCookies = (response) => {
     response.headers.append(
       "set-cookie",
-      `${GOOGLE_STATE_COOKIE}=; ${clearCookieHeader(env, GOOGLE_STATE_COOKIE, "/", secure)}`,
+      GOOGLE_STATE_COOKIE + "=; " + clearCookieHeader(env, GOOGLE_STATE_COOKIE, "/", secure),
     );
     response.headers.append(
       "set-cookie",
-      `${ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE}=; ${clearApplicationGoogleLoginCookieOptions(env, secure)}`,
+      ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE +
+        "=; " +
+        clearApplicationGoogleLoginCookieOptions(env, secure),
     );
     response.headers.append(
       "set-cookie",
-      `${ADOM_REGISTRATION_COOKIE}=; ${clearRegistrationCookieOptions(env, secure)}`,
+      ADOM_REGISTRATION_COOKIE +
+        "=; " +
+        clearRegistrationCookieOptions(env, secure),
     );
     response.headers.append(
       "set-cookie",
-      `adom_auth_return_to=; ${clearCookieHeader(env, "adom_auth_return_to", "/", secure)}`,
+      "adom_auth_return_to=; " + clearCookieHeader(env, "adom_auth_return_to", "/", secure),
     );
     return response;
   };
 
-  function redirectTo(path: string, clearRegistration = false) {
+  function redirectTo(path, clearRegistration) {
     const response = Response.redirect(new URL(path, origin), 302);
     response.headers.set("Cache-Control", "no-store");
     response.headers.set("Referrer-Policy", "no-referrer");
@@ -318,13 +330,15 @@ authRoutes.get("/google/callback", async (c) => {
     if (clearRegistration) {
       cleared.headers.append(
         "set-cookie",
-        `${ADOM_REGISTRATION_COOKIE}=; ${clearRegistrationCookieOptions(env, secure)}`,
+        ADOM_REGISTRATION_COOKIE +
+          "=; " +
+          clearRegistrationCookieOptions(env, secure),
       );
     }
     return cleared;
   }
 
-  if (!code) return redirectTo(`${origin}/account?auth_error=oauth_failed`);
+  if (!code) return redirectTo(origin + "/account?auth_error=oauth_failed");
 
   const registrationCookie = cookies[ADOM_REGISTRATION_COOKIE];
   const appLoginCookie = cookies[ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE];
@@ -337,8 +351,7 @@ authRoutes.get("/google/callback", async (c) => {
     : null;
 
   if (registration) {
-    // Registration flow: Google account linking
-    if (!state) return redirectTo(`${origin}/account?auth_error=oauth_failed`);
+    if (!state) return redirectTo(origin + "/account?auth_error=oauth_failed");
 
     try {
       const sessionResult = await completeGoogleLink(
@@ -367,7 +380,7 @@ authRoutes.get("/google/callback", async (c) => {
         secure,
       );
 
-      return redirectTo(`${origin}/account`, true);
+      return redirectTo(origin + "/account", true);
     } catch (error) {
       if (error instanceof CentralAuthError) {
         console.warn("Adom Google callback rejected by Central Auth:", {
@@ -378,20 +391,19 @@ authRoutes.get("/google/callback", async (c) => {
           errorName: error instanceof Error ? error.name : "UnknownError",
         });
       }
-      return redirectTo(`${origin}/account?auth_error=oauth_failed`);
+      return redirectTo(origin + "/account?auth_error=oauth_failed");
     }
   }
 
   if (appLoginTransaction) {
-    // Login flow: existing user Google sign-in
     if (!state || !matchesApplicationGoogleLoginState(appLoginTransaction.state, state)) {
-      return redirectTo(`${origin}/account?auth_error=oauth_failed`);
+      return redirectTo(origin + "/account?auth_error=oauth_failed");
     }
 
     try {
       const result = await centralAuthGoogleExchange(env, code);
       const identityId =
-        typeof result.identity?.id === "string" ? result.identity.id.trim() : "";
+        typeof result.identity.id === "string" ? result.identity.id.trim() : "";
       if (!identityId) {
         throw new Error("Central Auth returned no authoritative identity ID.");
       }
@@ -414,7 +426,7 @@ authRoutes.get("/google/callback", async (c) => {
       const returnToCookie = cookies["adom_auth_return_to"];
       const next = returnToCookie ? getSafeAuthReturnTo(returnToCookie) : "/";
 
-      return redirectTo(`${origin}${next}`);
+      return redirectTo(origin + next);
     } catch (error) {
       if (error instanceof CentralAuthError) {
         console.warn("Adom application Google callback rejected by Central Auth:", {
@@ -425,11 +437,11 @@ authRoutes.get("/google/callback", async (c) => {
           errorName: error instanceof Error ? error.name : "UnknownError",
         });
       }
-      return redirectTo(`${origin}/account?auth_error=oauth_failed`);
+      return redirectTo(origin + "/account?auth_error=oauth_failed");
     }
   }
 
-  return redirectTo(`${origin}/account?auth_error=oauth_failed`);
+  return redirectTo(origin + "/account?auth_error=oauth_failed");
 });
 
 authRoutes.get("/me", async (c) => {
@@ -452,12 +464,11 @@ authRoutes.post("/logout", async (c) => {
     const context = await getCurrentSession(env, c.req.header("cookie") ?? "");
     const clearCookie = revokeSession(env, c.req.header("cookie") ?? "", secure);
 
-    if (context?.session.accessToken) {
+    if (context && context.session.accessToken) {
       await centralAuthLogout(env, context.session.accessToken);
     }
 
-    const cookies = [clearCookie];
-    c.header("set-cookie", cookies.join(", "));
+    c.header("set-cookie", clearCookie);
     return c.json({ ok: true });
   } catch (error) {
     return errorResponse(c, error);

@@ -8,41 +8,25 @@ export const ADOM_REGISTRATION_COOKIE = "adom_registration_continuation";
 export const ADOM_REGISTRATION_COOKIE_MAX_AGE = 10 * 60;
 export const ADOM_REGISTRATION_COOKIE_PATH = "/api/auth";
 
-type RegistrationCookie = {
-  accountId: string;
-  centralIdentityId: string;
-  continuationToken: string;
-  expiresAt: number;
-  returnTo: string;
-};
-
-export function sealRegistration(
-  env: unknown,
-  input: Omit<RegistrationCookie, "expiresAt" | "returnTo"> & {
-    returnTo?: string;
-  },
-) {
+export function sealRegistration(env, input) {
   const payload = JSON.stringify({
     ...input,
     returnTo: getSafeAuthReturnTo(input.returnTo),
     expiresAt: Date.now() + ADOM_REGISTRATION_COOKIE_MAX_AGE * 1000,
-  } satisfies RegistrationCookie);
+  });
   return encryptToken(env, payload);
 }
 
-export function openRegistration(
-  env: unknown,
-  value: string | undefined,
-): RegistrationCookie | null {
+export function openRegistration(env, value) {
   if (!value) return null;
-  let decrypted: string;
+  let decrypted;
   try {
     decrypted = decryptToken(env, value);
   } catch {
     return null;
   }
   try {
-    const parsed = JSON.parse(decrypted) as RegistrationCookie;
+    const parsed = JSON.parse(decrypted);
     if (
       typeof parsed.accountId !== "string" ||
       typeof parsed.centralIdentityId !== "string" ||
@@ -59,23 +43,23 @@ export function openRegistration(
   }
 }
 
-export function registrationCookieOptions(env: unknown, secure: boolean) {
+export function registrationCookieOptions(env, secure) {
   const parts = ["HttpOnly", "SameSite=Lax", `Path=${ADOM_REGISTRATION_COOKIE_PATH}`];
   if (secure || process.env.NODE_ENV === "production") parts.push("Secure");
   parts.push(`Max-Age=${ADOM_REGISTRATION_COOKIE_MAX_AGE}`);
   return parts.join("; ");
 }
 
-export function clearRegistrationCookieOptions(env: unknown, secure: boolean) {
+export function clearRegistrationCookieOptions(env, secure) {
   const parts = ["HttpOnly", "SameSite=Lax", `Path=${ADOM_REGISTRATION_COOKIE_PATH}`];
   if (secure || process.env.NODE_ENV === "production") parts.push("Secure");
   parts.push("Max-Age=0");
   return parts.join("; ");
 }
 
-export function getAdomOrigin(env: unknown) {
+export function getAdomOrigin(env) {
   const configured =
-    (env as Record<string, string | undefined>)?.ADOM_FRONTEND_ORIGIN ??
+    env.ADOM_FRONTEND_ORIGIN ??
     (typeof process !== "undefined" ? process.env.ADOM_FRONTEND_ORIGIN : undefined);
   if (!configured) throw new Error("ADOM_FRONTEND_ORIGIN is not configured.");
   const url = new URL(configured);
@@ -85,6 +69,6 @@ export function getAdomOrigin(env: unknown) {
   return url.origin;
 }
 
-export function googleCallbackUrl(env: unknown) {
+export function googleCallbackUrl(env) {
   return new URL("/api/auth/google/callback", getAdomOrigin(env)).toString();
 }

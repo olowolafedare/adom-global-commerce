@@ -1,24 +1,7 @@
-export type RegistrationInput = {
-  phoneNumber: string;
-  countryCode: string;
-  password: string;
-  displayName: string;
-};
-
 export async function completeRegistration(
-  env: unknown,
-  input: RegistrationInput,
-  dependencies: {
-    register(input: RegistrationInput): Promise<{
-      user: { id: string; xedruoId: string; status: string };
-      registration: { status: string; continuationToken: string };
-    }>;
-    ensureAccount(identity: { id: string; email: string | null }): Promise<{
-      id: string;
-      email: string | null;
-      name: string | null;
-    }>;
-  },
+  env,
+  input,
+  dependencies,
 ) {
   const result = await dependencies.register(input);
   if (
@@ -30,10 +13,7 @@ export async function completeRegistration(
     throw new Error("Central Auth returned an invalid registration response.");
   }
 
-  const account = await dependencies.ensureAccount({
-    id: result.user.id,
-    email: null,
-  });
+  const account = await dependencies.ensureAccount({ id: result.user.id, email: null });
   return {
     accountId: account.id,
     centralIdentityId: result.user.id,
@@ -43,37 +23,13 @@ export async function completeRegistration(
 }
 
 export async function completeGoogleLink(
-  env: unknown,
-  code: string,
-  expectedIdentityId: string,
-  expectedAccountId: string,
-  expectedRegistrationKey: string,
-  dependencies: {
-    exchange(code: string): Promise<{
-      tokens: { accessToken: string; refreshToken: string; expiresIn: number };
-      session?: { expiresAt?: string };
-    }>;
-    getIdentity(accessToken: string): Promise<{ user: { id: string; email: string | null } }>;
-    ensureAccount(identity: { id: string; email: string | null }): Promise<{
-      id: string;
-      email: string | null;
-      name: string | null;
-    }>;
-    createSession(input: {
-      userId: string;
-      accessToken: string;
-      refreshToken: string;
-      accessTokenExpiresAt: Date;
-      expiresAt: Date;
-      userAgent?: string | null;
-      secure: boolean;
-    }): Promise<{
-      rawToken: string;
-      sessionExpiresAt: Date;
-      cookieHeader: string;
-    }>;
-  },
-  userAgent?: string | null,
+  env,
+  code,
+  expectedIdentityId,
+  expectedAccountId,
+  expectedRegistrationKey,
+  dependencies,
+  userAgent,
   secure = false,
 ) {
   const result = await dependencies.exchange(code);
@@ -103,9 +59,7 @@ export async function completeGoogleLink(
     userId: account.id,
     accessToken: result.tokens.accessToken,
     refreshToken: result.tokens.refreshToken,
-    accessTokenExpiresAt: new Date(
-      Date.now() + result.tokens.expiresIn * 1000,
-    ),
+    accessTokenExpiresAt: new Date(Date.now() + result.tokens.expiresIn * 1000),
     expiresAt,
     userAgent,
     secure,

@@ -8,14 +8,12 @@ import { sql } from "../../packages/database/client/index.mjs";
 
 const COOKIE_NAME = "adom_session";
 
-function cookieOptions(env, expiresAt: Date, secure: boolean) {
+function cookieOptions(env, expiresAt, secure) {
   const parts = ["HttpOnly", "SameSite=Lax", "Path=/"];
   if (secure || process.env.NODE_ENV === "production") parts.push("Secure");
   parts.push(`Expires=${expiresAt.toUTCString()}`);
   return parts.join("; ");
 }
-
-export type SessionAuthMode = "central_auth" | "local_application_google";
 
 export async function createSession({
   env,
@@ -28,17 +26,6 @@ export async function createSession({
   userAgent,
   ipAddress,
   secure,
-}: {
-  env: unknown;
-  userId: string;
-  authMode?: SessionAuthMode;
-  accessToken?: string;
-  refreshToken?: string;
-  accessTokenExpiresAt?: Date;
-  expiresAt: Date;
-  userAgent?: string | null;
-  ipAddress?: string | null;
-  secure: boolean;
 }) {
   if (expiresAt <= new Date()) {
     throw new Error("Cannot create an already expired session");
@@ -76,7 +63,7 @@ export async function createSession({
   }
 }
 
-export async function getCurrentSession(env, cookieHeader: string) {
+export async function getCurrentSession(env, cookieHeader) {
   const cookies = parseCookieHeader(cookieHeader);
   const rawToken = cookies[COOKIE_NAME];
   if (!rawToken) return null;
@@ -102,7 +89,7 @@ export async function getCurrentSession(env, cookieHeader: string) {
       [now, row.id],
     );
 
-    const authMode = (row.auth_mode ?? "central_auth") as SessionAuthMode;
+    const authMode = row.auth_mode ?? "central_auth";
     return {
       user: {
         id: row.user_id,
@@ -131,7 +118,7 @@ export async function getCurrentSession(env, cookieHeader: string) {
   }
 }
 
-export async function revokeSession(env, cookieHeader: string, secure: boolean) {
+export async function revokeSession(env, cookieHeader, secure) {
   const cookies = parseCookieHeader(cookieHeader);
   const rawToken = cookies[COOKIE_NAME];
 
@@ -153,8 +140,8 @@ export async function revokeSession(env, cookieHeader: string, secure: boolean) 
   return clearCookie;
 }
 
-function parseCookieHeader(header: string) {
-  const result: Record<string, string> = {};
+function parseCookieHeader(header) {
+  const result = {};
   for (const pair of (header || "").split(";")) {
     const index = pair.indexOf("=");
     if (index > 0) {

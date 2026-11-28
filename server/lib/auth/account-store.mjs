@@ -1,14 +1,6 @@
 import { sql } from "../../packages/database/client/index.mjs";
 
-export type CentralIdentity = {
-  id: string;
-  email?: string | null;
-};
-
-export async function ensureLocalAccount(
-  env: Parameters<typeof sql>[0],
-  identity: CentralIdentity,
-) {
+export async function ensureLocalAccount(env, identity) {
   if (!identity.id) {
     throw new Error("Central Auth identity ID is required");
   }

@@ -1,12 +1,6 @@
 import { CentralAuthError } from "../../central-auth.mjs";
 
-type ErrorMessages = Partial<Record<number, string>>;
-
-export function centralAuthErrorResponse(
-  error: CentralAuthError,
-  messages: ErrorMessages = {},
-  extraHeaders: Record<string, string> = {},
-) {
+export function centralAuthErrorResponse(error, messages = {}, extraHeaders = {}) {
   const status = error.status >= 400 && error.status <= 599 ? error.status : 502;
   const message =
     messages[status] ??
@@ -20,7 +14,7 @@ export function centralAuthErrorResponse(
             ? "These account details are already in use."
             : "The authentication service is temporarily unavailable Please try again later");
 
-  const headers: Record<string, string> = {
+  const headers = {
     "Cache-Control": "no-store",
     ...extraHeaders,
   };
@@ -37,9 +31,7 @@ export function centralAuthErrorResponse(
   });
 }
 
-export function withCentralAuthErrors<Args extends unknown[]>(
-  handler: (...args: Args) => Promise<Response>,
-): (...args: Args) => Promise<Response> {
+export function withCentralAuthErrors(handler) {
   return async (...args) => {
     try {
       return await handler(...args);

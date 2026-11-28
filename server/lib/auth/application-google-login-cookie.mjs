@@ -8,13 +8,8 @@ export const ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE = "adom_application_google_log
 export const ADOM_APPLICATION_GOOGLE_LOGIN_MAX_AGE = 10 * 60;
 export const ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE_PATH = "/api/auth/google/login";
 
-export type ApplicationGoogleLoginTransaction = {
-  state: string;
-  expiresAt: number;
-};
-
-export function createApplicationGoogleLoginTransaction(env: unknown) {
-  const transaction: ApplicationGoogleLoginTransaction = {
+export function createApplicationGoogleLoginTransaction(env) {
+  const transaction = {
     state: generateSessionToken(),
     expiresAt: Date.now() + ADOM_APPLICATION_GOOGLE_LOGIN_MAX_AGE * 1000,
   };
@@ -24,19 +19,16 @@ export function createApplicationGoogleLoginTransaction(env: unknown) {
   };
 }
 
-export function openApplicationGoogleLoginTransaction(
-  env: unknown,
-  value: string | undefined,
-): ApplicationGoogleLoginTransaction | null {
+export function openApplicationGoogleLoginTransaction(env, value) {
   if (!value) return null;
-  let decrypted: string;
+  let decrypted;
   try {
     decrypted = decryptToken(env, value);
   } catch {
     return null;
   }
   try {
-    const parsed = JSON.parse(decrypted) as ApplicationGoogleLoginTransaction;
+    const parsed = JSON.parse(decrypted);
     if (
       typeof parsed.state !== "string" ||
       parsed.state.length < 32 ||
@@ -49,13 +41,9 @@ export function openApplicationGoogleLoginTransaction(
   }
 }
 
-export function matchesApplicationGoogleLoginState(
-  expectedState: string,
-  returnedState: string | null,
-) {
+export function matchesApplicationGoogleLoginState(expectedState, returnedState) {
   if (!returnedState) return false;
   if (expectedState.length !== returnedState.length) return false;
-  // Constant-time comparison using subtle timing comparison
   const expected = new TextEncoder().encode(expectedState);
   const returned = new TextEncoder().encode(returnedState);
   let result = 0;
@@ -65,14 +53,14 @@ export function matchesApplicationGoogleLoginState(
   return result === 0;
 }
 
-export function applicationGoogleLoginCookieOptions(env: unknown, secure: boolean) {
+export function applicationGoogleLoginCookieOptions(env, secure) {
   const parts = ["HttpOnly", "SameSite=Lax", `Path=${ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE_PATH}`];
   if (secure || process.env.NODE_ENV === "production") parts.push("Secure");
   parts.push(`Max-Age=${ADOM_APPLICATION_GOOGLE_LOGIN_MAX_AGE}`);
   return parts.join("; ");
 }
 
-export function clearApplicationGoogleLoginCookieOptions(env: unknown, secure: boolean) {
+export function clearApplicationGoogleLoginCookieOptions(env, secure) {
   const parts = ["HttpOnly", "SameSite=Lax", `Path=${ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE_PATH}`];
   if (secure || process.env.NODE_ENV === "production") parts.push("Secure");
   parts.push("Max-Age=0");
