@@ -25,6 +25,7 @@ export function AuthDialog() {
     signUpWithGoogle,
     googleClientId,
     authError,
+    authNext,
   } = useAdom();
 
   const [name, setName] = useState("");
@@ -92,9 +93,9 @@ export function AuthDialog() {
     setError(null);
     try {
       if (authMode === "signup") {
-        await signUpWithGoogle();
+        await signUpWithGoogle(authNext);
       } else {
-        await signInWithGoogle();
+        await signInWithGoogle(authNext);
       }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not start Google sign-in.");
