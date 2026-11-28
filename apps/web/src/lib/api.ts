@@ -89,7 +89,13 @@ export const api = {
     }),
 
   register: (body: { name: string; phoneNumber: string; countryCode: string; email?: string; password: string }) =>
-    request<{ user: ApiUser }>("/api/auth/register", {
+    request<{
+      user?: ApiUser;
+      pending?: boolean;
+      intentId?: string;
+      registrationRequired?: boolean;
+      registrationId?: string;
+    }>("/api/auth/register", {
       method: "POST",
       body: JSON.stringify(body),
     }),
@@ -100,10 +106,10 @@ export const api = {
       body: JSON.stringify({}),
     }),
 
-  googleRegister: (next?: string) =>
+  googleRegister: (intentId?: string, next?: string) =>
     request<{ authorizationUrl: string }>("/api/auth/google/register" + (next ? `?next=${encodeURIComponent(next)}` : ""), {
       method: "POST",
-      body: JSON.stringify({}),
+      body: JSON.stringify(intentId ? { intentId } : {}),
     }),
 
   logout: () => request<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
