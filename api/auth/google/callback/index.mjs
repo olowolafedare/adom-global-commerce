@@ -58,47 +58,50 @@ googleCallbackRoute.get("/", async (c) => {
     logApiError(scope, new Error("Parsing callback request"));
     const cookies = parseCookies(c.req.header("cookie") ?? "");
 
-    const clearPendingCookies = (response) => {
-      response.headers.append(
+    const appendClearCookies = (headers) => {
+      headers.append(
         "set-cookie",
         GOOGLE_STATE_COOKIE +
           "=; " +
           clearCookieHeader(env, GOOGLE_STATE_COOKIE, "/", secure),
       );
-      response.headers.append(
+      headers.append(
         "set-cookie",
         ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE +
           "=; " +
           clearApplicationGoogleLoginCookieOptions(env, secure),
       );
-      response.headers.append(
+      headers.append(
         "set-cookie",
         ADOM_REGISTRATION_COOKIE +
           "=; " +
           clearRegistrationCookieOptions(env, secure),
       );
-      response.headers.append(
+      headers.append(
         "set-cookie",
         "adom_auth_return_to=; " +
           clearCookieHeader(env, "adom_auth_return_to", "/", secure),
       );
-      return response;
+      return headers;
     };
 
-    function redirectTo(path, clearRegistration) {
-      const response = Response.redirect(new URL(path, origin), 302);
-      response.headers.set("Cache-Control", "no-store");
-      response.headers.set("Referrer-Policy", "no-referrer");
-      const cleared = clearPendingCookies(response);
+    function redirectTo(path, clearRegistration, sessionCookie) {
+      const headers = appendClearCookies(new Headers());
+      headers.set("Location", new URL(path, origin).toString());
+      headers.set("Cache-Control", "no-store");
+      headers.set("Referrer-Policy", "no-referrer");
+      if (sessionCookie) {
+        headers.append("set-cookie", sessionCookie);
+      }
       if (clearRegistration) {
-        cleared.headers.append(
+        headers.append(
           "set-cookie",
           ADOM_REGISTRATION_COOKIE +
             "=; " +
             clearRegistrationCookieOptions(env, secure),
         );
       }
-      return cleared;
+      return new Response(null, { status: 302, headers });
     }
 
     if (!code) return redirectTo(origin + "/account?auth_error=oauth_failed");
@@ -145,7 +148,11 @@ googleCallbackRoute.get("/", async (c) => {
         );
 
         logApiError(scope, new Error("Registration link completed"));
-        return redirectTo(origin + "/account", true);
+        return redirectTo(
+          origin + "/account",
+          true,
+          sessionResult.cookieHeader,
+        );
       } catch (error) {
         if (error instanceof CentralAuthError) {
           logApiError(scope, error);
@@ -208,7 +215,7 @@ googleCallbackRoute.get("/", async (c) => {
           : "/";
 
         logApiError(scope, new Error("Google sign-in complete"));
-        return redirectTo(origin + next);
+        return redirectTo(origin + next, false, session.cookieHeader);
       } catch (error) {
         if (error instanceof CentralAuthError) {
           logApiError(scope, error);
