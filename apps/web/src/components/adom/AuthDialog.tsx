@@ -26,6 +26,8 @@ const selectClass =
 
 export function AuthDialog() {
   const {
+    authOpen,
+    closeAuth,
     authMode,
     changeAuthMode,
     signIn,
@@ -81,7 +83,7 @@ export function AuthDialog() {
     setBusy(true);
     setError("");
     try {
-      if (authMode === "sign-up") {
+      if (authMode === "signup") {
         await signUpWithGoogle(authNext ?? undefined);
       } else {
         await signInWithGoogle(authNext ?? undefined);
@@ -101,7 +103,7 @@ export function AuthDialog() {
     setBusy(true);
     setError("");
     try {
-      if (authMode === "sign-in") {
+      if (authMode === "signin") {
         await signIn(xedruoId, password);
         return;
       }
@@ -119,14 +121,24 @@ export function AuthDialog() {
   }
 
   function changeMode() {
-    changeAuthMode(authMode === "sign-in" ? "sign-up" : "sign-in");
+    changeAuthMode(authMode === "signin" ? "signup" : "signin");
     setError("");
   }
 
+  if (!authOpen) return null;
+
   return (
     <div
-      className="w-full max-w-[480px] rounded-[32px] border border-[#047857]/80 bg-white p-7 sm:p-10 shadow-[0_24px_60px_-15px_rgba(4,120,87,0.14)]"
+      className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-[#0F172A]/60 p-4 py-10 backdrop-blur-sm sm:items-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label={authMode === "signup" ? "Create an account" : "Sign in"}
+      onClick={closeAuth}
     >
+      <div
+        className="w-full max-w-[480px] rounded-[32px] border border-[#047857]/80 bg-white p-7 sm:p-10 shadow-[0_24px_60px_-15px_rgba(4,120,87,0.14)]"
+        onClick={(event) => event.stopPropagation()}
+      >
       {/* Eyebrow */}
       <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#047857]">
         Welcome to Adom
@@ -134,12 +146,12 @@ export function AuthDialog() {
 
       {/* Main Title */}
       <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-[32px]">
-        {authMode === "sign-up" ? "Create an account" : "Sign in"}
+        {authMode === "signup" ? "Create an account" : "Sign in"}
       </h2>
 
       {/* Supporting Text */}
       <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-        {authMode === "sign-up"
+        {authMode === "signup"
           ? "Create your Adom account for shopping and deliveries."
           : "Continue securely with Google."}
       </p>
@@ -166,7 +178,7 @@ export function AuthDialog() {
               <button
                 type="button"
                 onClick={() => {
-                  changeAuthMode("sign-up");
+                  changeAuthMode("signup");
                   setShowUnlinkedNotice(false);
                 }}
                 className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-[#047857] hover:underline"
@@ -214,7 +226,7 @@ export function AuthDialog() {
               />
             </svg>
             <span>
-              {authMode === "sign-up" ? "Create account with Google" : "Continue with Google"}
+              {authMode === "signup" ? "Create account with Google" : "Continue with Google"}
             </span>
           </button>
         </div>
@@ -233,7 +245,7 @@ export function AuthDialog() {
       )}
 
       {/* Credential Form */}
-      {(authMode === "sign-up") ? (
+      {(authMode === "signup") ? (
         <form onSubmit={submit} className="space-y-4">
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-[#047857]">
@@ -383,7 +395,7 @@ export function AuthDialog() {
 
       {/* Switch mode footer */}
       <p className="mt-6 text-center text-sm font-medium text-[#64748B]">
-        {authMode === "sign-up" ? (
+        {authMode === "signup" ? (
           <>
             Already have an account?{" "}
             <button
@@ -407,6 +419,7 @@ export function AuthDialog() {
           </>
         )}
       </p>
+      </div>
     </div>
   );
 }

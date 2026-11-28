@@ -17,7 +17,7 @@ import {
 } from "@/lib/catalog";
 import { api, type ApiOrder, type ApiUser } from "@/lib/api";
 
-export type AuthMode = "sign-in" | "sign-up";
+export type AuthMode = "signin" | "signup";
 type CartLine = { id: string; qty: number };
 
 type CheckoutDetails = { address: string; city: string; phone: string };
@@ -77,7 +77,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<ApiUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authOpen, setAuthOpen] = useState(false);
-  const [authMode, setAuthMode] = useState<AuthMode>("sign-in");
+  const [authMode, setAuthMode] = useState<AuthMode>("signin");
   const [authNext, setAuthNext] = useState<string | null>(null);
   const [googleClientId, setGoogleClientId] = useState<string | null>(null);
   const [cart, setCart] = useState<CartLine[]>(readCart);
@@ -122,7 +122,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (authError) {
-      setAuthMode("sign-in");
+      setAuthMode("signin");
       setAuthOpen(true);
     }
   }, [authError]);
@@ -174,7 +174,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
     });
   }, [cart, cartCloudReadySubject, user]);
 
-  const openAuth = useCallback((mode: AuthMode = "sign-in", next?: string) => {
+  const openAuth = useCallback((mode: AuthMode = "signin", next?: string) => {
     setAuthMode(mode);
     setAuthNext(next ?? null);
     setAuthOpen(true);
