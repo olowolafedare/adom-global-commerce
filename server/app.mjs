@@ -172,6 +172,14 @@ async function readJson(c) {
   }
 }
 
+async function findUserBySubject(db, subject) {
+  const rows = await db.query(
+    `SELECT id,email,name,central_auth_subject FROM users WHERE central_auth_subject=$1 LIMIT 1`,
+    [subject],
+  );
+  return rows.length ? rows[0] : null;
+}
+
 async function ensureCentralProfile(tx, identity, env) {
   const subject = String(identity.id ?? "").trim();
   if (!subject) throw new HttpError(401, "Central Auth returned no identity.");
@@ -219,6 +227,15 @@ async function ensureCentralProfile(tx, identity, env) {
     email: email ?? user.email ?? "",
     name: name ?? user.name ?? null,
   };
+}
+
+function googleFlowFromState(state) {
+  if (typeof state !== "string") return null;
+  const parts = state.split(":");
+  if (parts.length !== 2) return null;
+  const [flow] = parts;
+  if (flow === "login" || flow === "register") return flow;
+  return null;
 }
 
 async function createLocalSession(
@@ -450,10 +467,34 @@ app.post("/api/auth/login", async (c) => {
   }
 });
 
-app.post("/api/auth/google", async (c) => {
+app.post("/api/auth/google/login", async (c) => {
   try {
     const callbackUri = getGoogleCallbackUri(c.env);
-    const state = generateSessionToken();
+    const state = `login:${generateSessionToken()}`;
+    const sealed = await sealState(c.env, state);
+    const result = await centralAuthGoogleStart(c.env, callbackUri, state);
+    const authorizationUrl = new URL(result.authorizationUrl);
+    if (authorizationUrl.protocol !== "https:") {
+      throw new HttpError(502, "Central Auth returned an invalid Google authorization URL.");
+    }
+    const secureFlag = requestSecureCookies(c) ? "; Secure" : "";
+    c.header(
+      "Set-Cookie",
+      `${GOOGLE_STATE_COOKIE}=${encodeURIComponent(sealed)}; HttpOnly; SameSite=Lax; Path=/api/auth/google/callback; Max-Age=600${secureFlag}`,
+    );
+    return c.json({ authorizationUrl: authorizationUrl.toString(), success: true }, 200, {
+      "Cache-Control": "no-store",
+    });
+  } catch (error) {
+    if (error instanceof CentralAuthError) throw new HttpError(error.status, error.message);
+    throw error;
+  }
+});
+
+app.post("/api/auth/google/register", async (c) => {
+  try {
+    const callbackUri = getGoogleCallbackUri(c.env);
+    const state = `register:${generateSessionToken()}`;
     const sealed = await sealState(c.env, state);
     const result = await centralAuthGoogleStart(c.env, callbackUri, state);
     const authorizationUrl = new URL(result.authorizationUrl);
@@ -487,30 +528,72 @@ app.get("/api/auth/google/callback", async (c) => {
   );
   const frontendOrigin = getFrontendOrigin(c.env);
   const redirect = (path) => c.redirect(new URL(path, frontendOrigin).toString(), 302);
+
   if (!code || !state || !expectedState || state !== expectedState) {
     return redirect("/?auth_error=oauth_failed");
   }
+
+  const flow = googleFlowFromState(state);
+  if (!flow) {
+    return redirect("/?auth_error=oauth_failed");
+  }
+
   try {
     const result = await centralAuthGoogleExchange(c.env, code);
     const identityId = typeof result.identity?.id === "string" ? result.identity.id.trim() : "";
     if (!identityId) throw new Error("Central Auth returned no identity.");
-    await createLocalSession(
-      c,
-      {
-        id: identityId,
-        email: result.identity?.email ?? null,
-        name:
-          result.identity?.displayName ??
-          result.identity?.display_name ??
-          result.identity?.name ??
-          null,
-        emailVerified: result.identity?.emailVerified,
-      },
-      result.tokens?.accessToken ?? null,
-      result.tokens?.refreshToken ?? null,
-      result.tokens?.expiresIn ? new Date(Date.now() + result.tokens.expiresIn * 1000) : null,
-    );
-    return redirect("/?auth=success");
+
+    const db = database(c);
+    const existing = await findUserBySubject(db, identityId);
+
+    if (flow === "login") {
+      if (!existing) {
+        return redirect("/?auth_error=account_not_found");
+      }
+      await createLocalSession(
+        c,
+        {
+          id: identityId,
+          email: result.identity?.email ?? existing.email ?? null,
+          name:
+            result.identity?.displayName ??
+            result.identity?.display_name ??
+            result.identity?.name ??
+            existing.name ??
+            null,
+          emailVerified: result.identity?.emailVerified,
+        },
+        result.tokens?.accessToken ?? null,
+        result.tokens?.refreshToken ?? null,
+        result.tokens?.expiresIn ? new Date(Date.now() + result.tokens.expiresIn * 1000) : null,
+      );
+      return redirect("/");
+    }
+
+    if (flow === "register") {
+      if (existing) {
+        return redirect("/?auth_error=account_exists");
+      }
+      await createLocalSession(
+        c,
+        {
+          id: identityId,
+          email: result.identity?.email ?? null,
+          name:
+            result.identity?.displayName ??
+            result.identity?.display_name ??
+            result.identity?.name ??
+            null,
+          emailVerified: result.identity?.emailVerified,
+        },
+        result.tokens?.accessToken ?? null,
+        result.tokens?.refreshToken ?? null,
+        result.tokens?.expiresIn ? new Date(Date.now() + result.tokens.expiresIn * 1000) : null,
+      );
+      return redirect("/?auth=registered");
+    }
+
+    return redirect("/?auth_error=oauth_failed");
   } catch {
     return redirect("/?auth_error=oauth_failed");
   }
