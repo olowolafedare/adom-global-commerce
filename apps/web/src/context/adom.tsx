@@ -28,12 +28,14 @@ type AdomContextValue = {
   authOpen: boolean;
   authMode: AuthMode;
   googleClientId: string | null;
+  authError: string | null;
   openAuth: (mode?: AuthMode) => void;
   closeAuth: () => void;
   changeAuthMode: (mode: AuthMode) => void;
   signIn: (xedruoId: string, password: string) => Promise<void>;
   signUp: (name: string, phoneNumber: string, countryCode: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
+  signUpWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   cart: CartLine[];
   cartLines: { product: Product; qty: number }[];
@@ -76,6 +78,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("signin");
   const [googleClientId, setGoogleClientId] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [cart, setCart] = useState<CartLine[]>(readCart);
   const [cartCloudReadySubject, setCartCloudReadySubject] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
@@ -83,6 +86,16 @@ export function AdomProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
+    const params = new URLSearchParams(window.location.search);
+    const error = params.get("auth_error");
+    const success = params.get("auth");
+    if (error || success) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    if (alive) setAuthError(error || null);
+    if (success === "registered") {
+      toast.success("Account created successfully. Welcome to Adom.");
+    }
     api
       .me()
       .then((result) => {
@@ -172,7 +185,12 @@ export function AdomProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInWithGoogle = useCallback(async () => {
-    const result = await api.google();
+    const result = await api.googleLogin();
+    window.location.assign(result.authorizationUrl);
+  }, []);
+
+  const signUpWithGoogle = useCallback(async () => {
+    const result = await api.googleRegister();
     window.location.assign(result.authorizationUrl);
   }, []);
 
