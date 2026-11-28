@@ -78,7 +78,6 @@ export function AdomProvider({ children }: { children: ReactNode }) {
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("signin");
   const [googleClientId, setGoogleClientId] = useState<string | null>(null);
-  const [authError, setAuthError] = useState<string | null>(null);
   const [cart, setCart] = useState<CartLine[]>(readCart);
   const [cartCloudReadySubject, setCartCloudReadySubject] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
@@ -87,12 +86,10 @@ export function AdomProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true;
     const params = new URLSearchParams(window.location.search);
-    const error = params.get("auth_error");
     const success = params.get("auth");
-    if (error || success) {
+    if (success) {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
-    if (alive) setAuthError(error || null);
     if (success === "registered") {
       toast.success("Account created successfully. Welcome to Adom.");
     }
@@ -111,6 +108,15 @@ export function AdomProvider({ children }: { children: ReactNode }) {
       alive = false;
     };
   }, []);
+
+  const authError = (() => {
+    const params = new URLSearchParams(window.location.search);
+    const error = params.get("auth_error");
+    if (error) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    return error || null;
+  })();
 
   useEffect(() => {
     if (!user) return;
@@ -291,6 +297,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
       authOpen,
       authMode,
       googleClientId,
+      authError,
       openAuth,
       closeAuth,
       changeAuthMode,

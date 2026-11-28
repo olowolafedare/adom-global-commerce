@@ -52,25 +52,21 @@ export function AuthDialog() {
     setNotice(null);
   }, [authMode]);
 
-  useEffect(() => {
-    if (authError) {
-      let message = "";
-      switch (authError) {
-        case "account_not_found":
-          message = "Account not found. Please create an account.";
-          break;
-        case "account_exists":
-          message = "An account already exists with this Google account. Please sign in instead.";
-          break;
-        case "oauth_failed":
-          message = "Google authentication failed. Please try again.";
-          break;
-        default:
-          message = "Authentication failed. Please try again.";
-      }
-      setError(message);
+  const authErrorMessage = (() => {
+    if (!authError) return null;
+    switch (authError) {
+      case "account_not_found":
+        return "Account not found. Please create an account.";
+      case "account_exists":
+        return "An account already exists with this Google account. Please sign in instead.";
+      case "oauth_failed":
+        return "Google authentication failed. Please try again.";
+      default:
+        return "Authentication failed. Please try again.";
     }
-  }, [authError]);
+  })();
+
+  const displayError = error || authErrorMessage;
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -359,7 +355,7 @@ export function AuthDialog() {
                     {notice}
                   </motion.p>
                 )}
-                {error && (
+                {displayError && (
                   <motion.p
                     role="alert"
                     initial={{ opacity: 0, y: -4 }}
@@ -368,8 +364,8 @@ export function AuthDialog() {
                     transition={{ duration: 0.2, ease: softEase }}
                     className="rounded-xl border border-[#B42225]/20 bg-[#B42225]/6 px-3.5 py-2.5 text-[14px] leading-relaxed text-[#8f1b1e]"
                   >
-                    {error}
-                    {error === "Account not found. Please create an account." && (
+                    {displayError}
+                    {displayError === "Account not found. Please create an account." && (
                       <button
                         type="button"
                         onClick={() => { changeAuthMode("signup"); setError(null); }}
