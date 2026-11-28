@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 
-import { envOf, errorResponse } from "../../../../../../server/http.mjs";
+import { envOf, errorResponse } from "../../../../../server/http.mjs";
 import {
   CentralAuthError,
   centralAuthGoogleStart,
