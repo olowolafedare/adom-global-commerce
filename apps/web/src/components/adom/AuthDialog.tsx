@@ -93,9 +93,9 @@ export function AuthDialog() {
     setError(null);
     try {
       if (authMode === "signup") {
-        await signUpWithGoogle(authNext);
+        await signUpWithGoogle(authNext ?? undefined);
       } else {
-        await signInWithGoogle(authNext);
+        await signInWithGoogle(authNext ?? undefined);
       }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not start Google sign-in.");

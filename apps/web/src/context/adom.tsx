@@ -204,7 +204,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (result.registrationRequired) {
-      setAuthError("Registration needs an extra verification step. Please try again.");
+      // Central Auth needs an extra verification step before we can continue.
       return;
     }
     if (result.user) {
