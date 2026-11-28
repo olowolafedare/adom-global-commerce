@@ -1,4 +1,4 @@
-import { sql } from "../../packages/database/client/index.mjs";
+import { sql } from "../../../packages/database/client/index.mjs";
 
 export async function ensureLocalAccount(env, identity) {
   if (!identity.id) {

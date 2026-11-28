@@ -4,7 +4,7 @@ import {
   hashSessionToken,
   generateSessionToken,
 } from "../../central-auth.mjs";
-import { sql } from "../../packages/database/client/index.mjs";
+import { sql } from "../../../packages/database/client/index.mjs";
 
 const COOKIE_NAME = "adom_session";
 

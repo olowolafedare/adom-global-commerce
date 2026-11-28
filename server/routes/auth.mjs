@@ -21,7 +21,7 @@ import {
   applicationGoogleLoginCookieOptions,
   clearApplicationGoogleLoginCookieOptions,
   ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE,
-} from "./lib/auth/application-google-login-cookie.mjs";
+} from "../lib/auth/application-google-login-cookie.mjs";
 import {
   sealRegistration,
   openRegistration,
@@ -29,11 +29,11 @@ import {
   clearRegistrationCookieOptions,
   ADOM_REGISTRATION_COOKIE,
   googleCallbackUrl,
-} from "./lib/auth/registration-cookie.mjs";
-import { ensureLocalAccount } from "./lib/auth/account-store.mjs";
-import { createSession, getCurrentSession, revokeSession } from "./lib/auth/session-store.mjs";
-import { completeRegistration, completeGoogleLink } from "./lib/auth/registration-flow.mjs";
-import { getSafeAuthReturnTo } from "./lib/auth/safe-return-to.mjs";
+} from "../lib/auth/registration-cookie.mjs";
+import { ensureLocalAccount } from "../lib/auth/account-store.mjs";
+import { createSession, getCurrentSession, revokeSession } from "../lib/auth/session-store.mjs";
+import { completeRegistration, completeGoogleLink } from "../lib/auth/registration-flow.mjs";
+import { getSafeAuthReturnTo } from "../lib/auth/safe-return-to.ts";
 
 const LOCAL_APPLICATION_SESSION_MS = 24 * 60 * 60 * 1000;
 
