@@ -8,14 +8,14 @@ export const ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE = "adom_application_google_log
 export const ADOM_APPLICATION_GOOGLE_LOGIN_MAX_AGE = 10 * 60;
 export const ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE_PATH = "/api/auth/google/login";
 
-export function createApplicationGoogleLoginTransaction(env) {
+export async function createApplicationGoogleLoginTransaction(env) {
   const transaction = {
     state: generateSessionToken(),
     expiresAt: Date.now() + ADOM_APPLICATION_GOOGLE_LOGIN_MAX_AGE * 1000,
   };
   return {
     transaction,
-    sealed: encryptToken(env, JSON.stringify(transaction)),
+    sealed: await encryptToken(env, JSON.stringify(transaction)),
   };
 }
 
