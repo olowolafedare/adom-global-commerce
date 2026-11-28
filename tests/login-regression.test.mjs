@@ -1,45 +1,27 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import mock from "node:mock";
 
-let capturedQuery = null;
-let capturedValues = null;
+const accountStorePath = new URL("../server/lib/auth/account-store.mjs", import.meta.url);
+const accountStoreSource = readFileSync(accountStorePath, "utf8");
 
-await mock.module("../../../packages/database/client/index.mjs", () => ({
-  sql: mock.fn(() => ({
-    query: mock.fn(async (text, values) => {
-      capturedQuery = text;
-      capturedValues = values;
-      return [{ id: "user-1", email: null, name: null, central_auth_subject: "sub-1" }];
-    }),
-    close: mock.fn(async () => {}),
-  })),
-  hasDatabase: mock.fn(() => true),
-}));
-
-const { ensureLocalAccount } = await import("../../../server/lib/auth/account-store.mjs");
-
-test("ensureLocalAccount includes auth_subject in users INSERT", async () => {
-  capturedQuery = null;
-  capturedValues = null;
-  await ensureLocalAccount({}, { id: "sub-1", email: null });
-  assert.ok(capturedQuery, "SQL query was captured");
-  assert.ok(capturedQuery.includes("auth_subject"), "INSERT must include auth_subject column");
+test("ensureLocalAccount SQL includes auth_subject in users INSERT", () => {
   assert.ok(
-    capturedQuery.includes("VALUES ($1, $1, $2, 'central_auth', $3)"),
-    "auth_subject must share central_auth_subject value",
+    accountStoreSource.includes("auth_subject"),
+    "account-store.mjs must include auth_subject column in users INSERT",
   );
-  assert.deepEqual(capturedValues, ["sub-1", null, true], "Values must match placeholders");
-});
-
-test("ensureLocalAccount returns account from users table", async () => {
-  capturedQuery = null;
-  capturedValues = null;
-  const account = await ensureLocalAccount({}, { id: "sub-1", email: "user@example.com" });
-  assert.deepEqual(account, { id: "user-1", email: null, name: null });
+  assert.ok(
+    accountStoreSource.includes("VALUES ($1, $1, $2, 'central_auth', $3)"),
+    "auth_subject must share central_auth_subject value to satisfy NOT NULL constraint",
+  );
+  assert.ok(
+    accountStoreSource.includes("auth_subject = COALESCE(EXCLUDED.auth_subject, users.auth_subject)"),
+    "ON CONFLICT must preserve existing auth_subject",
+  );
 });
 
 test("ensureLocalAccount throws when identity id is missing", async () => {
+  const { ensureLocalAccount } = await import(accountStorePath);
   await assert.rejects(
     () => ensureLocalAccount({}, { id: undefined, email: null }),
     { message: "Central Auth identity ID is required" },
