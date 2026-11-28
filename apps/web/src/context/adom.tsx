@@ -29,13 +29,14 @@ type AdomContextValue = {
   authMode: AuthMode;
   googleClientId: string | null;
   authError: string | null;
-  openAuth: (mode?: AuthMode) => void;
+  authNext: string | null;
+  openAuth: (mode?: AuthMode, next?: string) => void;
   closeAuth: () => void;
   changeAuthMode: (mode: AuthMode) => void;
   signIn: (xedruoId: string, password: string) => Promise<void>;
   signUp: (name: string, phoneNumber: string, countryCode: string, password: string) => Promise<void>;
-  signInWithGoogle: () => Promise<void>;
-  signUpWithGoogle: () => Promise<void>;
+  signInWithGoogle: (next?: string) => Promise<void>;
+  signUpWithGoogle: (next?: string) => Promise<void>;
   signOut: () => Promise<void>;
   cart: CartLine[];
   cartLines: { product: Product; qty: number }[];
@@ -77,6 +78,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
   const [authLoading, setAuthLoading] = useState(true);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("signin");
+  const [authNext, setAuthNext] = useState<string | null>(null);
   const [googleClientId, setGoogleClientId] = useState<string | null>(null);
   const [cart, setCart] = useState<CartLine[]>(readCart);
   const [cartCloudReadySubject, setCartCloudReadySubject] = useState<string | null>(null);
@@ -117,6 +119,13 @@ export function AdomProvider({ children }: { children: ReactNode }) {
     }
     return error || null;
   })();
+
+  useEffect(() => {
+    if (authError) {
+      setAuthMode("signin");
+      setAuthOpen(true);
+    }
+  }, [authError]);
 
   useEffect(() => {
     if (!user) return;
@@ -165,8 +174,9 @@ export function AdomProvider({ children }: { children: ReactNode }) {
     });
   }, [cart, cartCloudReadySubject, user]);
 
-  const openAuth = useCallback((mode: AuthMode = "signin") => {
+  const openAuth = useCallback((mode: AuthMode = "signin", next?: string) => {
     setAuthMode(mode);
+    setAuthNext(next ?? null);
     setAuthOpen(true);
   }, []);
 
@@ -188,15 +198,17 @@ export function AdomProvider({ children }: { children: ReactNode }) {
 
   const signUp = useCallback(async (name: string, phoneNumber: string, countryCode: string, password: string) => {
     await api.register({ name, phoneNumber, countryCode, password });
-  }, []);
-
-  const signInWithGoogle = useCallback(async () => {
-    const result = await api.googleLogin();
+    const result = await api.googleRegister();
     window.location.assign(result.authorizationUrl);
   }, []);
 
-  const signUpWithGoogle = useCallback(async () => {
-    const result = await api.googleRegister();
+  const signInWithGoogle = useCallback(async (next?: string) => {
+    const result = await api.googleLogin(next);
+    window.location.assign(result.authorizationUrl);
+  }, []);
+
+  const signUpWithGoogle = useCallback(async (next?: string) => {
+    const result = await api.googleRegister(next);
     window.location.assign(result.authorizationUrl);
   }, []);
 
@@ -298,6 +310,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
       authMode,
       googleClientId,
       authError,
+      authNext,
       openAuth,
       closeAuth,
       changeAuthMode,
@@ -328,6 +341,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
       authMode,
       googleClientId,
       authError,
+      authNext,
       openAuth,
       closeAuth,
       changeAuthMode,
