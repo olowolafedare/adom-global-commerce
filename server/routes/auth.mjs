@@ -1,8 +1,7 @@
 import { Hono } from "hono";
 
-import { sql } from "../../packages/database/client/index.mjs";
+import { hasDatabase, sql } from "../../packages/database/client/index.mjs";
 import {
-  CentralAuthError,
   GOOGLE_STATE_COOKIE,
   centralAuthGoogleExchange,
   centralAuthGoogleStart,
@@ -20,7 +19,6 @@ import {
   envOf,
   errorResponse,
   issueSession,
-  readOnlyEnv,
   requireCustomer,
   sessionContext,
 } from "../http.mjs";
@@ -32,7 +30,10 @@ const INTENT_TTL_MS = 15 * 60 * 1000;
 export const authRoutes = new Hono();
 
 function isUuid(value) {
-  return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+  return (
+    typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
+  );
 }
 
 function loginRedirect(env, code) {
@@ -72,22 +73,41 @@ function randomSaltHex() {
 
 async function createIntent(env, details) {
   const passwordHash = await hashPassword(details.password, randomSaltHex());
-  const [intent] = await sql`
-    insert into registration_intents (central_registration_id, name, phone_number, country_code, password_hash, expires_at)
-    values (${details.centralRegistrationId ?? null}, ${details.name}, ${details.phoneNumber}, ${details.countryCode}, ${passwordHash}, ${new Date(Date.now() + INTENT_TTL_MS)})
-    returning id
-  `;
-  return intent.id;
+  const db = sql(env);
+  try {
+    const rows = await db.query(
+      `insert into registration_intents (central_registration_id, name, phone_number, country_code, password_hash, expires_at)
+       values ($1, $2, $3, $4, $5, $6)
+       returning id`,
+      [
+        details.centralRegistrationId ?? null,
+        details.name,
+        details.phoneNumber,
+        details.countryCode,
+        passwordHash,
+        new Date(Date.now() + INTENT_TTL_MS),
+      ],
+    );
+    return rows[0].id;
+  } finally {
+    await db.close();
+  }
 }
 
-async function loadIntent(id) {
-  if (!sql || !isUuid(id)) return null;
-  const [intent] = await sql`
-    select * from registration_intents
-    where id = ${id} and consumed_at is null and expires_at > now()
-    limit 1
-  `;
-  return intent ?? null;
+async function loadIntent(env, id) {
+  if (!hasDatabase(env) || !isUuid(id)) return null;
+  const db = sql(env);
+  try {
+    const rows = await db.query(
+      `select * from registration_intents
+       where id = $1 and consumed_at is null and expires_at > now()
+       limit 1`,
+      [id],
+    );
+    return rows[0] ?? null;
+  } finally {
+    await db.close();
+  }
 }
 
 authRoutes.post("/register", async (c) => {
@@ -101,12 +121,7 @@ authRoutes.post("/register", async (c) => {
       return c.json({ error: "A name, phone number and password (8+ characters) are required." }, 400);
     }
     const env = envOf(c);
-    const result = await centralAuthRegister(env, {
-      name,
-      phoneNumber,
-      countryCode,
-      password,
-    });
+    const result = await centralAuthRegister(env, { name, phoneNumber, countryCode, password });
     if (result.registrationRequired) {
       return c.json({ registrationRequired: true, registrationId: result.registrationId });
     }
@@ -121,16 +136,34 @@ authRoutes.post("/register", async (c) => {
       return c.json({ pending: true, intentId });
     }
     const subjectId = `central:${result.user.id}`;
-    const [user] = await sql`
-      insert into users (email, name, phone_number, country_code, password_hash, subject_id, xedruo_id)
-      values (${`${countryCode}${phoneNumber}@phone.adom.local`}, ${name}, ${phoneNumber}, ${countryCode}, null, ${subjectId}, ${result.user.xedruoId ?? null})
-      returning id, email, name
-    `;
-    const [customer] = await sql`
-      insert into customers (subject_id, name, phone_number, country_code)
-      values (${subjectId}, ${name}, ${phoneNumber}, ${countryCode})
-      returning id, name
-    `;
+    const db = sql(env);
+    let user;
+    let customer;
+    try {
+      const userRows = await db.query(
+        `insert into users (email, name, phone_number, country_code, password_hash, subject_id, xedruo_id)
+         values ($1, $2, $3, $4, null, $5, $6)
+         returning id, email, name`,
+        [
+          `${countryCode}${phoneNumber}@phone.adom.local`,
+          name,
+          phoneNumber,
+          countryCode,
+          subjectId,
+          result.user.xedruoId ?? null,
+        ],
+      );
+      user = userRows[0];
+      const customerRows = await db.query(
+        `insert into customers (subject_id, name, phone_number, country_code)
+         values ($1, $2, $3, $4)
+         returning id, name`,
+        [subjectId, name, phoneNumber, countryCode],
+      );
+      customer = customerRows[0];
+    } finally {
+      await db.close();
+    }
     const secure = isHttpsRequest(env, c.req.url, c.req.header("cf-connecting-ip"));
     await issueSession(c, env, user, result, secure);
     return c.json({ user, customer });
@@ -151,17 +184,24 @@ authRoutes.post("/login", async (c) => {
     const secure = isHttpsRequest(env, c.req.url, c.req.header("cf-connecting-ip"));
     const { result } = await centralAuthLogin(env, xedruoId, password, c.req.header("user-agent"));
     const subjectId = `central:${result.user.id}`;
-    const [user] = await sql`
-      select id, email, name from users where subject_id = ${subjectId} limit 1
-    `;
+    let user = null;
+    if (hasDatabase(env)) {
+      const db = sql(env);
+      try {
+        const rows = await db.query(
+          `select id, email, name from users where subject_id = $1 limit 1`,
+          [subjectId],
+        );
+        user = rows[0] ?? null;
+      } finally {
+        await db.close();
+      }
+    }
     if (user) {
       await issueSession(c, env, user, result, secure);
       return c.json({ user });
     }
-    return c.json(
-      { error: "Account not found. Please create an account." },
-      404,
-    );
+    return c.json({ error: "Account not found. Please create an account." }, 404);
   } catch (error) {
     return errorResponse(c, error);
   }
@@ -172,7 +212,11 @@ authRoutes.post("/google/login", async (c) => {
     const env = envOf(c);
     const secure = isHttpsRequest(env, c.req.url, c.req.header("cf-connecting-ip"));
     const state = sealState(env, crypto.randomUUID());
-    const result = await centralAuthGoogleStart(env, `${env.ADOM_BACKEND_ORIGIN}/api/auth/google/callback`, state);
+    const result = await centralAuthGoogleStart(
+      env,
+      `${env.ADOM_BACKEND_ORIGIN}/api/auth/google/callback`,
+      state,
+    );
     c.header(
       "set-cookie",
       `${GOOGLE_STATE_COOKIE}=${encodeURIComponent(state)}; ${cookieOptions(env, new Date(Date.now() + 10 * 60 * 1000), "/", secure)}`,
@@ -186,15 +230,18 @@ authRoutes.post("/google/login", async (c) => {
 authRoutes.post("/google/register", async (c) => {
   try {
     const body = await c.req.json().catch(() => ({}));
-    const intentId = body.intentId;
-    const intent = await loadIntent(intentId);
+    const env = envOf(c);
+    const intent = await loadIntent(env, body.intentId);
     if (!intent) {
       return c.json({ error: "Registration intent expired. Please register again." }, 400);
     }
-    const env = envOf(c);
     const secure = isHttpsRequest(env, c.req.url, c.req.header("cf-connecting-ip"));
-    const state = sealState(env, intentId);
-    const result = await centralAuthGoogleStart(env, `${env.ADOM_BACKEND_ORIGIN}/api/auth/google/callback`, state);
+    const state = sealState(env, intent.id);
+    const result = await centralAuthGoogleStart(
+      env,
+      `${env.ADOM_BACKEND_ORIGIN}/api/auth/google/callback`,
+      state,
+    );
     c.header(
       "set-cookie",
       `${GOOGLE_STATE_COOKIE}=${encodeURIComponent(state)}; ${cookieOptions(env, new Date(Date.now() + 10 * 60 * 1000), "/", secure)}`,
@@ -221,29 +268,49 @@ authRoutes.get("/google/callback", async (c) => {
   let result;
   try {
     result = await centralAuthGoogleExchange(env, code);
-  } catch (error) {
+  } catch {
     return c.redirect(loginRedirect(env, "oauth_failed"), 302);
   }
   const subject = result.user?.id;
   if (!subject) return c.redirect(loginRedirect(env, "oauth_failed"), 302);
 
-  const intent = await loadIntent(state);
+  const intent = await loadIntent(env, state);
   if (intent) {
     try {
       const subjectId = `central:${subject}`;
-      const [user] = await sql`
-        insert into users (email, name, phone_number, country_code, password_hash, subject_id, xedruo_id)
-        values (${`${intent.country_code}${intent.phone_number}@phone.adom.local`}, ${intent.name}, ${intent.phone_number}, ${intent.country_code}, ${intent.password_hash}, ${subjectId}, ${result.user.xedruoId ?? null})
-        returning id, email, name
-      `;
-      await sql`
-        insert into customers (subject_id, name, phone_number, country_code)
-        values (${subjectId}, ${intent.name}, ${intent.phone_number}, ${intent.country_code})
-      `;
-      await sql`update registration_intents set consumed_at = now(), subject_id = ${subjectId} where id = ${intent.id}`;
+      const db = sql(env);
+      let user;
+      try {
+        const userRows = await db.query(
+          `insert into users (email, name, phone_number, country_code, password_hash, subject_id, xedruo_id)
+           values ($1, $2, $3, $4, $5, $6, $7)
+           returning id, email, name`,
+          [
+            `${intent.country_code}${intent.phone_number}@phone.adom.local`,
+            intent.name,
+            intent.phone_number,
+            intent.country_code,
+            intent.password_hash,
+            subjectId,
+            result.user.xedruoId ?? null,
+          ],
+        );
+        user = userRows[0];
+        await db.query(
+          `insert into customers (subject_id, name, phone_number, country_code)
+           values ($1, $2, $3, $4)`,
+          [subjectId, intent.name, intent.phone_number, intent.country_code],
+        );
+        await db.query(
+          `update registration_intents set consumed_at = now(), subject_id = $1 where id = $2`,
+          [subjectId, intent.id],
+        );
+      } finally {
+        await db.close();
+      }
       await issueSession(c, env, user, result, secure);
       return c.redirect(`${env.ADOM_FRONTEND_ORIGIN}/`, 302);
-    } catch (error) {
+    } catch {
       return c.redirect(loginRedirect(env, "account_exists"), 302);
     }
   }
@@ -253,15 +320,25 @@ authRoutes.get("/google/callback", async (c) => {
   }
 
   try {
-    const [user] = await sql`
-      select id, email, name from users where subject_id = ${`central:${subject}`} limit 1
-    `;
+    let user = null;
+    if (hasDatabase(env)) {
+      const db = sql(env);
+      try {
+        const rows = await db.query(
+          `select id, email, name from users where subject_id = $1 limit 1`,
+          [`central:${subject}`],
+        );
+        user = rows[0] ?? null;
+      } finally {
+        await db.close();
+      }
+    }
     if (!user) {
       return c.redirect(loginRedirect(env, "account_not_found"), 302);
     }
     await issueSession(c, env, user, result, secure);
     return c.redirect(next, 302);
-  } catch (error) {
+  } catch {
     return c.redirect(loginRedirect(env, "oauth_failed"), 302);
   }
 });
@@ -281,8 +358,13 @@ authRoutes.post("/logout", async (c) => {
     const env = envOf(c);
     const secure = isHttpsRequest(env, c.req.url, c.req.header("cf-connecting-ip"));
     const context = await sessionContext(c);
-    if (context?.sessionHash && sql) {
-      await sql`delete from sessions where session_hash = ${context.sessionHash}`;
+    if (context?.sessionHash && hasDatabase(env)) {
+      const db = sql(env);
+      try {
+        await db.query(`delete from sessions where session_hash = $1`, [context.sessionHash]);
+      } finally {
+        await db.close();
+      }
     }
     await centralAuthLogout(env, context?.accessToken);
     const cookies = [
