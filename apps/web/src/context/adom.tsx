@@ -183,34 +183,28 @@ export function AdomProvider({ children }: { children: ReactNode }) {
   const closeAuth = useCallback(() => setAuthOpen(false), []);
   const changeAuthMode = useCallback((mode: AuthMode) => setAuthMode(mode), []);
 
-  const completeAuth = useCallback((nextUser: ApiUser, message: string) => {
-    setUser(nextUser);
-    setAuthOpen(false);
-    toast.success(message, { description: nextUser.email });
-  }, []);
-
   const signIn = useCallback(async (xedruoId: string, password: string) => {
-    const result = await api.login({ xedruoId, password });
+    await api.login({ xedruoId, password });
     const session = await api.me();
     if (!session.user) throw new Error("Central Auth sign-in could not restore the Adom session.");
-    completeAuth(session.user, "Welcome back.");
-  }, [completeAuth]);
+    setUser(session.user);
+    setAuthOpen(false);
+    toast.success("Welcome back.", { description: session.user.email });
+  }, []);
 
   const signUp = useCallback(async (name: string, phoneNumber: string, countryCode: string, password: string) => {
     const result = await api.register({ name, phoneNumber, countryCode, password });
-    if (result.pending && result.intentId) {
-      const google = await api.googleRegister(result.intentId);
+    if (result.next === "google_link") {
+      const google = await api.googleRegister();
       window.location.assign(google.authorizationUrl);
       return;
     }
-    if (result.registrationRequired) {
-      // Central Auth needs an extra verification step before we can continue.
-      return;
-    }
     if (result.user) {
-      completeAuth(result.user, "Welcome to Adom.");
+      setUser(result.user);
+      setAuthOpen(false);
+      toast.success("Welcome to Adom.", { description: result.user.email });
     }
-  }, [completeAuth]);
+  }, []);
 
   const signInWithGoogle = useCallback(async (next?: string) => {
     const result = await api.googleLogin(next);
