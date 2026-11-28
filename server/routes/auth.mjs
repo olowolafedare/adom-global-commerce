@@ -1,208 +1,173 @@
 import { Hono } from "hono";
 
-import { hasDatabase, sql } from "../../packages/database/client/index.mjs";
+import { envOf, errorResponse } from "../http.mjs";
 import {
-  GOOGLE_STATE_COOKIE,
-  centralAuthGoogleExchange,
-  centralAuthGoogleStart,
+  CentralAuthError,
   centralAuthLogin,
-  centralAuthLogout,
   centralAuthRegister,
-  clearCookieHeader,
-  cookieOptions,
-  isHttpsRequest,
-  openState,
+  centralAuthMe,
+  centralAuthGoogleStart,
+  centralAuthGoogleExchange,
+  centralAuthLogout,
+  GOOGLE_STATE_COOKIE,
   parseCookies,
-  sealState,
+  isHttpsRequest,
+  clearCookieHeader,
 } from "../central-auth.mjs";
 import {
-  envOf,
-  errorResponse,
-  issueSession,
-  requireCustomer,
-  sessionContext,
-} from "../http.mjs";
+  createApplicationGoogleLoginTransaction,
+  openApplicationGoogleLoginTransaction,
+  matchesApplicationGoogleLoginState,
+  applicationGoogleLoginCookieOptions,
+  clearApplicationGoogleLoginCookieOptions,
+  ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE,
+} from "./lib/auth/application-google-login-cookie.mjs";
+import {
+  sealRegistration,
+  openRegistration,
+  registrationCookieOptions,
+  clearRegistrationCookieOptions,
+  ADOM_REGISTRATION_COOKIE,
+  googleCallbackUrl,
+} from "./lib/auth/registration-cookie.mjs";
+import { ensureLocalAccount } from "./lib/auth/account-store.mjs";
+import { createSession, getCurrentSession, revokeSession } from "./lib/auth/session-store.mjs";
+import { completeRegistration, completeGoogleLink } from "./lib/auth/registration-flow.mjs";
+import { getSafeAuthReturnTo } from "./lib/auth/safe-return-to.mjs";
 
-const encoder = new TextEncoder();
-const PASSWORD_ITERATIONS = 120000;
-const INTENT_TTL_MS = 15 * 60 * 1000;
+const LOCAL_APPLICATION_SESSION_MS = 24 * 60 * 60 * 1000;
 
 export const authRoutes = new Hono();
 
-function isUuid(value) {
-  return (
-    typeof value === "string" &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
-  );
-}
-
 function loginRedirect(env, code) {
-  return `${env.ADOM_FRONTEND_ORIGIN}/?auth_error=${encodeURIComponent(code)}`;
+  const origin = (env as Record<string, string | undefined>)?.ADOM_FRONTEND_ORIGIN
+    ?? (typeof process !== "undefined" ? process.env.ADOM_FRONTEND_ORIGIN : undefined)
+    ?? "http://localhost:8787";
+  return `${origin}/?auth_error=${encodeURIComponent(code)}`;
 }
 
-function safeNext(env, next) {
+function secureFlag(env, reqUrl: string, forwardedIp?: string) {
+  return isHttpsRequest(env, reqUrl, forwardedIp);
+}
+
+authRoutes.post("/login", async (c) => {
   try {
-    const url = new URL(next);
-    if (url.origin === new URL(env.ADOM_FRONTEND_ORIGIN).origin) {
-      return `${url.origin}${url.pathname}${url.search}`;
+    const body = await c.req.json().catch(() => null);
+    const xedruoId =
+      typeof body?.xedruoId === "string" ? body.xedruoId.trim() : "";
+    const password = typeof body?.password === "string" ? body.password : "";
+
+    if (!xedruoId || !password) {
+      return c.json({ error: "Xedruo ID and password are required." }, 400);
     }
-  } catch {
-    /* Fall through to the configured origin. */
-  }
-  return `${env.ADOM_FRONTEND_ORIGIN}/`;
-}
 
-async function hashPassword(password, saltHex) {
-  const salt = new Uint8Array(saltHex.match(/.{1,2}/g).map((pair) => parseInt(pair, 16)));
-  const keyMaterial = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, [
-    "deriveBits",
-  ]);
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt, iterations: PASSWORD_ITERATIONS, hash: "SHA-256" },
-    keyMaterial,
-    256,
-  );
-  return [...new Uint8Array(bits)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-function randomSaltHex() {
-  return [...crypto.getRandomValues(new Uint8Array(16))]
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-async function createIntent(env, details) {
-  const passwordHash = await hashPassword(details.password, randomSaltHex());
-  const db = sql(env);
-  try {
-    const rows = await db.query(
-      `insert into registration_intents (central_registration_id, name, phone_number, country_code, password_hash, expires_at)
-       values ($1, $2, $3, $4, $5, $6)
-       returning id`,
-      [
-        details.centralRegistrationId ?? null,
-        details.name,
-        details.phoneNumber,
-        details.countryCode,
-        passwordHash,
-        new Date(Date.now() + INTENT_TTL_MS),
-      ],
-    );
-    return rows[0].id;
-  } finally {
-    await db.close();
-  }
-}
-
-async function loadIntent(env, id) {
-  if (!hasDatabase(env) || !isUuid(id)) return null;
-  const db = sql(env);
-  try {
-    const rows = await db.query(
-      `select * from registration_intents
-       where id = $1 and consumed_at is null and expires_at > now()
-       limit 1`,
-      [id],
-    );
-    return rows[0] ?? null;
-  } finally {
-    await db.close();
-  }
-}
-
-authRoutes.post("/register", async (c) => {
-  try {
-    const body = await c.req.json();
-    const name = body.name?.trim();
-    const phoneNumber = body.phoneNumber?.trim();
-    const countryCode = body.countryCode?.trim() || "NG";
-    const password = body.password;
-    if (!name || !phoneNumber || password?.length < 8) {
-      return c.json({ error: "A name, phone number and password (8+ characters) are required." }, 400);
-    }
     const env = envOf(c);
-    const result = await centralAuthRegister(env, { name, phoneNumber, countryCode, password });
-    if (result.registrationRequired) {
-      return c.json({ registrationRequired: true, registrationId: result.registrationId });
+    const result = await centralAuthLogin(env, xedruoId, password, c.req.header("user-agent"));
+
+    const identity = await centralAuthMe(env, result.tokens.accessToken);
+    if (identity.user?.id !== result.user?.id) {
+      return c.json({ error: "Identity verification failed." }, 401);
     }
-    if (result.registrationPending) {
-      const intentId = await createIntent(env, {
-        centralRegistrationId: result.registrationId ?? result.user?.id,
-        name,
-        phoneNumber,
-        countryCode,
-        password,
-      });
-      return c.json({ pending: true, intentId });
+
+    const account = await ensureLocalAccount(env, {
+      id: identity.user.id,
+      email: identity.user.email ?? null,
+    });
+
+    const expiresAt = new Date(result.session.expiresAt);
+    if (!Number.isFinite(expiresAt.getTime()) || expiresAt <= new Date()) {
+      throw new Error("Central Auth returned an invalid session expiry.");
     }
-    const subjectId = `central:${result.user.id}`;
-    const db = sql(env);
-    let user;
-    let customer;
-    try {
-      const userRows = await db.query(
-        `insert into users (email, name, phone_number, country_code, password_hash, subject_id, xedruo_id)
-         values ($1, $2, $3, $4, null, $5, $6)
-         returning id, email, name`,
-        [
-          `${countryCode}${phoneNumber}@phone.adom.local`,
-          name,
-          phoneNumber,
-          countryCode,
-          subjectId,
-          result.user.xedruoId ?? null,
-        ],
-      );
-      user = userRows[0];
-      const customerRows = await db.query(
-        `insert into customers (subject_id, name, phone_number, country_code)
-         values ($1, $2, $3, $4)
-         returning id, name`,
-        [subjectId, name, phoneNumber, countryCode],
-      );
-      customer = customerRows[0];
-    } finally {
-      await db.close();
-    }
-    const secure = isHttpsRequest(env, c.req.url, c.req.header("cf-connecting-ip"));
-    await issueSession(c, env, user, result, secure);
-    return c.json({ user, customer });
+
+    const secure = secureFlag(env, c.req.url, c.req.header("cf-connecting-ip"));
+    const session = await createSession({
+      env,
+      userId: account.id,
+      accessToken: result.tokens.accessToken,
+      refreshToken: result.tokens.refreshToken,
+      accessTokenExpiresAt: new Date(Date.now() + result.tokens.expiresIn * 1000),
+      expiresAt,
+      userAgent: c.req.header("user-agent"),
+      secure,
+    });
+
+    c.header("set-cookie", session.cookieHeader);
+    return c.json({ success: true });
   } catch (error) {
+    if (error instanceof CentralAuthError) {
+      return errorResponse(c, error);
+    }
     return errorResponse(c, error);
   }
 });
 
-authRoutes.post("/login", async (c) => {
+authRoutes.post("/register", async (c) => {
+  let stage = "central_auth_registration";
   try {
-    const body = await c.req.json();
-    const xedruoId = body.xedruoId?.trim();
-    const password = body.password;
-    if (!xedruoId || password?.length < 8) {
-      return c.json({ error: "Enter your Xedruo ID and password (8+ characters)." }, 400);
-    }
     const env = envOf(c);
-    const secure = isHttpsRequest(env, c.req.url, c.req.header("cf-connecting-ip"));
-    const { result } = await centralAuthLogin(env, xedruoId, password, c.req.header("user-agent"));
-    const subjectId = `central:${result.user.id}`;
-    let user = null;
-    if (hasDatabase(env)) {
-      const db = sql(env);
-      try {
-        const rows = await db.query(
-          `select id, email, name from users where subject_id = $1 limit 1`,
-          [subjectId],
-        );
-        user = rows[0] ?? null;
-      } finally {
-        await db.close();
-      }
+    const secure = secureFlag(env, c.req.url, c.req.header("cf-connecting-ip"));
+    const body = await c.req.json().catch(() => null);
+    const phoneNumber =
+      typeof body?.phoneNumber === "string" ? body.phoneNumber.trim() : "";
+    const countryCode =
+      typeof body?.countryCode === "string" ? body.countryCode.trim().toUpperCase() : "";
+    const password = typeof body?.password === "string" ? body.password : "";
+    const displayName =
+      typeof body?.displayName === "string" ? body.displayName.trim() : "";
+    const returnTo = getSafeAuthReturnTo(body?.returnTo);
+
+    if (!password || password.length < 8 || password.length > 1024) {
+      return c.json({ error: "Password must be between 8 and 1024 characters." }, 400);
     }
-    if (user) {
-      await issueSession(c, env, user, result, secure);
-      return c.json({ user });
+    if (!countryCode || !phoneNumber) {
+      return c.json({ error: "Choose a country and enter a phone number." }, 400);
     }
-    return c.json({ error: "Account not found. Please create an account." }, 404);
+    if (!displayName || displayName.length > 120) {
+      return c.json({ error: "Enter a valid display name." }, 400);
+    }
+
+    const registration = await completeRegistration(
+      env,
+      { phoneNumber, countryCode, password, displayName },
+      {
+        register: (input) => centralAuthRegister(env, input),
+        ensureAccount: (identity) => ensureLocalAccount(env, identity),
+      },
+    );
+
+    const response = c.json({ success: true, next: "google_link" }, 201);
+    response.headers.set(
+      "set-cookie",
+      `${ADOM_REGISTRATION_COOKIE}=${sealRegistration(env, {
+        ...registration,
+        returnTo,
+      })}; ${registrationCookieOptions(env, secure)}`,
+    );
+    return response;
   } catch (error) {
+    if (error instanceof CentralAuthError) {
+      const status = error.status >= 400 && error.status <= 599 ? error.status : 502;
+      const messages: Record<number, string> = {
+        400: "Check your phone number, country, display name, and password, then try again.",
+        409: "These details are already linked to an Adom identity. Try signing in or continuing an existing Google link.",
+        422: "Check your phone number, country, display name, and password, then try again.",
+        429: "Too many registration attempts. Please wait before trying again.",
+      };
+      const message =
+        messages[status] ??
+        (status === 429
+          ? "Too many authentication requests. Please wait before trying again."
+          : status === 401 || status === 403
+            ? "Authentication could not be completed. Check your credentials and try again."
+            : status === 400 || status === 422
+              ? "The authentication request could not be completed. Check your details and try again."
+              : status === 409
+                ? "These account details are already in use."
+                : "The authentication service is temporarily unavailable. Please try again later.");
+      return c.json({ error: message }, status, {
+        "Cache-Control": "no-store",
+      });
+    }
     return errorResponse(c, error);
   }
 });
@@ -212,164 +177,269 @@ authRoutes.post("/google/login", async (c) => {
     const env = envOf(c);
     const url = new URL(c.req.url);
     const nextParam = url.searchParams.get("next");
-    const secure = isHttpsRequest(env, c.req.url, c.req.header("cf-connecting-ip"));
-    const state = sealState(env, crypto.randomUUID());
-    const result = await centralAuthGoogleStart(
-      env,
-      `${env.ADOM_BACKEND_ORIGIN}/api/auth/google/callback`,
-      state,
+    const secure = secureFlag(env, c.req.url, c.req.header("cf-connecting-ip"));
+    const callbackUri = new URL(
+      "/api/auth/google/callback",
+      (env as Record<string, string | undefined>)?.ADOM_BACKEND_ORIGIN
+        ?? (typeof process !== "undefined" ? process.env.ADOM_BACKEND_ORIGIN : undefined)
+        ?? "http://localhost:8787",
+    ).toString();
+
+    const { transaction, sealed } = createApplicationGoogleLoginTransaction(env);
+    const result = await centralAuthGoogleStart(env, callbackUri, transaction.state);
+    const authorizationUrl = new URL(result.authorizationUrl);
+    if (authorizationUrl.protocol !== "https:") {
+      throw new Error("Invalid Google authorization URL protocol.");
+    }
+
+    const response = c.json(
+      { authorizationUrl: authorizationUrl.toString() },
+      { headers: { "Cache-Control": "no-store" } },
     );
-    c.header(
+    response.headers.set(
       "set-cookie",
-      `${GOOGLE_STATE_COOKIE}=${encodeURIComponent(state)}; ${cookieOptions(env, new Date(Date.now() + 10 * 60 * 1000), "/", secure)}`,
+      `${ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE}=${sealed}; ${applicationGoogleLoginCookieOptions(env, secure)}`,
     );
-    const returnTo = nextParam ? safeNext(env, nextParam) : null;
-    if (returnTo && returnTo !== `${env.ADOM_FRONTEND_ORIGIN}/`) {
-      c.header(
+
+    const returnTo = nextParam ? getSafeAuthReturnTo(nextParam) : null;
+    if (returnTo && returnTo !== "/") {
+      response.headers.append(
         "set-cookie",
-        `adom_auth_return_to=${encodeURIComponent(returnTo)}; ${cookieOptions(env, new Date(Date.now() + 10 * 60 * 1000), "/", secure)}`,
+        `adom_auth_return_to=${encodeURIComponent(returnTo)}; ${applicationGoogleLoginCookieOptions(env, secure)}`,
       );
     }
-    return c.json({ authorizationUrl: result.authorizationUrl });
+
+    return response;
   } catch (error) {
+    if (error instanceof CentralAuthError) {
+      return c.json(
+        { error: "Google sign-in is unavailable. Please try again." },
+        error.status >= 400 && error.status <= 599 ? error.status : 502,
+        { "Cache-Control": "no-store" },
+      );
+    }
     return errorResponse(c, error);
   }
 });
 
 authRoutes.post("/google/register", async (c) => {
   try {
-    const body = await c.req.json().catch(() => ({}));
     const env = envOf(c);
     const url = new URL(c.req.url);
     const nextParam = url.searchParams.get("next");
-    const intent = await loadIntent(env, body.intentId);
-    if (!intent) {
-      return c.json({ error: "Registration intent expired. Please register again." }, 400);
-    }
-    const secure = isHttpsRequest(env, c.req.url, c.req.header("cf-connecting-ip"));
-    const state = sealState(env, intent.id);
-    const result = await centralAuthGoogleStart(
+    const secure = secureFlag(env, c.req.url, c.req.header("cf-connecting-ip"));
+    const callbackUri = googleCallbackUrl(env);
+
+    const registration = openRegistration(
       env,
-      `${env.ADOM_BACKEND_ORIGIN}/api/auth/google/callback`,
-      state,
+      c.req.header("cookie") ? parseCookies(c.req.header("cookie"))[ADOM_REGISTRATION_COOKIE] : undefined,
     );
-    c.header(
-      "set-cookie",
-      `${GOOGLE_STATE_COOKIE}=${encodeURIComponent(state)}; ${cookieOptions(env, new Date(Date.now() + 10 * 60 * 1000), "/", secure)}`,
-    );
-    const returnTo = nextParam ? safeNext(env, nextParam) : null;
-    if (returnTo && returnTo !== `${env.ADOM_FRONTEND_ORIGIN}/`) {
-      c.header(
-        "set-cookie",
-        `adom_auth_return_to=${encodeURIComponent(returnTo)}; ${cookieOptions(env, new Date(Date.now() + 10 * 60 * 1000), "/", secure)}`,
+    if (!registration) {
+      return c.json(
+        { error: "Your registration link expired. Please create your account again." },
+        410,
+        { "Cache-Control": "no-store" },
       );
     }
-    return c.json({ authorizationUrl: result.authorizationUrl });
+
+    const result = await centralAuthGoogleStart(
+      env,
+      callbackUri,
+      registration.continuationToken,
+    );
+    const authorizationUrl = new URL(result.authorizationUrl);
+    if (authorizationUrl.protocol !== "https:") {
+      throw new Error("Invalid authorization URL protocol.");
+    }
+
+    const response = c.json(
+      { authorizationUrl: authorizationUrl.toString() },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+
+    const returnTo = nextParam ? getSafeAuthReturnTo(nextParam) : null;
+    if (returnTo && returnTo !== "/") {
+      response.headers.append(
+        "set-cookie",
+        `adom_auth_return_to=${encodeURIComponent(returnTo)}; ${applicationGoogleLoginCookieOptions(env, secure)}`,
+      );
+    }
+
+    return response;
   } catch (error) {
+    if (error instanceof CentralAuthError) {
+      return c.json(
+        { error: "Unable to start Google linking. Please try again." },
+        error.status >= 400 && error.status <= 599 ? error.status : 502,
+        { "Cache-Control": "no-store" },
+      );
+    }
     return errorResponse(c, error);
   }
 });
 
 authRoutes.get("/google/callback", async (c) => {
   const env = envOf(c);
-  const secure = isHttpsRequest(env, c.req.url, c.req.header("cf-connecting-ip"));
+  const secure = secureFlag(env, c.req.url, c.req.header("cf-connecting-ip"));
   const url = new URL(c.req.url);
-  const code = url.searchParams.get("code");
+  const code = url.searchParams.get("code")?.trim() ?? "";
+  const state = url.searchParams.get("state");
+  const origin = (env as Record<string, string | undefined>)?.ADOM_FRONTEND_ORIGIN
+    ?? (typeof process !== "undefined" ? process.env.ADOM_FRONTEND_ORIGIN : undefined)
+    ?? "http://localhost:8787";
 
-  const cookies = parseCookies(c.req.header("cookie"));
-  const state = await openState(env, cookies[GOOGLE_STATE_COOKIE]);
-  const returnToCookie = cookies["adom_auth_return_to"];
-  const next = returnToCookie ? safeNext(env, returnToCookie) : `${env.ADOM_FRONTEND_ORIGIN}/`;
+  const cookies = parseCookies(c.req.header("cookie") ?? "");
 
-  c.header("set-cookie", clearCookieHeader(env, GOOGLE_STATE_COOKIE, "/", secure));
-  c.header("set-cookie", clearCookieHeader(env, "adom_auth_return_to", "/", secure));
+  const clearPendingCookies = (response: Response) => {
+    response.headers.append(
+      "set-cookie",
+      `${GOOGLE_STATE_COOKIE}=; ${clearCookieHeader(env, GOOGLE_STATE_COOKIE, "/", secure)}`,
+    );
+    response.headers.append(
+      "set-cookie",
+      `${ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE}=; ${clearApplicationGoogleLoginCookieOptions(env, secure)}`,
+    );
+    response.headers.append(
+      "set-cookie",
+      `${ADOM_REGISTRATION_COOKIE}=; ${clearRegistrationCookieOptions(env, secure)}`,
+    );
+    response.headers.append(
+      "set-cookie",
+      `adom_auth_return_to=; ${clearCookieHeader(env, "adom_auth_return_to", "/", secure)}`,
+    );
+    return response;
+  };
 
-  if (!code) return c.redirect(loginRedirect(env, "oauth_failed"), 302);
-  if (!state) return c.redirect(loginRedirect(env, "oauth_failed"), 302);
-
-  let result;
-  try {
-    result = await centralAuthGoogleExchange(env, code);
-  } catch {
-    return c.redirect(loginRedirect(env, "oauth_failed"), 302);
+  function redirectTo(path: string, clearRegistration = false) {
+    const response = Response.redirect(new URL(path, origin), 302);
+    response.headers.set("Cache-Control", "no-store");
+    response.headers.set("Referrer-Policy", "no-referrer");
+    const cleared = clearPendingCookies(response);
+    if (clearRegistration) {
+      cleared.headers.append(
+        "set-cookie",
+        `${ADOM_REGISTRATION_COOKIE}=; ${clearRegistrationCookieOptions(env, secure)}`,
+      );
+    }
+    return cleared;
   }
-  const subject = result.user?.id;
-  if (!subject) return c.redirect(loginRedirect(env, "oauth_failed"), 302);
 
-  const intent = await loadIntent(env, state);
-  if (intent) {
+  if (!code) return redirectTo(`${origin}/account?auth_error=oauth_failed`);
+
+  const registrationCookie = cookies[ADOM_REGISTRATION_COOKIE];
+  const appLoginCookie = cookies[ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE];
+
+  const registration = registrationCookie
+    ? openRegistration(env, registrationCookie)
+    : null;
+  const appLoginTransaction = appLoginCookie
+    ? openApplicationGoogleLoginTransaction(env, appLoginCookie)
+    : null;
+
+  if (registration) {
+    // Registration flow: Google account linking
+    if (!state) return redirectTo(`${origin}/account?auth_error=oauth_failed`);
+
     try {
-      const subjectId = `central:${subject}`;
-      const db = sql(env);
-      let user;
-      try {
-        const userRows = await db.query(
-          `insert into users (email, name, phone_number, country_code, password_hash, subject_id, xedruo_id)
-           values ($1, $2, $3, $4, $5, $6, $7)
-           returning id, email, name`,
-          [
-            `${intent.country_code}${intent.phone_number}@phone.adom.local`,
-            intent.name,
-            intent.phone_number,
-            intent.country_code,
-            intent.password_hash,
-            subjectId,
-            result.user.xedruoId ?? null,
-          ],
-        );
-        user = userRows[0];
-        await db.query(
-          `insert into customers (subject_id, name, phone_number, country_code)
-           values ($1, $2, $3, $4)`,
-          [subjectId, intent.name, intent.phone_number, intent.country_code],
-        );
-        await db.query(
-          `update registration_intents set consumed_at = now(), subject_id = $1 where id = $2`,
-          [subjectId, intent.id],
-        );
-      } finally {
-        await db.close();
+      const sessionResult = await completeGoogleLink(
+        env,
+        code,
+        registration.centralIdentityId,
+        registration.accountId,
+        registration.continuationToken,
+        {
+          exchange: (code) => centralAuthGoogleExchange(env, code),
+          getIdentity: (accessToken) => centralAuthMe(env, accessToken),
+          ensureAccount: (identity) => ensureLocalAccount(env, identity),
+          createSession: (input) =>
+            createSession({
+              env,
+              userId: input.userId,
+              accessToken: input.accessToken,
+              refreshToken: input.refreshToken,
+              accessTokenExpiresAt: input.accessTokenExpiresAt,
+              expiresAt: input.expiresAt,
+              userAgent: input.userAgent,
+              secure,
+            }),
+        },
+        c.req.header("user-agent"),
+        secure,
+      );
+
+      return redirectTo(`${origin}/account`, true);
+    } catch (error) {
+      if (error instanceof CentralAuthError) {
+        console.warn("Adom Google callback rejected by Central Auth:", {
+          status: error.status,
+        });
+      } else {
+        console.error("Adom Google callback failed:", {
+          errorName: error instanceof Error ? error.name : "UnknownError",
+        });
       }
-      await issueSession(c, env, user, result, secure);
-      return c.redirect(`${env.ADOM_FRONTEND_ORIGIN}/`, 302);
-    } catch {
-      return c.redirect(loginRedirect(env, "account_exists"), 302);
+      return redirectTo(`${origin}/account?auth_error=oauth_failed`);
     }
   }
 
-  if (isUuid(state)) {
+  if (appLoginTransaction) {
+    // Login flow: existing user Google sign-in
+    if (!state || !matchesApplicationGoogleLoginState(appLoginTransaction.state, state)) {
+      return redirectTo(`${origin}/account?auth_error=oauth_failed`);
+    }
+
     try {
-      let user = null;
-      if (hasDatabase(env)) {
-        const db = sql(env);
-        try {
-          const rows = await db.query(
-            `select id, email, name from users where subject_id = $1 limit 1`,
-            [`central:${subject}`],
-          );
-          user = rows[0] ?? null;
-        } finally {
-          await db.close();
-        }
+      const result = await centralAuthGoogleExchange(env, code);
+      const identityId =
+        typeof result.identity?.id === "string" ? result.identity.id.trim() : "";
+      if (!identityId) {
+        throw new Error("Central Auth returned no authoritative identity ID.");
       }
-      if (!user) {
-        return c.redirect(loginRedirect(env, "account_not_found"), 302);
+
+      const account = await ensureLocalAccount(env, {
+        id: identityId,
+        email: null,
+      });
+
+      const expiresAt = new Date(Date.now() + LOCAL_APPLICATION_SESSION_MS);
+      const session = await createSession({
+        env,
+        userId: account.id,
+        authMode: "local_application_google",
+        expiresAt,
+        userAgent: c.req.header("user-agent"),
+        secure,
+      });
+
+      const returnToCookie = cookies["adom_auth_return_to"];
+      const next = returnToCookie ? getSafeAuthReturnTo(returnToCookie) : "/";
+
+      return redirectTo(`${origin}${next}`);
+    } catch (error) {
+      if (error instanceof CentralAuthError) {
+        console.warn("Adom application Google callback rejected by Central Auth:", {
+          status: error.status,
+        });
+      } else {
+        console.error("Adom application Google callback failed:", {
+          errorName: error instanceof Error ? error.name : "UnknownError",
+        });
       }
-      await issueSession(c, env, user, result, secure);
-      return c.redirect(next, 302);
-    } catch {
-      return c.redirect(loginRedirect(env, "oauth_failed"), 302);
+      return redirectTo(`${origin}/account?auth_error=oauth_failed`);
     }
   }
 
-  return c.redirect(loginRedirect(env, "oauth_failed"), 302);
+  return redirectTo(`${origin}/account?auth_error=oauth_failed`);
 });
 
 authRoutes.get("/me", async (c) => {
   try {
-    const context = await requireCustomer(c);
+    const env = envOf(c);
+    const secure = secureFlag(env, c.req.url, c.req.header("cf-connecting-ip"));
+    const context = await getCurrentSession(env, c.req.header("cookie") ?? "");
     if (!context) return c.json({ error: "Not authenticated." }, 401);
-    return c.json({ user: context.session, customer: context.customer });
+
+    return c.json({ user: context.user, session: context.session });
   } catch (error) {
     return errorResponse(c, error);
   }
@@ -378,21 +448,15 @@ authRoutes.get("/me", async (c) => {
 authRoutes.post("/logout", async (c) => {
   try {
     const env = envOf(c);
-    const secure = isHttpsRequest(env, c.req.url, c.req.header("cf-connecting-ip"));
-    const context = await sessionContext(c);
-    if (context?.sessionHash && hasDatabase(env)) {
-      const db = sql(env);
-      try {
-        await db.query(`delete from sessions where session_hash = $1`, [context.sessionHash]);
-      } finally {
-        await db.close();
-      }
+    const secure = secureFlag(env, c.req.url, c.req.header("cf-connecting-ip"));
+    const context = await getCurrentSession(env, c.req.header("cookie") ?? "");
+    const clearCookie = revokeSession(env, c.req.header("cookie") ?? "", secure);
+
+    if (context?.session.accessToken) {
+      await centralAuthLogout(env, context.session.accessToken);
     }
-    await centralAuthLogout(env, context?.accessToken);
-    const cookies = [
-      clearCookieHeader(env, "adom_session", "/", secure),
-      clearCookieHeader(env, GOOGLE_STATE_COOKIE, "/", secure),
-    ];
+
+    const cookies = [clearCookie];
     c.header("set-cookie", cookies.join(", "));
     return c.json({ ok: true });
   } catch (error) {
