@@ -22,7 +22,9 @@ export function AuthDialog() {
     signIn,
     signUp,
     signInWithGoogle,
+    signUpWithGoogle,
     googleClientId,
+    authError,
   } = useAdom();
 
   const [name, setName] = useState("");
@@ -50,6 +52,26 @@ export function AuthDialog() {
     setNotice(null);
   }, [authMode]);
 
+  useEffect(() => {
+    if (authError) {
+      let message = "";
+      switch (authError) {
+        case "account_not_found":
+          message = "Account not found. Please create an account.";
+          break;
+        case "account_exists":
+          message = "An account already exists with this Google account. Please sign in instead.";
+          break;
+        case "oauth_failed":
+          message = "Google authentication failed. Please try again.";
+          break;
+        default:
+          message = "Authentication failed. Please try again.";
+      }
+      setError(message);
+    }
+  }, [authError]);
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy("email");
@@ -73,7 +95,11 @@ export function AuthDialog() {
     setBusy("google");
     setError(null);
     try {
-      await signInWithGoogle();
+      if (authMode === "signup") {
+        await signUpWithGoogle();
+      } else {
+        await signInWithGoogle();
+      }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not start Google sign-in.");
       setBusy(null);
@@ -214,7 +240,7 @@ export function AuthDialog() {
                   )}
                 >
                   {busy === "google" ? <Loader2 className="size-4 animate-spin" /> : <GoogleMark />}
-                  Continue with Google
+                  {authMode === "signup" ? "Create account with Google" : "Continue with Google"}
                 </button>
 
                 <div className="my-6 flex items-center gap-3">
@@ -343,6 +369,15 @@ export function AuthDialog() {
                     className="rounded-xl border border-[#B42225]/20 bg-[#B42225]/6 px-3.5 py-2.5 text-[14px] leading-relaxed text-[#8f1b1e]"
                   >
                     {error}
+                    {error === "Account not found. Please create an account." && (
+                      <button
+                        type="button"
+                        onClick={() => { changeAuthMode("signup"); setError(null); }}
+                        className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-[#047857] hover:underline"
+                      >
+                        Create an account <ArrowRight size={14} aria-hidden="true" />
+                      </button>
+                    )}
                   </motion.p>
                 )}
               </AnimatePresence>
