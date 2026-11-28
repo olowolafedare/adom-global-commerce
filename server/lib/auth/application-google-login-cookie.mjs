@@ -19,11 +19,11 @@ export function createApplicationGoogleLoginTransaction(env) {
   };
 }
 
-export function openApplicationGoogleLoginTransaction(env, value) {
+export async function openApplicationGoogleLoginTransaction(env, value) {
   if (!value) return null;
   let decrypted;
   try {
-    decrypted = decryptToken(env, value);
+    decrypted = await decryptToken(env, value);
   } catch {
     return null;
   }

@@ -17,11 +17,11 @@ export function sealRegistration(env, input) {
   return encryptToken(env, payload);
 }
 
-export function openRegistration(env, value) {
+export async function openRegistration(env, value) {
   if (!value) return null;
   let decrypted;
   try {
-    decrypted = decryptToken(env, value);
+    decrypted = await decryptToken(env, value);
   } catch {
     return null;
   }
