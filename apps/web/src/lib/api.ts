@@ -42,24 +42,49 @@ export class ApiError extends Error {
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
 
+const FETCH_TIMEOUT_MS = 30000;
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
   try {
     response = await fetch(`${BASE}${path}`, {
       ...init,
       credentials: "include",
-      headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+      signal: controller.signal,
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
     });
-  } catch {
+  } catch (error) {
+    clearTimeout(timeout);
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new ApiError(0, "The Adom service took too long to respond. Please try again.");
+    }
     throw new ApiError(
       0,
       "Can't reach the Adom service. Start it with `npm run dev:api` and try again.",
     );
+  } finally {
+    clearTimeout(timeout);
   }
 
-  const payload = (await response.json().catch(() => null)) as
-    | (Record<string, unknown> & { error?: string })
-    | null;
+  let payload: Record<string, unknown> & { error?: string } | null = null;
+  const contentType = response.headers.get("content-type") ?? "";
+  if (contentType.includes("application/json")) {
+    payload = (await response.json().catch(() => null)) as
+      | (Record<string, unknown> & { error?: string })
+      | null;
+  } else {
+    const text = await response.text().catch(() => "");
+    if (text.trim()) {
+      payload = { error: text.trim() };
+    }
+  }
 
   if (!response.ok) {
     throw new ApiError(
