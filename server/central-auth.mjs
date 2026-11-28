@@ -64,15 +64,7 @@ export async function centralAuthLogin(env, xedruoId, password, userAgent) {
   if (result.registrationPending) {
     throw new CentralAuthError(409, "Complete Google linking before signing in.");
   }
-  const identity = await upstream(env, "/v1/auth/me", {
-    method: "GET",
-    headers: { Authorization: `Bearer ${result.tokens.accessToken}` },
-  });
-  const id = identity.user?.id;
-  if (!id || id !== result.user?.id) {
-    throw new CentralAuthError(401, "Identity verification failed.");
-  }
-  return { result, identity: identity.user };
+  return result;
 }
 
 export async function centralAuthRegister(env, input) {
