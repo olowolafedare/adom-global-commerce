@@ -197,10 +197,20 @@ export function AdomProvider({ children }: { children: ReactNode }) {
   }, [completeAuth]);
 
   const signUp = useCallback(async (name: string, phoneNumber: string, countryCode: string, password: string) => {
-    await api.register({ name, phoneNumber, countryCode, password });
-    const result = await api.googleRegister();
-    window.location.assign(result.authorizationUrl);
-  }, []);
+    const result = await api.register({ name, phoneNumber, countryCode, password });
+    if (result.pending && result.intentId) {
+      const google = await api.googleRegister(result.intentId);
+      window.location.assign(google.authorizationUrl);
+      return;
+    }
+    if (result.registrationRequired) {
+      setAuthError("Registration needs an extra verification step. Please try again.");
+      return;
+    }
+    if (result.user) {
+      completeAuth(result.user, "Welcome to Adom.");
+    }
+  }, [completeAuth]);
 
   const signInWithGoogle = useCallback(async (next?: string) => {
     const result = await api.googleLogin(next);
