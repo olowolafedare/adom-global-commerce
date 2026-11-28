@@ -72,8 +72,8 @@ registerRoute.post("/", async (c) => {
     response.headers.set(
       "set-cookie",
       ADOM_REGISTRATION_COOKIE +
-        "=" +
-        sealRegistration(env, { ...registration, returnTo }) +
+      "=" +
+        (await sealRegistration(env, { ...registration, returnTo })) +
         "; " +
         registrationCookieOptions(env, secure),
     );

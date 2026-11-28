@@ -11,6 +11,8 @@ import { createSession } from "../../../server/lib/auth/session-store.mjs";
 
 export const loginRoute = new Hono();
 
+const scope = "login";
+
 loginRoute.post("/", async (c) => {
   try {
     const body = await c.req.json().catch(() => null);
@@ -23,7 +25,6 @@ loginRoute.post("/", async (c) => {
     }
 
     const env = envOf(c);
-    const scope = "login";
 
     logApiError(scope, new Error("Calling Central Auth login"));
     const result = await centralAuthLogin(
