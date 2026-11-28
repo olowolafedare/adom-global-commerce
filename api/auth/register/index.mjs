@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 
-import { envOf, errorResponse } from "../../../server/http.mjs";
+import { envOf, errorResponse, logApiError } from "../../../server/http.mjs";
 import {
   CentralAuthError,
   centralAuthRegister,
@@ -31,25 +31,34 @@ registerRoute.post("/", async (c) => {
         : "";
     const password = typeof body.password === "string" ? body.password : "";
     const displayName =
-      typeof body.displayName === "string" ? body.displayName.trim() : "";
+      typeof body.displayName === "string"
+        ? body.displayName.trim()
+        : typeof body.name === "string"
+          ? body.name.trim()
+          : "";
     const returnTo = getSafeAuthReturnTo(body.returnTo);
 
+    const scope = "register";
     if (!password || password.length < 8 || password.length > 1024) {
+      logApiError(scope, new Error("Password validation failed"));
       return c.json(
         { error: "Password must be between 8 and 1024 characters." },
         400,
       );
     }
     if (!countryCode || !phoneNumber) {
+      logApiError(scope, new Error("Phone/country validation failed"));
       return c.json(
         { error: "Choose a country and enter a phone number." },
         400,
       );
     }
     if (!displayName || displayName.length > 120) {
+      logApiError(scope, new Error("Display name validation failed"));
       return c.json({ error: "Enter a valid display name." }, 400);
     }
 
+    logApiError(scope, new Error("Calling Central Auth registration"));
     const registration = await completeRegistration(
       env,
       { phoneNumber, countryCode, password, displayName },
@@ -71,6 +80,7 @@ registerRoute.post("/", async (c) => {
     return response;
   } catch (error) {
     if (error instanceof CentralAuthError) {
+      logApiError(scope, error);
       const status = error.status >= 400 && error.status <= 599 ? error.status : 502;
       const messages = {
         400: "Check your phone number, country, display name, and password, then try again.",
