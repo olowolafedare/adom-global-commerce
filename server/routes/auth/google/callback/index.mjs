@@ -1,0 +1,214 @@
+import { Hono } from "hono";
+
+import { envOf, errorResponse } from "../../../http.mjs";
+import {
+  CentralAuthError,
+  centralAuthGoogleExchange,
+  centralAuthMe,
+  GOOGLE_STATE_COOKIE,
+  parseCookies,
+  isHttpsRequest,
+  clearCookieHeader,
+} from "../../../central-auth.mjs";
+import {
+  createApplicationGoogleLoginTransaction,
+  openApplicationGoogleLoginTransaction,
+  matchesApplicationGoogleLoginState,
+  applicationGoogleLoginCookieOptions,
+  clearApplicationGoogleLoginCookieOptions,
+  ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE,
+} from "../../../lib/auth/application-google-login-cookie.mjs";
+import {
+  sealRegistration,
+  openRegistration,
+  registrationCookieOptions,
+  clearRegistrationCookieOptions,
+  ADOM_REGISTRATION_COOKIE,
+} from "../../../lib/auth/registration-cookie.mjs";
+import { ensureLocalAccount } from "../../../lib/auth/account-store.mjs";
+import { createSession } from "../../../lib/auth/session-store.mjs";
+import { completeGoogleLink } from "../../../lib/auth/registration-flow.mjs";
+import { getSafeAuthReturnTo } from "../../../lib/auth/safe-return-to.ts";
+
+const LOCAL_APPLICATION_SESSION_MS = 24 * 60 * 60 * 1000;
+
+export const googleCallbackRoute = new Hono();
+
+googleCallbackRoute.get("/", async (c) => {
+  const env = envOf(c);
+  const secure =
+    new URL(c.req.url).protocol === "https:" ||
+    c.req.header("cf-connecting-ip") !== undefined;
+  const url = new URL(c.req.url);
+  const code = url.searchParams.get("code")?.trim() ?? "";
+  const state = url.searchParams.get("state");
+  const origin =
+    env.ADOM_FRONTEND_ORIGIN ||
+    (typeof process !== "undefined"
+      ? process.env.ADOM_FRONTEND_ORIGIN
+      : undefined) ||
+    "http://localhost:8787";
+
+  const cookies = parseCookies(c.req.header("cookie") ?? "");
+
+  const clearPendingCookies = (response) => {
+    response.headers.append(
+      "set-cookie",
+      GOOGLE_STATE_COOKIE +
+        "=; " +
+        clearCookieHeader(env, GOOGLE_STATE_COOKIE, "/", secure),
+    );
+    response.headers.append(
+      "set-cookie",
+      ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE +
+        "=; " +
+        clearApplicationGoogleLoginCookieOptions(env, secure),
+    );
+    response.headers.append(
+      "set-cookie",
+      ADOM_REGISTRATION_COOKIE +
+        "=; " +
+        clearRegistrationCookieOptions(env, secure),
+    );
+    response.headers.append(
+      "set-cookie",
+      "adom_auth_return_to=; " +
+        clearCookieHeader(env, "adom_auth_return_to", "/", secure),
+    );
+    return response;
+  };
+
+  function redirectTo(path, clearRegistration) {
+    const response = Response.redirect(new URL(path, origin), 302);
+    response.headers.set("Cache-Control", "no-store");
+    response.headers.set("Referrer-Policy", "no-referrer");
+    const cleared = clearPendingCookies(response);
+    if (clearRegistration) {
+      cleared.headers.append(
+        "set-cookie",
+        ADOM_REGISTRATION_COOKIE +
+          "=; " +
+          clearRegistrationCookieOptions(env, secure),
+      );
+    }
+    return cleared;
+  }
+
+  if (!code) return redirectTo(origin + "/account?auth_error=oauth_failed");
+
+  const registrationCookie = cookies[ADOM_REGISTRATION_COOKIE];
+  const appLoginCookie = cookies[ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE];
+
+  const registration = registrationCookie
+    ? openRegistration(env, registrationCookie)
+    : null;
+  const appLoginTransaction = appLoginCookie
+    ? openApplicationGoogleLoginTransaction(env, appLoginCookie)
+    : null;
+
+  if (registration) {
+    if (!state) return redirectTo(origin + "/account?auth_error=oauth_failed");
+
+    try {
+      const sessionResult = await completeGoogleLink(
+        env,
+        code,
+        registration.centralIdentityId,
+        registration.accountId,
+        registration.continuationToken,
+        {
+          exchange: (code) => centralAuthGoogleExchange(env, code),
+          getIdentity: (accessToken) => centralAuthMe(env, accessToken),
+          ensureAccount: (identity) => ensureLocalAccount(env, identity),
+          createSession: (input) =>
+            createSession({
+              env,
+              userId: input.userId,
+              accessToken: input.accessToken,
+              refreshToken: input.refreshToken,
+              accessTokenExpiresAt: input.accessTokenExpiresAt,
+              expiresAt: input.expiresAt,
+              userAgent: input.userAgent,
+              secure,
+            }),
+        },
+        c.req.header("user-agent"),
+        secure,
+      );
+
+      return redirectTo(origin + "/account", true);
+    } catch (error) {
+      if (error instanceof CentralAuthError) {
+        console.warn("Adom Google callback rejected by Central Auth:", {
+          status: error.status,
+        });
+      } else {
+        console.error("Adom Google callback failed:", {
+          errorName: error instanceof Error ? error.name : "UnknownError",
+        });
+      }
+      return redirectTo(origin + "/account?auth_error=oauth_failed");
+    }
+  }
+
+  if (appLoginTransaction) {
+    if (!state || !matchesApplicationGoogleLoginState(appLoginTransaction.state, state)) {
+      return redirectTo(origin + "/account?auth_error=oauth_failed");
+    }
+
+    try {
+      const result = await centralAuthGoogleExchange(env, code);
+      const identityId =
+        typeof result.identity.id === "string"
+          ? result.identity.id.trim()
+          : "";
+      if (!identityId) {
+        throw new Error(
+          "Central Auth returned no authoritative identity ID.",
+        );
+      }
+
+      const account = await ensureLocalAccount(env, {
+        id: identityId,
+        email: null,
+      });
+
+      const expiresAt = new Date(
+        Date.now() + LOCAL_APPLICATION_SESSION_MS,
+      );
+      const session = await createSession({
+        env,
+        userId: account.id,
+        authMode: "local_application_google",
+        expiresAt,
+        userAgent: c.req.header("user-agent"),
+        secure,
+      });
+
+      const returnToCookie = cookies["adom_auth_return_to"];
+      const next = returnToCookie
+        ? getSafeAuthReturnTo(returnToCookie)
+        : "/";
+
+      return redirectTo(origin + next);
+    } catch (error) {
+      if (error instanceof CentralAuthError) {
+        console.warn(
+          "Adom application Google callback rejected by Central Auth:",
+          {
+            status: error.status,
+          },
+        );
+      } else {
+        console.error("Adom application Google callback failed:", {
+          errorName: error instanceof Error ? error.name : "UnknownError",
+        });
+      }
+      return redirectTo(origin + "/account?auth_error=oauth_failed");
+    }
+  }
+
+  return redirectTo(origin + "/account?auth_error=oauth_failed");
+});
+
+export default googleCallbackRoute;
