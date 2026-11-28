@@ -94,14 +94,14 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
-  googleLogin: () =>
-    request<{ authorizationUrl: string }>("/api/auth/google/login", {
+  googleLogin: (next?: string) =>
+    request<{ authorizationUrl: string }>("/api/auth/google/login" + (next ? `?next=${encodeURIComponent(next)}` : ""), {
       method: "POST",
       body: JSON.stringify({}),
     }),
 
-  googleRegister: () =>
-    request<{ authorizationUrl: string }>("/api/auth/google/register", {
+  googleRegister: (next?: string) =>
+    request<{ authorizationUrl: string }>("/api/auth/google/register" + (next ? `?next=${encodeURIComponent(next)}` : ""), {
       method: "POST",
       body: JSON.stringify({}),
     }),
