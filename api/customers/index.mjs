@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 
 import { sql } from "../../packages/database/client/index.mjs";
-import { envOf, errorResponse, logApiError, requireCustomer } from "../http.mjs";
+import { envOf, errorResponse, logApiError, requireCustomer } from "../../server/http.mjs";
 
 export const customerRoutes = new Hono();
 
@@ -47,7 +47,7 @@ customerRoutes.patch("/customers/role", async (c) => {
     }
     if (role === "admin") {
       try {
-        const { storage } = await import("../storage/r2.mjs");
+        const { storage } = await import("../../server/storage/r2.mjs");
         await storage.signal(env, "role.updated", { target: "superadmin", role });
       } catch (error) {
         logApiError("customers/role", error);
