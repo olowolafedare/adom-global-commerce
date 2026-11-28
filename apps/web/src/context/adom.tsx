@@ -76,7 +76,10 @@ function readCart(): CartLine[] {
 export function AdomProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<ApiUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [authOpen, setAuthOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.has("auth_error") || params.has("auth");
+  });
   const [authMode, setAuthMode] = useState<AuthMode>("signin");
   const [authNext, setAuthNext] = useState<string | null>(null);
   const [googleClientId, setGoogleClientId] = useState<string | null>(null);
@@ -89,7 +92,8 @@ export function AdomProvider({ children }: { children: ReactNode }) {
     let alive = true;
     const params = new URLSearchParams(window.location.search);
     const success = params.get("auth");
-    if (success) {
+    const error = params.get("auth_error");
+    if (success || error) {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
     if (success === "registered") {
@@ -113,19 +117,8 @@ export function AdomProvider({ children }: { children: ReactNode }) {
 
   const authError = (() => {
     const params = new URLSearchParams(window.location.search);
-    const error = params.get("auth_error");
-    if (error) {
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-    return error || null;
+    return params.get("auth_error") || null;
   })();
-
-  useEffect(() => {
-    if (authError) {
-      setAuthMode("signin");
-      setAuthOpen(true);
-    }
-  }, [authError]);
 
   useEffect(() => {
     if (!user) return;
