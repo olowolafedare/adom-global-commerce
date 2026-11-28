@@ -27,7 +27,6 @@ export async function createSession({
   expiresAt,
   userAgent,
   ipAddress,
-  idempotencyKey,
   secure,
 }: {
   env: unknown;
@@ -39,25 +38,21 @@ export async function createSession({
   expiresAt: Date;
   userAgent?: string | null;
   ipAddress?: string | null;
-  idempotencyKey?: string;
   secure: boolean;
 }) {
   if (expiresAt <= new Date()) {
     throw new Error("Cannot create an already expired session");
   }
 
-  const rawToken = idempotencyKey
-    ? deriveSessionCookieToken(idempotencyKey)
-    : generateSessionToken();
+  const rawToken = generateSessionToken();
   const tokenHash = hashSessionToken(rawToken);
   const db = sql(env);
 
   try {
-    const insertedRows = await db.query(
+    await db.query(
       `INSERT INTO sessions (user_id, token_hash, auth_mode, access_token_encrypted, refresh_token_encrypted, access_token_expires_at, expires_at, user_agent, ip_address)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-       ON CONFLICT (token_hash) DO NOTHING
-       RETURNING id`,
+       ON CONFLICT (token_hash) DO NOTHING`,
       [
         userId,
         tokenHash,
@@ -71,54 +66,14 @@ export async function createSession({
       ],
     );
 
-    let sessionExpiresAt = expiresAt;
-    if (!insertedRows.length) {
-      const existingRows = await db.query(
-        `SELECT id, user_id, revoked_at, expires_at FROM sessions WHERE token_hash = $1 LIMIT 1`,
-        [tokenHash],
-      );
-      const existing = existingRows[0];
-      if (
-        !existing ||
-        existing.user_id !== userId ||
-        existing.revoked_at ||
-        new Date(existing.expires_at) <= new Date()
-      ) {
-        throw new Error("Unable to create an idempotent session.");
-      }
-      sessionExpiresAt = new Date(existing.expires_at);
-    }
-
     return {
       rawToken,
-      sessionExpiresAt,
-      cookieHeader: `${COOKIE_NAME}=${encodeURIComponent(rawToken)}; ${cookieOptions(env, sessionExpiresAt, secure)}`,
+      sessionExpiresAt: expiresAt,
+      cookieHeader: `${COOKIE_NAME}=${encodeURIComponent(rawToken)}; ${cookieOptions(env, expiresAt, secure)}`,
     };
   } finally {
     await db.close();
   }
-}
-
-function deriveSessionCookieToken(idempotencyKey: string): string {
-  // Deterministic token derivation for idempotent session recreation
-  const encoder = new TextEncoder();
-  const data = encoder.encode(`adom-session-cookie:v1\0${idempotencyKey}`);
-  const digest = new Uint8Array(
-    // Use SHA-256 for deterministic derivation (Web Crypto available)
-    // Note: this is a simplified derivation; production may want HKDF
-    [],
-  );
-  // Fall back to generateSessionToken if we can't derive deterministically
-  // without a key derivation function. Use the idempotency key directly as
-  // the basis via a hash.
-  const hashInput = encoder.encode(`adom-session:${idempotencyKey}`);
-  const hashDigest = new Uint8Array(
-    // We can't call crypto.subtle.digest synchronously; use generateSessionToken
-    // for non-idempotent path. For idempotent, we need deterministic output.
-    // Since Web Crypto digest is async, we handle idempotency differently.
-    [],
-  );
-  return generateSessionToken();
 }
 
 export async function getCurrentSession(env, cookieHeader: string) {
