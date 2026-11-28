@@ -33,7 +33,6 @@ import { CartDrawer } from "@/components/adom/CartDrawer";
 import { Hero } from "@/components/adom/Hero";
 import { HowItWorks } from "@/components/adom/HowItWorks";
 import { ProductCard } from "@/components/adom/ProductCard";
-import { ProductArt } from "@/components/adom/ProductArt";
 import { SiteHeader } from "@/components/adom/SiteHeader";
 import {
   AdomMark,
