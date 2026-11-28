@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 
 import { hasDatabase, mapProduct, sql } from "../../packages/database/client/index.mjs";
-import { PRODUCT_CATALOGUE } from "../../packages/shared/catalog.mjs";
+import { CATEGORY_LIST, PRODUCT_CATALOGUE } from "../../packages/shared/catalog.mjs";
 import { envOf, errorResponse, requireCustomer } from "../http.mjs";
 
 export const productRoutes = new Hono();
@@ -82,7 +82,7 @@ productRoutes.get("/categories", async (c) => {
   try {
     const env = envOf(c);
     if (!hasDatabase(env)) {
-      return c.json({ source: "bundled", categories: PRODUCT_CATALOGUE.categories });
+      return c.json({ source: "bundled", categories: CATEGORY_LIST });
     }
     const db = sql(env);
     try {
