@@ -10,9 +10,10 @@ export async function ensureLocalAccount(env, identity) {
     const email = identity.email?.trim().toLowerCase() || null;
 
     const userRows = await db.query(
-      `INSERT INTO users (central_auth_subject, email, provider, email_verified)
-       VALUES ($1, $2, 'central_auth', $3)
+      `INSERT INTO users (central_auth_subject, auth_subject, email, provider, email_verified)
+       VALUES ($1, $1, $2, 'central_auth', $3)
        ON CONFLICT (central_auth_subject) DO UPDATE SET
+         auth_subject = COALESCE(EXCLUDED.auth_subject, users.auth_subject),
          email = COALESCE(EXCLUDED.email, users.email),
          provider = 'central_auth',
          email_verified = EXCLUDED.email_verified,

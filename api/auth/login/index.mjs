@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 
-import { envOf, errorResponse } from "../../../server/http.mjs";
+import { envOf, errorResponse, logApiError } from "../../../server/http.mjs";
 import {
   CentralAuthError,
   centralAuthLogin,
@@ -23,6 +23,9 @@ loginRoute.post("/", async (c) => {
     }
 
     const env = envOf(c);
+    const scope = "login";
+
+    logApiError(scope, new Error("Calling Central Auth login"));
     const result = await centralAuthLogin(
       env,
       xedruoId,
@@ -30,11 +33,13 @@ loginRoute.post("/", async (c) => {
       c.req.header("user-agent"),
     );
 
+    logApiError(scope, new Error("Calling Central Auth me"));
     const identity = await centralAuthMe(env, result.tokens.accessToken);
     if (identity.user.id !== result.user.id) {
       return c.json({ error: "Identity verification failed." }, 401);
     }
 
+    logApiError(scope, new Error("Provisioning Adom account"));
     const account = await ensureLocalAccount(env, {
       id: identity.user.id,
       email: identity.user.email ?? null,
@@ -42,12 +47,14 @@ loginRoute.post("/", async (c) => {
 
     const expiresAt = new Date(result.session.expiresAt);
     if (!Number.isFinite(expiresAt.getTime()) || expiresAt <= new Date()) {
+      logApiError(scope, new Error("Invalid session expiry from Central Auth"));
       throw new Error("Central Auth returned an invalid session expiry.");
     }
 
     const secure =
       new URL(c.req.url).protocol === "https:" ||
       c.req.header("cf-connecting-ip") !== undefined;
+    logApiError(scope, new Error("Creating Adom session"));
     const session = await createSession({
       env,
       userId: account.id,
@@ -64,6 +71,14 @@ loginRoute.post("/", async (c) => {
     c.header("set-cookie", session.cookieHeader);
     return c.json({ success: true });
   } catch (error) {
+    if (error instanceof CentralAuthError) {
+      logApiError(scope, error);
+      if (error.status === 401) {
+        return c.json({ error: "Authentication failed." }, 401);
+      }
+      return c.json({ error: error.message }, error.status);
+    }
+    logApiError(scope, error);
     return errorResponse(c, error);
   }
 });
