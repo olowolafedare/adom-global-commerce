@@ -94,8 +94,14 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
-  google: () =>
-    request<{ authorizationUrl: string }>("/api/auth/google", {
+  googleLogin: () =>
+    request<{ authorizationUrl: string }>("/api/auth/google/login", {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+
+  googleRegister: () =>
+    request<{ authorizationUrl: string }>("/api/auth/google/register", {
       method: "POST",
       body: JSON.stringify({}),
     }),
