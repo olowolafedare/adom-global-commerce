@@ -3,12 +3,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, Eye, EyeOff, X } from "lucide-react";
 
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAdom } from "@/context/adom";
 import { cn } from "@/lib/utils";
-import { AdomMark, GoogleMark, softEase } from "./primitives";
-
-type AuthMode = "sign-in" | "sign-up";
 
 const REGISTRATION_COUNTRIES = [
   { code: "NG", name: "Nigeria", dialCode: "234" },
@@ -30,9 +27,7 @@ const selectClass =
 
 export function AuthDialog() {
   const {
-    authOpen,
     authMode,
-    closeAuth,
     changeAuthMode,
     signIn,
     signUp,

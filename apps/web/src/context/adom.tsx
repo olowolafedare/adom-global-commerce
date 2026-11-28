@@ -122,7 +122,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (authError) {
-      setAuthMode("signin");
+      setAuthMode("sign-in");
       setAuthOpen(true);
     }
   }, [authError]);
