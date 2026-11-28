@@ -66,11 +66,22 @@ export function AuthDialog() {
     );
   }, [authError]);
 
+  const authErrorMessage = (() => {
+    if (!authError) return null;
+    switch (authError) {
+      case "account_not_found":
+        return "Account not found. Please create an account.";
+      case "account_exists":
+        return "An account already exists with this Google account. Please sign in instead.";
+      case "oauth_failed":
+        return "Google authentication failed. Please try again.";
+      default:
+        return "Authentication failed. Please try again.";
+    }
+  })();
+
   const visibleError =
-    error ||
-    (authError && authError !== "google_account_unlinked"
-      ? "Account not found. Please create an account."
-      : "");
+    error || authErrorMessage;
 
   async function continueWithGoogle() {
     setBusy(true);
