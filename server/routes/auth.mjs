@@ -35,8 +35,8 @@ function isUuid(value) {
   return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }
 
-function loginRedirect(env, error) {
-  return `${env.ADOM_FRONTEND_ORIGIN}/?auth=signin&error=${encodeURIComponent(error)}`;
+function loginRedirect(env, code) {
+  return `${env.ADOM_FRONTEND_ORIGIN}/?auth_error=${encodeURIComponent(code)}`;
 }
 
 function safeNext(env, next) {
@@ -211,21 +211,21 @@ authRoutes.get("/google/callback", async (c) => {
   const url = new URL(c.req.url);
   const code = url.searchParams.get("code");
   const next = safeNext(env, url.searchParams.get("state") || env.ADOM_FRONTEND_ORIGIN);
-  if (!code) return c.redirect(loginRedirect(env, "missing_code"), 302);
+  if (!code) return c.redirect(loginRedirect(env, "oauth_failed"), 302);
 
   const cookies = parseCookies(c.req.header("cookie"));
   const state = await openState(env, cookies[GOOGLE_STATE_COOKIE]);
   c.header("set-cookie", clearCookieHeader(env, GOOGLE_STATE_COOKIE, "/", secure));
-  if (!state) return c.redirect(loginRedirect(env, "invalid_state"), 302);
+  if (!state) return c.redirect(loginRedirect(env, "oauth_failed"), 302);
 
   let result;
   try {
     result = await centralAuthGoogleExchange(env, code);
   } catch (error) {
-    return c.redirect(loginRedirect(env, "exchange_failed"), 302);
+    return c.redirect(loginRedirect(env, "oauth_failed"), 302);
   }
   const subject = result.user?.id;
-  if (!subject) return c.redirect(loginRedirect(env, "missing_subject"), 302);
+  if (!subject) return c.redirect(loginRedirect(env, "oauth_failed"), 302);
 
   const intent = await loadIntent(state);
   if (intent) {
@@ -244,12 +244,12 @@ authRoutes.get("/google/callback", async (c) => {
       await issueSession(c, env, user, result, secure);
       return c.redirect(`${env.ADOM_FRONTEND_ORIGIN}/`, 302);
     } catch (error) {
-      return c.redirect(loginRedirect(env, "registration_failed"), 302);
+      return c.redirect(loginRedirect(env, "account_exists"), 302);
     }
   }
 
   if (isUuid(state)) {
-    return c.redirect(loginRedirect(env, "registration_expired"), 302);
+    return c.redirect(loginRedirect(env, "oauth_failed"), 302);
   }
 
   try {
@@ -262,7 +262,7 @@ authRoutes.get("/google/callback", async (c) => {
     await issueSession(c, env, user, result, secure);
     return c.redirect(next, 302);
   } catch (error) {
-    return c.redirect(loginRedirect(env, "login_failed"), 302);
+    return c.redirect(loginRedirect(env, "oauth_failed"), 302);
   }
 });
 
