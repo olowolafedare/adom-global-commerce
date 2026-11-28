@@ -47,7 +47,7 @@ customerRoutes.patch("/customers/role", async (c) => {
     }
     if (role === "admin") {
       try {
-        const { storage } = await import("../../server/storage/r2.mjs");
+        const { storage } = await import("../../packages/storage/r2.mjs");
         await storage.signal(env, "role.updated", { target: "superadmin", role });
       } catch (error) {
         logApiError("customers/role", error);
@@ -77,7 +77,7 @@ customerRoutes.post("/customers/privacy/request", async (c) => {
       await db.close();
     }
     try {
-      const { storage } = await import("../storage/r2.mjs");
+      const { storage } = await import("../../packages/storage/r2.mjs");
       await storage.signal(envOf(c), "privacy.request", {
         requestType,
         reference,

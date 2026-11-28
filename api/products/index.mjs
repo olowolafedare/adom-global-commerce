@@ -105,7 +105,7 @@ productRoutes.get("/media/sign", async (c) => {
   try {
     const customer = await requireCustomer(c);
     if (!customer) return c.json({ error: "Not authenticated." }, 401);
-    const { storage } = await import("../../server/storage/r2.mjs");
+    const { storage } = await import("../../packages/storage/r2.mjs");
     const name = c.req.query("name") || "upload.bin";
     const type = c.req.query("type") || "application/octet-stream";
     const result = await storage.signPut(c.env, name, type);
