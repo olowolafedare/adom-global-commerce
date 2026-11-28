@@ -27,7 +27,6 @@ type AdomContextValue = {
   authLoading: boolean;
   authOpen: boolean;
   authMode: AuthMode;
-  googleClientId: string | null;
   authError: string | null;
   authNext: string | null;
   openAuth: (mode?: AuthMode, next?: string) => void;
@@ -82,7 +81,6 @@ export function AdomProvider({ children }: { children: ReactNode }) {
   });
   const [authMode, setAuthMode] = useState<AuthMode>("signin");
   const [authNext, setAuthNext] = useState<string | null>(null);
-  const [googleClientId, setGoogleClientId] = useState<string | null>(null);
   const [cart, setCart] = useState<CartLine[]>(readCart);
   const [cartCloudReadySubject, setCartCloudReadySubject] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
@@ -140,17 +138,6 @@ export function AdomProvider({ children }: { children: ReactNode }) {
       alive = false;
     };
   }, [user]);
-
-  useEffect(() => {
-    api
-      .config()
-      .then((config) => {
-        setGoogleClientId((current) => current || config.googleClientId);
-      })
-      .catch(() => {
-        /* Optional: only affects the Google button hint. */
-      });
-  }, []);
 
   useEffect(() => {
     try {
@@ -305,7 +292,6 @@ export function AdomProvider({ children }: { children: ReactNode }) {
       authLoading,
       authOpen,
       authMode,
-      googleClientId,
       authError,
       authNext,
       openAuth,
@@ -336,7 +322,6 @@ export function AdomProvider({ children }: { children: ReactNode }) {
       authLoading,
       authOpen,
       authMode,
-      googleClientId,
       authError,
       authNext,
       openAuth,

@@ -34,7 +34,6 @@ export function AuthDialog() {
     signUp,
     signInWithGoogle,
     signUpWithGoogle,
-    googleClientId,
     authError,
     authNext,
   } = useAdom();
@@ -199,50 +198,46 @@ export function AuthDialog() {
       )}
 
       {/* Google Authentication Button — sign-in only */}
-      {!googleClientId ? null : (
-        <div className="mt-6">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={continueWithGoogle}
-            className={`group flex h-[52px] w-full items-center justify-center gap-3 rounded-2xl border border-[#047857]/12 bg-white px-5 text-sm font-semibold text-[#0F172A] shadow-sm transition hover:border-[#047857]/25 hover:bg-[#F8FAFC]/80 active:scale-[0.99] disabled:opacity-60`}
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0">
-              <path
-                fill="#4285F4"
-                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.09-1.92 3.27-4.74 3.27-8.1Z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.84 14.11A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.43.34-2.11V7.05H2.15A11 11 0 0 0 1 12c0 1.78.43 3.46 1.15 4.95l3.69-2.84Z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 5.36c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1a11 11 0 0 0-9.85 6.05l3.69 2.84C6.71 7.29 9.14 5.36 12 5.36Z"
-              />
-            </svg>
-            <span>
-              {authMode === "signup" ? "Create account with Google" : "Continue with Google"}
-            </span>
-          </button>
-        </div>
-      )}
+      <div className="mt-6">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={continueWithGoogle}
+          className={`group flex h-[52px] w-full items-center justify-center gap-3 rounded-2xl border border-[#047857]/12 bg-white px-5 text-sm font-semibold text-[#0F172A] shadow-sm transition hover:border-[#047857]/25 hover:bg-[#F8FAFC]/80 active:scale-[0.99] disabled:opacity-60`}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0">
+            <path
+              fill="#4285F4"
+              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.09-1.92 3.27-4.74 3.27-8.1Z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M5.84 14.11A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.43.34-2.11V7.05H2.15A11 11 0 0 0 1 12c0 1.78.43 3.46 1.15 4.95l3.69-2.84Z"
+            />
+            <path
+              fill="#EA4335"
+              d="M12 5.36c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1a11 11 0 0 0-9.85 6.05l3.69 2.84C6.71 7.29 9.14 5.36 12 5.36Z"
+            />
+          </svg>
+          <span>
+            {authMode === "signup" ? "Create account with Google" : "Continue with Google"}
+          </span>
+        </button>
+      </div>
 
       {/* OR Divider */}
-      {!googleClientId ? null : (
-        <div className="relative my-6 text-center">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-[#047857]/10" />
-          </div>
-          <span className="relative bg-white px-3 text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-            or
-          </span>
+      <div className="relative my-6 text-center">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-[#047857]/10" />
         </div>
-      )}
+        <span className="relative bg-white px-3 text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
+          or
+        </span>
+      </div>
 
       {/* Credential Form */}
       {(authMode === "signup") ? (
