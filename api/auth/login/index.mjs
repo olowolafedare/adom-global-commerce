@@ -1,13 +1,13 @@
 import { Hono } from "hono";
 
-import { envOf, errorResponse } from "../../server/http.mjs";
+import { envOf, errorResponse } from "../../../server/http.mjs";
 import {
   CentralAuthError,
   centralAuthLogin,
   centralAuthMe,
-} from "../../server/central-auth.mjs";
-import { ensureLocalAccount } from "../../server/lib/auth/account-store.mjs";
-import { createSession } from "../../server/lib/auth/session-store.mjs";
+} from "../../../server/central-auth.mjs";
+import { ensureLocalAccount } from "../../../server/lib/auth/account-store.mjs";
+import { createSession } from "../../../server/lib/auth/session-store.mjs";
 
 export const loginRoute = new Hono();
 
@@ -69,3 +69,4 @@ loginRoute.post("/", async (c) => {
 });
 
 export default loginRoute;
+

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 
-import { envOf, errorResponse } from "../../server/http.mjs";
+import { envOf, errorResponse } from "../../../server/http.mjs";
 import {
   CentralAuthError,
   centralAuthGoogleExchange,
@@ -8,24 +8,24 @@ import {
   GOOGLE_STATE_COOKIE,
   parseCookies,
   clearCookieHeader,
-} from "../../server/central-auth.mjs";
+} from "../../../server/central-auth.mjs";
 import {
   openApplicationGoogleLoginTransaction,
   matchesApplicationGoogleLoginState,
   applicationGoogleLoginCookieOptions,
   clearApplicationGoogleLoginCookieOptions,
   ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE,
-} from "../../server/lib/auth/application-google-login-cookie.mjs";
+} from "../../../server/lib/auth/application-google-login-cookie.mjs";
 import {
   openRegistration,
   registrationCookieOptions,
   clearRegistrationCookieOptions,
   ADOM_REGISTRATION_COOKIE,
-} from "../../server/lib/auth/registration-cookie.mjs";
-import { ensureLocalAccount } from "../../server/lib/auth/account-store.mjs";
-import { createSession } from "../../server/lib/auth/session-store.mjs";
-import { completeGoogleLink } from "../../server/lib/auth/registration-flow.mjs";
-import { getSafeAuthReturnTo } from "../../server/lib/auth/safe-return-to.ts";
+} from "../../../server/lib/auth/registration-cookie.mjs";
+import { ensureLocalAccount } from "../../../server/lib/auth/account-store.mjs";
+import { createSession } from "../../../server/lib/auth/session-store.mjs";
+import { completeGoogleLink } from "../../../server/lib/auth/registration-flow.mjs";
+import { getSafeAuthReturnTo } from "../../../server/lib/auth/safe-return-to.ts";
 
 const LOCAL_APPLICATION_SESSION_MS = 24 * 60 * 60 * 1000;
 
@@ -209,3 +209,4 @@ googleCallbackRoute.get("/", async (c) => {
 });
 
 export default googleCallbackRoute;
+

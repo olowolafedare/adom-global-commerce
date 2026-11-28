@@ -1,18 +1,18 @@
 import { Hono } from "hono";
 
-import { envOf, errorResponse } from "../../server/http.mjs";
+import { envOf, errorResponse } from "../../../server/http.mjs";
 import {
   CentralAuthError,
   centralAuthRegister,
-} from "../../server/central-auth.mjs";
-import { completeRegistration } from "../../server/lib/auth/registration-flow.mjs";
-import { ensureLocalAccount } from "../../server/lib/auth/account-store.mjs";
+} from "../../../server/central-auth.mjs";
+import { completeRegistration } from "../../../server/lib/auth/registration-flow.mjs";
+import { ensureLocalAccount } from "../../../server/lib/auth/account-store.mjs";
 import {
   sealRegistration,
   registrationCookieOptions,
   ADOM_REGISTRATION_COOKIE,
-} from "../../server/lib/auth/registration-cookie.mjs";
-import { getSafeAuthReturnTo } from "../../server/lib/auth/safe-return-to.ts";
+} from "../../../server/lib/auth/registration-cookie.mjs";
+import { getSafeAuthReturnTo } from "../../../server/lib/auth/safe-return-to.ts";
 
 export const registerRoute = new Hono();
 
@@ -98,3 +98,4 @@ registerRoute.post("/", async (c) => {
 });
 
 export default registerRoute;
+

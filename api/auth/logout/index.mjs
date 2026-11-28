@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 
-import { envOf, errorResponse } from "../../server/http.mjs";
-import { centralAuthLogout } from "../../server/central-auth.mjs";
-import { getCurrentSession, revokeSession } from "../../server/lib/auth/session-store.mjs";
+import { envOf, errorResponse } from "../../../server/http.mjs";
+import { centralAuthLogout } from "../../../server/central-auth.mjs";
+import { getCurrentSession, revokeSession } from "../../../server/lib/auth/session-store.mjs";
 
 export const logoutRoute = new Hono();
 
@@ -34,3 +34,4 @@ logoutRoute.post("/", async (c) => {
 });
 
 export default logoutRoute;
+

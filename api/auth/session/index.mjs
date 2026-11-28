@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 
-import { envOf, errorResponse } from "../../server/http.mjs";
-import { getCurrentSession } from "../../server/lib/auth/session-store.mjs";
+import { envOf, errorResponse } from "../../../server/http.mjs";
+import { getCurrentSession } from "../../../server/lib/auth/session-store.mjs";
 
 export const sessionRoute = new Hono();
 
@@ -21,3 +21,4 @@ sessionRoute.get("/", async (c) => {
 });
 
 export default sessionRoute;
+
