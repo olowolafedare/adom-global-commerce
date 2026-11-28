@@ -333,6 +333,23 @@ export const storeSettings = pgTable("store_settings", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const registrationIntents = pgTable(
+  "registration_intents",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    centralRegistrationId: text("central_registration_id"),
+    name: text("name").notNull(),
+    phoneNumber: text("phone_number").notNull(),
+    countryCode: char("country_code", { length: 2 }).notNull().default("NG"),
+    passwordHash: text("password_hash").notNull(),
+    subjectId: text("subject_id"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("registration_intents_expires_idx").on(table.expiresAt)],
+);
+
 export const mediaAssets = pgTable("media_assets", {
   id: uuid("id").defaultRandom().primaryKey(),
   ownerType: text("owner_type").notNull(),
