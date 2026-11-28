@@ -1,21 +1,21 @@
 import { Hono } from "hono";
 
-import { envOf, errorResponse } from "../../../../../server/http.mjs";
+import { envOf, errorResponse } from "../../../../../../server/http.mjs";
 import {
   CentralAuthError,
   centralAuthGoogleStart,
-} from "../../../../server/central-auth.mjs";
+} from "../../../../../server/central-auth.mjs";
 import {
   openRegistration,
   registrationCookieOptions,
   ADOM_REGISTRATION_COOKIE,
   googleCallbackUrl,
-} from "../../../../server/lib/auth/registration-cookie.mjs";
+} from "../../../../../server/lib/auth/registration-cookie.mjs";
 import {
   applicationGoogleLoginCookieOptions,
-} from "../../../../server/lib/auth/application-google-login-cookie.mjs";
-import { parseCookies } from "../../../../server/central-auth.mjs";
-import { getSafeAuthReturnTo } from "../../../../server/lib/auth/safe-return-to.ts";
+} from "../../../../../server/lib/auth/application-google-login-cookie.mjs";
+import { parseCookies } from "../../../../../server/central-auth.mjs";
+import { getSafeAuthReturnTo } from "../../../../../server/lib/auth/safe-return-to.ts";
 
 export const googleRegisterStartRoute = new Hono();
 
