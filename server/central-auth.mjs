@@ -83,11 +83,23 @@ export async function centralAuthRegister(env, input) {
   });
 }
 
+export async function centralAuthMe(env, accessToken) {
+  return upstream(env, "/v1/auth/me", {
+    method: "GET",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+}
+
 export async function centralAuthGoogleStart(env, callbackUri, state) {
   return upstream(env, "/v1/oauth/google/application/start", {
     method: "POST",
     headers: applicationHeaders(env),
-    body: JSON.stringify({ callbackUri, state }),
+    body: JSON.stringify({
+      callbackUri,
+      state,
+      applicationId: setting(env, "XEDRUO_CENTRAL_AUTH_APPLICATION_ID") || "adom-global-commerce",
+      scope: setting(env, "XEDRUO_CENTRAL_AUTH_SCOPE") || "oauth:google:login",
+    }),
   });
 }
 
