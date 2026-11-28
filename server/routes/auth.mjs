@@ -210,6 +210,8 @@ authRoutes.post("/login", async (c) => {
 authRoutes.post("/google/login", async (c) => {
   try {
     const env = envOf(c);
+    const url = new URL(c.req.url);
+    const nextParam = url.searchParams.get("next");
     const secure = isHttpsRequest(env, c.req.url, c.req.header("cf-connecting-ip"));
     const state = sealState(env, crypto.randomUUID());
     const result = await centralAuthGoogleStart(
@@ -221,6 +223,13 @@ authRoutes.post("/google/login", async (c) => {
       "set-cookie",
       `${GOOGLE_STATE_COOKIE}=${encodeURIComponent(state)}; ${cookieOptions(env, new Date(Date.now() + 10 * 60 * 1000), "/", secure)}`,
     );
+    const returnTo = nextParam ? safeNext(env, nextParam) : null;
+    if (returnTo && returnTo !== `${env.ADOM_FRONTEND_ORIGIN}/`) {
+      c.header(
+        "set-cookie",
+        `adom_auth_return_to=${encodeURIComponent(returnTo)}; ${cookieOptions(env, new Date(Date.now() + 10 * 60 * 1000), "/", secure)}`,
+      );
+    }
     return c.json({ authorizationUrl: result.authorizationUrl });
   } catch (error) {
     return errorResponse(c, error);
@@ -231,6 +240,8 @@ authRoutes.post("/google/register", async (c) => {
   try {
     const body = await c.req.json().catch(() => ({}));
     const env = envOf(c);
+    const url = new URL(c.req.url);
+    const nextParam = url.searchParams.get("next");
     const intent = await loadIntent(env, body.intentId);
     if (!intent) {
       return c.json({ error: "Registration intent expired. Please register again." }, 400);
@@ -246,6 +257,13 @@ authRoutes.post("/google/register", async (c) => {
       "set-cookie",
       `${GOOGLE_STATE_COOKIE}=${encodeURIComponent(state)}; ${cookieOptions(env, new Date(Date.now() + 10 * 60 * 1000), "/", secure)}`,
     );
+    const returnTo = nextParam ? safeNext(env, nextParam) : null;
+    if (returnTo && returnTo !== `${env.ADOM_FRONTEND_ORIGIN}/`) {
+      c.header(
+        "set-cookie",
+        `adom_auth_return_to=${encodeURIComponent(returnTo)}; ${cookieOptions(env, new Date(Date.now() + 10 * 60 * 1000), "/", secure)}`,
+      );
+    }
     return c.json({ authorizationUrl: result.authorizationUrl });
   } catch (error) {
     return errorResponse(c, error);
@@ -257,12 +275,16 @@ authRoutes.get("/google/callback", async (c) => {
   const secure = isHttpsRequest(env, c.req.url, c.req.header("cf-connecting-ip"));
   const url = new URL(c.req.url);
   const code = url.searchParams.get("code");
-  const next = safeNext(env, url.searchParams.get("state") || env.ADOM_FRONTEND_ORIGIN);
-  if (!code) return c.redirect(loginRedirect(env, "oauth_failed"), 302);
 
   const cookies = parseCookies(c.req.header("cookie"));
   const state = await openState(env, cookies[GOOGLE_STATE_COOKIE]);
+  const returnToCookie = cookies["adom_auth_return_to"];
+  const next = returnToCookie ? safeNext(env, returnToCookie) : `${env.ADOM_FRONTEND_ORIGIN}/`;
+
   c.header("set-cookie", clearCookieHeader(env, GOOGLE_STATE_COOKIE, "/", secure));
+  c.header("set-cookie", clearCookieHeader(env, "adom_auth_return_to", "/", secure));
+
+  if (!code) return c.redirect(loginRedirect(env, "oauth_failed"), 302);
   if (!state) return c.redirect(loginRedirect(env, "oauth_failed"), 302);
 
   let result;
@@ -316,31 +338,31 @@ authRoutes.get("/google/callback", async (c) => {
   }
 
   if (isUuid(state)) {
-    return c.redirect(loginRedirect(env, "oauth_failed"), 302);
+    try {
+      let user = null;
+      if (hasDatabase(env)) {
+        const db = sql(env);
+        try {
+          const rows = await db.query(
+            `select id, email, name from users where subject_id = $1 limit 1`,
+            [`central:${subject}`],
+          );
+          user = rows[0] ?? null;
+        } finally {
+          await db.close();
+        }
+      }
+      if (!user) {
+        return c.redirect(loginRedirect(env, "account_not_found"), 302);
+      }
+      await issueSession(c, env, user, result, secure);
+      return c.redirect(next, 302);
+    } catch {
+      return c.redirect(loginRedirect(env, "oauth_failed"), 302);
+    }
   }
 
-  try {
-    let user = null;
-    if (hasDatabase(env)) {
-      const db = sql(env);
-      try {
-        const rows = await db.query(
-          `select id, email, name from users where subject_id = $1 limit 1`,
-          [`central:${subject}`],
-        );
-        user = rows[0] ?? null;
-      } finally {
-        await db.close();
-      }
-    }
-    if (!user) {
-      return c.redirect(loginRedirect(env, "account_not_found"), 302);
-    }
-    await issueSession(c, env, user, result, secure);
-    return c.redirect(next, 302);
-  } catch {
-    return c.redirect(loginRedirect(env, "oauth_failed"), 302);
-  }
+  return c.redirect(loginRedirect(env, "oauth_failed"), 302);
 });
 
 authRoutes.get("/me", async (c) => {
