@@ -48,3 +48,12 @@ test("health reports an unconfigured database without throwing", async () => {
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { ok: true, database: false, centralAuth: false });
 });
+
+test("google callback redirects with mutable headers instead of throwing", async () => {
+  const response = await app.request("/api/auth/google/callback", {}, { ADOM_FRONTEND_ORIGIN: "https://adom.example" });
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get("location"), "https://adom.example/account?auth_error=oauth_failed");
+  const setCookies = response.headers.getSetCookie();
+  assert.ok(setCookies.length >= 1, "expected state/registration cookies to be cleared");
+  assert.ok(setCookies.some((cookie) => cookie.startsWith("adom_application_google_login=")));
+});
