@@ -89,8 +89,6 @@ export async function centralAuthGoogleStart(env, callbackUri, state) {
     body: JSON.stringify({
       callbackUri,
       state,
-      applicationId: setting(env, "XEDRUO_CENTRAL_AUTH_APPLICATION_ID") || "adom-global-commerce",
-      scope: setting(env, "XEDRUO_CENTRAL_AUTH_SCOPE") || "oauth:google:login",
     }),
   });
 }
