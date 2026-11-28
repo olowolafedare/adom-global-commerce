@@ -238,6 +238,41 @@ function googleFlowFromState(state) {
   return null;
 }
 
+const SAFE_RETURN_TO_PATHS = new Set([
+  "/",
+  "/account",
+  "/orders",
+  "/cart",
+  "/addresses",
+]);
+
+function isSafeReturnTo(value) {
+  if (typeof value !== "string" || value.length > 500) return "/";
+  if (!value.startsWith("/")) return "/";
+  if (value.includes("..") || value.includes("//")) return "/";
+  if (SAFE_RETURN_TO_PATHS.has(value)) return value;
+  return "/";
+}
+
+async function createLocalUserProfile(tx, subject, email, name) {
+  await tx.query(
+    `INSERT INTO users(central_auth_subject,email,name,provider,email_verified)
+     VALUES($1,$2,$3,'central_auth',$4)
+     ON CONFLICT(central_auth_subject) DO UPDATE SET
+       email=COALESCE(EXCLUDED.email,users.email),
+       name=COALESCE(EXCLUDED.name,users.name)`,
+    [subject, email, name, false],
+  );
+  await tx.query(
+    `INSERT INTO customers(auth_subject,email,name)
+     VALUES($1,$2,$3)
+     ON CONFLICT(auth_subject) DO UPDATE SET
+       email=COALESCE(EXCLUDED.email,customers.email),
+       name=COALESCE(EXCLUDED.name,customers.name),updated_at=now()`,
+    [subject, email ?? "", name ?? null],
+  );
+}
+
 async function createLocalSession(
   c,
   identity,
@@ -424,6 +459,15 @@ app.post("/api/auth/register", async (c) => {
       displayName,
       ...(email ? { email } : {}),
     });
+
+    const subject = String(result.user?.id ?? "").trim();
+    if (subject && hasDatabase(c.env)) {
+      const db = database(c);
+      await db.transaction(async (tx) => {
+        await createLocalUserProfile(tx, subject, email ?? null, displayName);
+      });
+    }
+
     return c.json({ user: result.user, next: "google_link" }, 201);
   } catch (error) {
     if (error instanceof CentralAuthError) throw new HttpError(error.status, error.message);
@@ -469,6 +513,8 @@ app.post("/api/auth/login", async (c) => {
 
 app.post("/api/auth/google/login", async (c) => {
   try {
+    const url = new URL(c.req.url);
+    const nextParam = isSafeReturnTo(url.searchParams.get("next"));
     const callbackUri = getGoogleCallbackUri(c.env);
     const state = `login:${generateSessionToken()}`;
     const sealed = await sealState(c.env, state);
@@ -482,6 +528,12 @@ app.post("/api/auth/google/login", async (c) => {
       "Set-Cookie",
       `${GOOGLE_STATE_COOKIE}=${encodeURIComponent(sealed)}; HttpOnly; SameSite=Lax; Path=/api/auth/google/callback; Max-Age=600${secureFlag}`,
     );
+    if (nextParam !== "/") {
+      c.header(
+        "Set-Cookie",
+        `adom_auth_return_to=${encodeURIComponent(nextParam)}; HttpOnly; SameSite=Lax; Path=/api/auth/google/callback; Max-Age=600${secureFlag}`,
+      );
+    }
     return c.json({ authorizationUrl: authorizationUrl.toString(), success: true }, 200, {
       "Cache-Control": "no-store",
     });
@@ -493,6 +545,8 @@ app.post("/api/auth/google/login", async (c) => {
 
 app.post("/api/auth/google/register", async (c) => {
   try {
+    const url = new URL(c.req.url);
+    const nextParam = isSafeReturnTo(url.searchParams.get("next"));
     const callbackUri = getGoogleCallbackUri(c.env);
     const state = `register:${generateSessionToken()}`;
     const sealed = await sealState(c.env, state);
@@ -506,6 +560,12 @@ app.post("/api/auth/google/register", async (c) => {
       "Set-Cookie",
       `${GOOGLE_STATE_COOKIE}=${encodeURIComponent(sealed)}; HttpOnly; SameSite=Lax; Path=/api/auth/google/callback; Max-Age=600${secureFlag}`,
     );
+    if (nextParam !== "/") {
+      c.header(
+        "Set-Cookie",
+        `adom_auth_return_to=${encodeURIComponent(nextParam)}; HttpOnly; SameSite=Lax; Path=/api/auth/google/callback; Max-Age=600${secureFlag}`,
+      );
+    }
     return c.json({ authorizationUrl: authorizationUrl.toString(), success: true }, 200, {
       "Cache-Control": "no-store",
     });
@@ -526,6 +586,14 @@ app.get("/api/auth/google/callback", async (c) => {
     "Set-Cookie",
     clearCookieHeader(c.env, GOOGLE_STATE_COOKIE, "/api/auth/google/callback", secure),
   );
+  c.header(
+    "Set-Cookie",
+    clearCookieHeader(c.env, "adom_auth_return_to", "/api/auth/google/callback", secure),
+  );
+  const returnToCookie = cookies["adom_auth_return_to"];
+  const returnTo = returnToCookie && typeof returnToCookie === "string" && returnToCookie.length > 0
+    ? isSafeReturnTo(returnToCookie)
+    : "/";
   const frontendOrigin = getFrontendOrigin(c.env);
   const redirect = (path) => c.redirect(new URL(path, frontendOrigin).toString(), 302);
 
@@ -567,7 +635,7 @@ app.get("/api/auth/google/callback", async (c) => {
         result.tokens?.refreshToken ?? null,
         result.tokens?.expiresIn ? new Date(Date.now() + result.tokens.expiresIn * 1000) : null,
       );
-      return redirect("/");
+      return redirect(returnTo);
     }
 
     if (flow === "register") {
