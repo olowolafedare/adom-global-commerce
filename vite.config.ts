@@ -96,7 +96,9 @@ export default defineConfig({
     proxy: {
       // The Node/Neon API runs next to Vite and is reached same-origin in dev.
       "/api": {
-        target: process.env.API_PROXY_TARGET ?? "http://127.0.0.1:8787",
+
+        target:
+          process.env.API_PROXY_TARGET ?? "https://adom-global-commerce.xedruo.com",
         changeOrigin: true,
       },
     },
