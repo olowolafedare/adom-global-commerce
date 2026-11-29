@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 
-import { envOf, errorResponse, logApiError } from "../../../../server/http.mjs";
+import { envOf, errorResponse, logApiError, logStage } from "../../../../server/http.mjs";
 import {
   CentralAuthError,
   centralAuthGoogleExchange,
@@ -55,7 +55,10 @@ googleCallbackRoute.get("/", async (c) => {
       );
     }
 
-    logApiError(scope, new Error("Parsing callback request"));
+    logStage(scope, "parsing_callback", {
+      hasCode: Boolean(code),
+      hasState: Boolean(state),
+    });
     const cookies = parseCookies(c.req.header("cookie") ?? "");
 
     const appendClearCookies = (headers) => {
@@ -104,7 +107,10 @@ googleCallbackRoute.get("/", async (c) => {
       return new Response(null, { status: 302, headers });
     }
 
-    if (!code) return redirectTo(origin + "/account?auth_error=oauth_failed");
+    if (!code) {
+      logStage(scope, "missing_authorization_code");
+      return redirectTo(origin + "/account?auth_error=oauth_failed");
+    }
 
     const registrationCookie = cookies[ADOM_REGISTRATION_COOKIE];
     const appLoginCookie = cookies[ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE];
@@ -116,10 +122,20 @@ googleCallbackRoute.get("/", async (c) => {
       ? await openApplicationGoogleLoginTransaction(env, appLoginCookie)
       : null;
 
-    if (registration) {
-      if (!state) return redirectTo(origin + "/account?auth_error=oauth_failed");
+    logStage(scope, "resolved_transactions", {
+      hasRegistrationCookie: Boolean(registrationCookie),
+      hasAppLoginCookie: Boolean(appLoginCookie),
+      hasRegistration: Boolean(registration),
+      hasAppLoginTransaction: Boolean(appLoginTransaction),
+    });
 
-      logApiError(scope, new Error("Completing Google link (registration)"));
+    if (registration) {
+      if (!state) {
+        logStage(scope, "registration_missing_state");
+        return redirectTo(origin + "/account?auth_error=oauth_failed");
+      }
+
+      logStage(scope, "completing_registration_link");
       try {
         const sessionResult = await completeGoogleLink(
           env,
@@ -147,7 +163,7 @@ googleCallbackRoute.get("/", async (c) => {
           secure,
         );
 
-        logApiError(scope, new Error("Registration link completed"));
+        logStage(scope, "registration_link_completed");
         return redirectTo(
           origin + "/account",
           true,
@@ -170,14 +186,15 @@ googleCallbackRoute.get("/", async (c) => {
     }
 
     if (appLoginTransaction) {
-      if (
-        !state ||
-        !matchesApplicationGoogleLoginState(appLoginTransaction.state, state)
-      ) {
+      const stateMatches = Boolean(
+        state && matchesApplicationGoogleLoginState(appLoginTransaction.state, state),
+      );
+      logStage(scope, "app_login_state_check", { hasState: Boolean(state), stateMatches });
+      if (!stateMatches) {
         return redirectTo(origin + "/account?auth_error=oauth_failed");
       }
 
-      logApiError(scope, new Error("Exchanging Google authorization code"));
+      logStage(scope, "exchanging_authorization_code");
       try {
         const result = await centralAuthGoogleExchange(env, code);
         const identityId =
@@ -190,7 +207,7 @@ googleCallbackRoute.get("/", async (c) => {
           );
         }
 
-        logApiError(scope, new Error("Provisioning Adom account"));
+        logStage(scope, "provisioning_account");
         const account = await ensureLocalAccount(env, {
           id: identityId,
           email: null,
@@ -199,7 +216,7 @@ googleCallbackRoute.get("/", async (c) => {
         const expiresAt = new Date(
           Date.now() + LOCAL_APPLICATION_SESSION_MS,
         );
-        logApiError(scope, new Error("Creating Adom session"));
+        logStage(scope, "creating_session");
         const session = await createSession({
           env,
           userId: account.id,
@@ -214,7 +231,7 @@ googleCallbackRoute.get("/", async (c) => {
           ? getSafeAuthReturnTo(returnToCookie)
           : "/";
 
-        logApiError(scope, new Error("Google sign-in complete"));
+        logStage(scope, "google_sign_in_complete");
         return redirectTo(origin + next, false, session.cookieHeader);
       } catch (error) {
         if (error instanceof CentralAuthError) {
@@ -235,6 +252,7 @@ googleCallbackRoute.get("/", async (c) => {
       }
     }
 
+    logStage(scope, "no_applicable_transaction");
     return redirectTo(origin + "/account?auth_error=oauth_failed");
   } catch (error) {
     logApiError(scope, error);
