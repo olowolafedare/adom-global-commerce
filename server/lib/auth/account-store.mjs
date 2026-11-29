@@ -17,7 +17,8 @@ export async function ensureLocalAccount(env, identity) {
            auth_subject = COALESCE(EXCLUDED.auth_subject, users.auth_subject),
            email = COALESCE(EXCLUDED.email, users.email),
            provider = 'central_auth',
-           email_verified = EXCLUDED.email_verified
+           email_verified = EXCLUDED.email_verified,
+           updated_at = now()
          RETURNING id, email, name, central_auth_subject`,
         [identity.id, email, Boolean(email)],
       );
