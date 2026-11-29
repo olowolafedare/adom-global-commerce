@@ -18,6 +18,44 @@ const REGISTRATION_COUNTRIES = [
   { code: "AE", name: "United Arab Emirates", dialCode: "971" },
 ] as const;
 
+const COUNTRY_DIAL_CODES: Record<string, string> = {
+  NG: "234",
+  GH: "233",
+  KE: "254",
+  ZA: "27",
+  GB: "44",
+  US: "1",
+  CA: "1",
+  IN: "91",
+  AE: "971",
+};
+
+function stripNonDigits(value: string): string {
+  return value.replace(/\D/g, "");
+}
+
+function normalizeRegistrationPhone(
+  phoneNumber: string,
+  countryCode: string,
+): string {
+  const digits = stripNonDigits(phoneNumber);
+  if (!digits) return phoneNumber;
+
+  const dialCode = COUNTRY_DIAL_CODES[countryCode];
+  if (!dialCode) return phoneNumber;
+
+  const internationalPrefix = "+" + dialCode;
+  if (digits.startsWith(dialCode) && digits.length > dialCode.length) {
+    return "+" + digits;
+  }
+
+  if (digits.startsWith("0")) {
+    return "+" + dialCode + digits.slice(1);
+  }
+
+  return "+" + dialCode + digits;
+}
+
 const inputClass =
   "mt-1.5 h-[50px] w-full rounded-xl border border-[#047857]/12 bg-white px-4 text-sm font-normal text-[#0F172A] outline-none transition placeholder:text-slate-400 focus:border-[#047857] focus:ring-4 focus:ring-[#047857]/20";
 
