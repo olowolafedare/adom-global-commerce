@@ -9,33 +9,36 @@ export async function ensureLocalAccount(env, identity) {
   try {
     const email = identity.email?.trim().toLowerCase() || null;
 
-    const userRows = await db.query(
-      `INSERT INTO users (central_auth_subject, auth_subject, email, provider, email_verified)
-       VALUES ($1, $1, $2, 'central_auth', $3)
-       ON CONFLICT (central_auth_subject) DO UPDATE SET
-         auth_subject = COALESCE(EXCLUDED.auth_subject, users.auth_subject),
-         email = COALESCE(EXCLUDED.email, users.email),
-         provider = 'central_auth',
-         email_verified = EXCLUDED.email_verified,
-         updated_at = now()
-       RETURNING id, email, name, central_auth_subject`,
-      [identity.id, email, Boolean(email)],
-    );
+    const user = await db.transaction(async ({ query }) => {
+      const userRows = await query(
+        `INSERT INTO users (central_auth_subject, auth_subject, email, provider, email_verified)
+         VALUES ($1, $1, $2, 'central_auth', $3)
+         ON CONFLICT (central_auth_subject) DO UPDATE SET
+           auth_subject = COALESCE(EXCLUDED.auth_subject, users.auth_subject),
+           email = COALESCE(EXCLUDED.email, users.email),
+           provider = 'central_auth',
+           email_verified = EXCLUDED.email_verified
+         RETURNING id, email, name, central_auth_subject`,
+        [identity.id, email, Boolean(email)],
+      );
 
-    const user = userRows[0];
-    if (!user) {
-      throw new Error("Unable to provision Adom account");
-    }
+      const created = userRows[0];
+      if (!created) {
+        throw new Error("Unable to provision Adom account");
+      }
 
-    await db.query(
-      `INSERT INTO customers (auth_subject, email, name)
-       VALUES ($1, $2, $3)
-       ON CONFLICT (auth_subject) DO UPDATE SET
-         email = COALESCE(EXCLUDED.email, customers.email),
-         name = COALESCE(EXCLUDED.name, customers.name),
-         updated_at = now()`,
-      [identity.id, email ?? "", user.name ?? null],
-    );
+      await query(
+        `INSERT INTO customers (auth_subject, email, name)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (auth_subject) DO UPDATE SET
+           email = COALESCE(EXCLUDED.email, customers.email),
+           name = COALESCE(EXCLUDED.name, customers.name),
+           updated_at = now()`,
+        [identity.id, email ?? "", created.name ?? null],
+      );
+
+      return created;
+    });
 
     return { id: user.id, email: user.email ?? null, name: user.name ?? null };
   } finally {
