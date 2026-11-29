@@ -6,7 +6,7 @@ import {
 
 export const ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE = "adom_application_google_login";
 export const ADOM_APPLICATION_GOOGLE_LOGIN_MAX_AGE = 10 * 60;
-export const ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE_PATH = "/api/auth/google/login";
+export const ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE_PATH = "/api/auth/google";
 
 export async function createApplicationGoogleLoginTransaction(env) {
   const transaction = {
