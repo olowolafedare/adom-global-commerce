@@ -2,25 +2,23 @@ import { useEffect, useState } from "react";
 import { Toaster } from "sonner";
 import {
   ArrowRight,
-  ChevronRight,
   Clock,
   CreditCard,
-  LayoutGrid,
   LogOut,
   Mail,
   MapPin,
   Phone,
   ShieldCheck,
   User,
+  UserRound,
 } from "lucide-react";
 
-import { AdomProvider, useAdom } from "@/context/adom";
+import { useAdom } from "@/context/adom";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/catalog";
-import { cn } from "@/lib/utils";
 
 export default function AccountPage() {
-  const { user, signOut, authLoading, openAuth } = useAdom();
+  const { user, signOut } = useAdom();
   const [customer, setCustomer] = useState<{
     id: string;
     name: string | null;
@@ -41,9 +39,6 @@ export default function AccountPage() {
 
   useEffect(() => {
     let alive = true;
-    setLoading(true);
-    setError(null);
-
     Promise.allSettled([
       api
         .customers()
@@ -71,6 +66,11 @@ export default function AccountPage() {
   const handleSignOut = async () => {
     await signOut();
   };
+
+  const userName = user?.name || "Adom member";
+  const userEmail = user?.email ?? "";
+  const userProvider = user?.provider ?? "customer";
+  const userAvatar = user?.avatarUrl;
 
   if (loading) {
     return (
@@ -161,25 +161,23 @@ export default function AccountPage() {
               <div className="space-y-4">
                 <div className="flex items-start gap-4">
                   <div className="grid size-10 place-items-center rounded-2xl bg-[#ECFDF5] text-[#047857] shrink-0">
-                    {user?.avatarUrl ? (
+                    {userAvatar ? (
                       <img
-                        src={user.avatarUrl}
+                        src={userAvatar}
                         alt=""
                         className="size-10 rounded-2xl object-cover"
                       />
                     ) : (
                       <span className="text-sm font-bold text-[#0F172A]">
-                        {(user?.name || user?.email).slice(0, 1).toUpperCase()}
+                        {userName.slice(0, 1).toUpperCase()}
                       </span>
                     )}
                   </div>
                   <div className="flex-1">
-                    <p className="font-medium text-[#0F172A]">
-                      {user?.name || "Adom member"}
-                    </p>
-                    <p className="text-sm text-slate-600">{user?.email}</p>
+                    <p className="font-medium text-[#0F172A]">{userName}</p>
+                    <p className="text-sm text-slate-600">{userEmail}</p>
                     <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#047857]">
-                      {user?.provider?.replace("_", " ").toUpperCase() ?? "customer"} account
+                      {userProvider.replace("_", " ").toUpperCase()} account
                     </p>
                   </div>
                 </div>
@@ -236,7 +234,7 @@ export default function AccountPage() {
               {orders.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <div className="grid size-16 place-items-center rounded-full border border-dashed border-[#047857]/25 text-slate-400">
-                    <LayoutGrid className="size-6" />
+                    <UserRound className="size-6" />
                   </div>
                   <h3 className="mt-4 font-medium text-[#0F172A]">
                     No orders yet
@@ -293,7 +291,6 @@ export default function AccountPage() {
                           {order.stage.replace("_", " ").toUpperCase()}
                         </span>
                       </div>
-                      <ChevronRight className="size-4 text-slate-400" />
                     </div>
                   ))}
                 </div>
