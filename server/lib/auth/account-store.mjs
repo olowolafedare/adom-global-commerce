@@ -8,6 +8,7 @@ export async function ensureLocalAccount(env, identity) {
   const db = sql(env);
   try {
     const email = identity.email?.trim().toLowerCase() || null;
+    const phoneNumber = identity.phoneNumber ?? null;
 
     const user = await db.transaction(async ({ query }) => {
       const userRows = await query(
@@ -29,13 +30,14 @@ export async function ensureLocalAccount(env, identity) {
       }
 
       await query(
-        `INSERT INTO customers (auth_subject, email, name)
-         VALUES ($1, $2, $3)
+        `INSERT INTO customers (auth_subject, email, name, phone)
+         VALUES ($1, $2, $3, $4)
          ON CONFLICT (auth_subject) DO UPDATE SET
            email = COALESCE(EXCLUDED.email, customers.email),
            name = COALESCE(EXCLUDED.name, customers.name),
+           phone = COALESCE(EXCLUDED.phone, customers.phone),
            updated_at = now()`,
-        [identity.id, email ?? "", created.name ?? null],
+        [identity.id, email ?? "", created.name ?? null, phoneNumber ?? ""],
       );
 
       return created;
