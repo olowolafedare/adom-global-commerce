@@ -28,15 +28,15 @@ test("ensureLocalAccount throws when identity id is missing", async () => {
   );
 });
 
-test("ensureLocalAccount users upsert does not reference updated_at", () => {
+test("ensureLocalAccount users upsert references updated_at", () => {
   const usersBlock = accountStoreSource.slice(
     accountStoreSource.indexOf("INSERT INTO users"),
     accountStoreSource.indexOf("INSERT INTO customers"),
   );
   assert.ok(usersBlock.length > 0, "users upsert block must be present");
   assert.ok(
-    !usersBlock.includes("updated_at"),
-    "users table has no updated_at column; the upsert must not reference it",
+    usersBlock.includes("updated_at = now()"),
+    "users upsert must maintain updated_at on conflict",
   );
 });
 
