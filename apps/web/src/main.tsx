@@ -2,6 +2,7 @@ import React, { StrictMode, type ErrorInfo, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 import AdomPlatformLanding from "./pages/AdomPlatformLanding";
+import AccountPage from "./pages/AccountPage";
 import "./index.css";
 
 class AppErrorBoundary extends React.Component<
@@ -48,6 +49,7 @@ function App() {
     <AppErrorBoundary>
       <BrowserRouter>
         <Routes>
+          <Route path="account" element={<AccountPage />} />
           <Route path="*" element={<AdomPlatformLanding />} />
         </Routes>
       </BrowserRouter>
