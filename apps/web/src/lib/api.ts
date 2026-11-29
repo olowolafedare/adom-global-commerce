@@ -163,6 +163,18 @@ export const api = {
 
   cart: () => request<{ items: { id: string; qty: number }[] }>("/api/cart"),
 
+  customers: () => request<{
+    customer: {
+      id: string;
+      name: string | null;
+      email: string;
+      phone: string | null;
+      country: string | null;
+      role: string;
+    };
+    role: string;
+  }>("/api/customers"),
+
   saveCart: (items: { id: string; qty: number }[]) =>
     request<{ ok: boolean }>("/api/cart", { method: "PUT", body: JSON.stringify({ items }) }),
 
