@@ -4,6 +4,7 @@ import { envOf, errorResponse, logApiError } from "../../../server/http.mjs";
 import {
   CentralAuthError,
   centralAuthRegister,
+  parseCookies,
 } from "../../../server/central-auth.mjs";
 import { completeRegistration } from "../../../server/lib/auth/registration-flow.mjs";
 import { ensureLocalAccount } from "../../../server/lib/auth/account-store.mjs";
@@ -12,6 +13,8 @@ import {
   registrationCookieOptions,
   ADOM_REGISTRATION_COOKIE,
 } from "../../../server/lib/auth/registration-cookie.mjs";
+import { openRegistration } from "../../../server/lib/auth/registration-cookie.mjs";
+import { normalizeRegistrationPhone } from "../../../server/lib/auth/registration-phone.mjs";
 import { getSafeAuthReturnTo } from "../../../server/lib/auth/safe-return-to.ts";
 
 export const registerRoute = new Hono();
@@ -38,6 +41,28 @@ registerRoute.post("/", async (c) => {
           : "";
     const returnTo = getSafeAuthReturnTo(body.returnTo);
 
+    const cookies = parseCookies(c.req.header("cookie") ?? "");
+    const existingRegistration = cookies[ADOM_REGISTRATION_COOKIE]
+      ? await openRegistration(env, cookies[ADOM_REGISTRATION_COOKIE])
+      : null;
+
+    // If a valid registration continuation cookie already exists, skip Central
+    // Auth registration and proceed directly to Google linking. This handles
+    // interruption and retry: the user already created a pending identity but
+    // did not complete Google linking.
+    if (existingRegistration) {
+      const response = c.json({ success: true, next: "google_link" }, 201);
+      response.headers.set(
+        "set-cookie",
+        ADOM_REGISTRATION_COOKIE +
+          "=" +
+          existingRegistration.continuationToken +
+          "; " +
+          registrationCookieOptions(env, secure),
+      );
+      return response;
+    }
+
     const scope = "register";
     if (!password || password.length < 8 || password.length > 1024) {
       logApiError(scope, new Error("Password validation failed"));
@@ -58,10 +83,12 @@ registerRoute.post("/", async (c) => {
       return c.json({ error: "Enter a valid display name." }, 400);
     }
 
+    const normalizedPhone = normalizeRegistrationPhone(phoneNumber, countryCode);
+
     logApiError(scope, new Error("Calling Central Auth registration"));
     const registration = await completeRegistration(
       env,
-      { phoneNumber, countryCode, password, displayName },
+      { phoneNumber: normalizedPhone, countryCode, password, displayName },
       {
         register: (input) => centralAuthRegister(env, input),
         ensureAccount: (identity) => ensureLocalAccount(env, identity),
