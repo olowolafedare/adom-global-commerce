@@ -145,7 +145,7 @@ export function AuthDialog() {
         return;
       }
 
-      await signUp(name, phoneNumber, countryCode, password);
+      await signUp(name, normalizeRegistrationPhone(phoneNumber, countryCode), countryCode, password);
     } catch (cause) {
       setError(
         cause instanceof Error
