@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 import AdomPlatformLanding from "./pages/AdomPlatformLanding";
 import AccountPage from "./pages/AccountPage";
+import { AdomProvider } from "./context/adom";
 import "./index.css";
 
 class AppErrorBoundary extends React.Component<
@@ -47,12 +48,14 @@ class AppErrorBoundary extends React.Component<
 function App() {
   return (
     <AppErrorBoundary>
-      <BrowserRouter>
-        <Routes>
-          <Route path="account" element={<AccountPage />} />
-          <Route path="*" element={<AdomPlatformLanding />} />
-        </Routes>
-      </BrowserRouter>
+      <AdomProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="account" element={<AccountPage />} />
+            <Route path="*" element={<AdomPlatformLanding />} />
+          </Routes>
+        </BrowserRouter>
+      </AdomProvider>
     </AppErrorBoundary>
   );
 }

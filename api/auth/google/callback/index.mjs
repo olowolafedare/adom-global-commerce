@@ -252,7 +252,14 @@ googleCallbackRoute.get("/", async (c) => {
       }
     }
 
-    logStage(scope, "no_applicable_transaction");
+    logStage(scope, "no_applicable_transaction", {
+      hasRegistrationCookie: Boolean(registrationCookie),
+      hasAppLoginCookie: Boolean(appLoginCookie),
+      hasRegistration: Boolean(registration),
+      hasAppLoginTransaction: Boolean(appLoginTransaction),
+      hasCode: Boolean(code),
+      hasState: Boolean(state),
+    });
     return redirectTo(origin + "/account?auth_error=oauth_failed");
   } catch (error) {
     logApiError(scope, error);

@@ -105,7 +105,7 @@ export const api = {
 
   categories: () => request<{ categories: ApiCategory[]; source?: "database" | "bundled" }>("/api/categories"),
 
-  me: () => request<{ user: ApiUser | null }>("/api/auth/me"),
+  me: () => request<{ user: ApiUser | null }>("/api/auth/session"),
 
   login: (body: { xedruoId: string; password: string }) =>
     request<{ user: ApiUser }>("/api/auth/login", {
