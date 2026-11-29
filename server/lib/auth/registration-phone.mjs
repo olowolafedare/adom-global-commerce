@@ -1,4 +1,4 @@
-const COUNTRY_DIAL_CODES: Record<string, string> = {
+const COUNTRY_DIAL_CODES = {
   NG: "234",
   GH: "233",
   KE: "254",
@@ -10,21 +10,17 @@ const COUNTRY_DIAL_CODES: Record<string, string> = {
   AE: "971",
 };
 
-function stripNonDigits(value: string): string {
+function stripNonDigits(value) {
   return value.replace(/\D/g, "");
 }
 
-export function normalizeRegistrationPhone(
-  phoneNumber: string,
-  countryCode: string,
-): string {
+export function normalizeRegistrationPhone(phoneNumber, countryCode) {
   const digits = stripNonDigits(phoneNumber);
   if (!digits) return phoneNumber;
 
   const dialCode = COUNTRY_DIAL_CODES[countryCode];
   if (!dialCode) return phoneNumber;
 
-  const internationalPrefix = "+" + dialCode;
   if (digits.startsWith(dialCode) && digits.length > dialCode.length) {
     return "+" + digits;
   }

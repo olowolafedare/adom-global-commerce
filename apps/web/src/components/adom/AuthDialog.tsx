@@ -44,7 +44,6 @@ function normalizeRegistrationPhone(
   const dialCode = COUNTRY_DIAL_CODES[countryCode];
   if (!dialCode) return phoneNumber;
 
-  const internationalPrefix = "+" + dialCode;
   if (digits.startsWith(dialCode) && digits.length > dialCode.length) {
     return "+" + digits;
   }
