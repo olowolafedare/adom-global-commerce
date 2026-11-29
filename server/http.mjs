@@ -27,6 +27,14 @@ export function logApiError(scope, error) {
   console.error(`[api] ${scope} failed (${name}${status ? ` ${status}` : ""}): ${message}`);
 }
 
+export function logStage(scope, stage, details = {}) {
+  const safe = Object.entries(details)
+    .filter(([, value]) => typeof value === "boolean" || typeof value === "number")
+    .map(([key, value]) => `${key}=${value}`)
+    .join(" ");
+  console.log(`[api] ${scope} stage: ${stage}${safe ? ` (${safe})` : ""}`);
+}
+
 export function errorResponse(c, error) {
   if (error instanceof CentralAuthError) {
     if (error.status === 401) {
