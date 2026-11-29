@@ -15,6 +15,7 @@ import {
   Store,
   Timer,
   Truck,
+  UserRound,
   Wrench,
   X,
 } from "lucide-react";
@@ -396,10 +397,18 @@ function ClosingCta() {
               <>
                 <button
                   type="button"
+                  onClick={() => (window.location.href = "/account")}
+                  className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#FDE047] px-6 text-[15px] font-bold text-[#0F172A] transition hover:bg-[#FACC15]"
+                >
+                  Your account
+                  <UserRound className="size-4" />
+                </button>
+                <button
+                  type="button"
                   onClick={() =>
                     document.getElementById("catalogue")?.scrollIntoView({ behavior: "smooth" })
                   }
-                  className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#FDE047] px-6 text-[15px] font-bold text-[#0F172A] transition hover:bg-[#FACC15]"
+                  className="flex h-12 items-center justify-center gap-2 rounded-full border border-[#047857]/12 px-6 text-[15px] font-semibold text-[#0F172A] transition hover:bg-[#047857]/6"
                 >
                   Back to the catalogue
                   <ArrowRight className="size-4" />
@@ -566,7 +575,7 @@ function MobileTabBar() {
           {
             icon: Sparkles,
             label: user ? "You" : "Join",
-            action: () => (user ? scrollTo("closing-cta") : openAuth("signup")),
+            action: () => (user ? (window.location.href = "/account") : openAuth("signup")),
           },
         ].map((item) => (
           <button
