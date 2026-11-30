@@ -11,7 +11,6 @@ export function getSafeAuthReturnTo(
   fallback = "/",
 ): string {
   if (typeof value !== "string" || value.length > 500) return fallback;
-  if (value === "/") return fallback;
   if (FIXED_DESTINATIONS.has(value)) {
     return value;
   }
