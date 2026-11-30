@@ -227,9 +227,7 @@ googleCallbackRoute.get("/", async (c) => {
         });
 
         const returnToCookie = cookies["adom_auth_return_to"];
-        const next = returnToCookie
-          ? getSafeAuthReturnTo(returnToCookie)
-          : "/";
+        const next = getSafeAuthReturnTo(returnToCookie ?? "/account", "/account");
 
         logStage(scope, "google_sign_in_complete");
         return redirectTo(origin + next, false, session.cookieHeader);

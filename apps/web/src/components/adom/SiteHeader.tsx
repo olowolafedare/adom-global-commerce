@@ -171,7 +171,9 @@ export function SiteHeader() {
               </AnimatePresence>
             </button>
 
-            {user ? (
+            {authLoading ? (
+              <div className="ml-1 hidden h-9 w-9 animate-pulse rounded-full bg-white/10 sm:block" />
+            ) : user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
