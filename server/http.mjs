@@ -75,19 +75,19 @@ export async function sessionContext(c) {
   const db = sql(env);
   try {
     const rows = await db.query(
-      `select u.id, u.email, u.name, u.phone_number, u.country_code, u.xedruo_id, u.role,
-              s.central_auth_token, s.encrypted_access_token, s.encrypted_refresh_token, s.expires_at
+      `select u.id, u.email, u.name,
+              s.token_hash, s.access_token_encrypted, s.refresh_token_encrypted, s.expires_at
        from sessions s
        join users u on u.id = s.user_id
-       where s.session_hash = $1 and s.expires_at > now()
+       where s.token_hash = $1 and s.expires_at > now()
        limit 1`,
       [sessionHash],
     );
     const session = rows[0];
     if (!session) return null;
-    const accessToken = session.encrypted_access_token
-      ? await decryptToken(env, session.encrypted_access_token)
-      : session.central_auth_token;
+    const accessToken = session.access_token_encrypted
+      ? await decryptToken(env, session.access_token_encrypted)
+      : null;
     return { env, token, sessionHash, session, accessToken };
   } finally {
     await db.close();
@@ -101,8 +101,9 @@ export async function requireCustomer(c) {
   const db = sql(env);
   try {
     const rows = await db.query(
-      `select id, name from customers where subject_id = $1 limit 1`,
-      [`central:${session.central_auth_token}`],
+      `select id, auth_subject, email, name, phone, country_code, xedruo_id, role
+       from customers where auth_subject = $1 limit 1`,
+      [`central:${session.user.id}`],
     );
     const customer = rows[0];
     if (!customer) return null;
@@ -116,10 +117,21 @@ export async function requireCustomer(c) {
       }
       throw error;
     }
-    if (!centralUser || centralUser.id !== session.central_auth_token) {
+    if (!centralUser || centralUser.id !== session.user.id) {
       return null;
     }
-    return { ...context, customer, centralUser };
+    return {
+      ...context,
+      customer,
+      centralUser,
+      customerId: customer.id,
+      customerEmail: customer.email,
+      customerName: customer.name,
+      customerPhone: customer.phone,
+      customerCountry: customer.country_code,
+      customerXedruoId: customer.xedruo_id,
+      customerRole: customer.role,
+    };
   } finally {
     await db.close();
   }
