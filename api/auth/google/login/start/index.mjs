@@ -72,7 +72,7 @@ googleLoginStartRoute.post("/", async (c) => {
   } catch (error) {
     if (error instanceof CentralAuthError) {
       return c.json(
-        { error: "Google sign-in is unavailable. Please try again." },
+        { error: "Google sign-in is unavailable Please try again." },
         error.status >= 400 && error.status <= 599 ? error.status : 502,
         { "Cache-Control": "no-store" },
       );

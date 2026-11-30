@@ -1,6 +1,6 @@
 // @xedruo/auth-client
-// Company-owned Google OAuth callback with Neon-backed central Xedruo sessions.
-// The company owns its login page, callback URL and dashboard; the holding platform is API-only.
+// Company-owned Google OAuth callback with Neon-backed central Xedruo sessions
+// The company owns its login page, callback URL and dashboard; the holding platform is API-only
 
 export class XedruoAuthError extends Error {
   constructor(code, message, status = 0) {
@@ -111,7 +111,7 @@ export function createXedruoAuth({
     const verifier = storage.getItem(verifierKey);
     const expectedState = storage.getItem(stateKey);
     if (!verifier || !expectedState) {
-      throw new XedruoAuthError("oauth_state_missing", "This sign-in session expired. Please start again.", 400);
+      throw new XedruoAuthError("oauth_state_missing", "This sign-in session expired Please start again.", 400);
     }
 
     const completed = await request("/google/complete", {
@@ -119,7 +119,7 @@ export function createXedruoAuth({
       body: { code: googleCode, state: googleState, callbackUrl },
     });
     if (!completed.code || completed.state !== expectedState || completed.callbackUrl !== callbackUrl) {
-      throw new XedruoAuthError("oauth_state_invalid", "The sign-in response could not be verified. Please start again.", 400);
+      throw new XedruoAuthError("oauth_state_invalid", "The sign-in response could not be verified Please start again.", 400);
     }
 
     const result = await request("/oauth/exchange", {
@@ -154,7 +154,7 @@ export function createXedruoAuth({
       });
       if (!rotated.session?.access_token || !rotated.session?.refresh_token) {
         clear();
-        throw new XedruoAuthError("invalid_refresh_token", "Your session expired. Please sign in again.", 401);
+        throw new XedruoAuthError("invalid_refresh_token", "Your session expired Please sign in again.", 401);
       }
       session = {
         access_token: rotated.session.access_token,

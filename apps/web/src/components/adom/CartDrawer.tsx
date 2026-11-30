@@ -142,17 +142,17 @@ export function CartDrawer() {
                   <Check className="size-7" />
                 </motion.span>
                 <h3 className="mt-5 font-display text-2xl font-medium tracking-[-0.03em]">
-                  We&apos;ve got it from here.
+                  We&apos;ve got it from here
                 </h3>
                 <p className="mt-2 max-w-[280px] text-[15.5px] leading-relaxed text-slate-600">
                   Order <span className="font-semibold text-[#0F172A]">{lastOrder.ref}</span> is being
-                  prepared. A courier near you will pick it up shortly.
+                  prepared A courier near you will pick it up shortly
                 </p>
                 <div className="mt-6 w-full space-y-2 rounded-2xl border border-[#047857]/10 bg-white/60 p-4 text-left text-[15px]">
                   {lastOrder.items.map((item) => (
                     <div key={item.id} className="flex items-center justify-between gap-3">
                       <span className="truncate text-slate-700">
-                        {item.qty} × {item.name}
+                        {item.qty} Ã— {item.name}
                       </span>
                       <span className="shrink-0 font-semibold">{formatNaira(item.lineTotal)}</span>
                     </div>
@@ -180,7 +180,7 @@ export function CartDrawer() {
                   Nothing packed yet
                 </h3>
                 <p className="mt-2 max-w-[240px] text-[15.5px] leading-relaxed text-slate-600">
-                  Browse the catalogue and add what you need. Couriers are standing by.
+                  Browse the catalogue and add what you need Couriers are standing by
                 </p>
                 <button
                   type="button"
@@ -239,7 +239,7 @@ export function CartDrawer() {
                               <div className="min-w-0">
                                 <p className="truncate text-[15px] font-semibold">{product.name}</p>
                                 <p className="mt-0.5 truncate text-[14px] text-slate-500">
-                                  {product.seller} · {product.location}
+                                  {product.seller} Â· {product.location}
                                 </p>
                               </div>
                               <button
@@ -334,7 +334,7 @@ export function CartDrawer() {
                       </>
                     ) : (
                       <p className="rounded-xl border border-[#047857]/10 bg-white/60 px-3.5 py-2.5 text-[14px] leading-relaxed text-slate-600">
-                        Sign in with Google or email to place this order — your pack stays saved.
+                        Sign in with Google or email to place this order â€” your pack stays saved
                       </p>
                     )}
 
@@ -353,7 +353,7 @@ export function CartDrawer() {
                         <Loader2 className="size-4 animate-spin" />
                       ) : user ? (
                         <>
-                          Place order · {formatNaira(total)}
+                          Place order Â· {formatNaira(total)}
                           <ArrowRight className="size-4" />
                         </>
                       ) : (
@@ -364,7 +364,7 @@ export function CartDrawer() {
                       )}
                     </button>
                     <p className="text-center text-[13px] text-slate-500">
-                      Pay on delivery · Buyer protection on every order
+                      Pay on delivery Â· Buyer protection on every order
                     </p>
                   </form>
                 </footer>

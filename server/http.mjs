@@ -18,7 +18,7 @@ export function envOf(c) {
 
 /**
  * Diagnostic logging that never includes secrets, tokens, cookies, or customer
- * personal data. Only the error class, status and message are recorded.
+ * personal data Only the error class, status and message are recorded
  */
 export function logApiError(scope, error) {
   const status = error instanceof CentralAuthError ? error.status : error?.status;
@@ -43,7 +43,7 @@ export function errorResponse(c, error) {
     return c.json({ error: error.message }, error.status);
   }
   logApiError(c.req.path, error);
-  return c.json({ error: "Something went wrong. Please try again." }, 500);
+  return c.json({ error: "Something went wrong Please try again." }, 500);
 }
 
 export async function issueSession(c, env, user, centralResult, secure) {

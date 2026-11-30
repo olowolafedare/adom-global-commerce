@@ -44,8 +44,8 @@ export function hasDatabase(env) {
 
 /**
  * Returns a request-scoped database interface with both parameterized SQL and
- * Drizzle ORM (`orm`). Cloudflare Workers use a per-request pg.Client backed
- * by Hyperdrive (or direct Neon connection string); Node.js uses a small Pool.
+ * Drizzle ORM (`orm`) Cloudflare Workers use a per-request pg.Client backed
+ * by Hyperdrive (or direct Neon connection string); Node.js uses a small Pool
  */
 export function sql(env) {
   const { connectionString, requestScoped } = connectionDetails(env);
@@ -88,7 +88,7 @@ export function sql(env) {
           await connected;
           await client.end();
         } catch {
-          /* Connection failed or already closed. */
+          /* Connection failed or already closed */
         }
       },
     };

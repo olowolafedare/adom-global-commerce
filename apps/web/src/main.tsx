@@ -28,7 +28,7 @@ class AppErrorBoundary extends React.Component<
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#047857]">Adom</p>
             <h1 className="mt-3 font-display text-2xl">We hit a snag loading this page.</h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Your saved cart is still on this device. Reload to try again.
+              Your saved cart is still on this device Reload to try again
             </p>
             <button
               type="button"

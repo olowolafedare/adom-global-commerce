@@ -185,7 +185,7 @@ function Catalogue() {
           <div>
             <Eyebrow tone="light">The catalogue</Eyebrow>
             <h2 className="mt-4 max-w-[18ch] font-display text-[clamp(2.2rem,4.7vw,3.7rem)] font-normal leading-[1.02] tracking-[-0.032em]">
-              Shopping that feels local.
+              Shopping that feels local
             </h2>
           </div>
           <div className="flex items-center gap-2 text-[13px] text-slate-600">
@@ -195,10 +195,10 @@ function Catalogue() {
                 catalogueState === "database" ? "animate-pulse bg-emerald-500" : "bg-[#047857]/25",
               )}
             />
-            {catalogueState === "loading" && "Loading catalogue�"}
-            {catalogueState === "database" && "Live catalogue � Neon"}
-            {catalogueState === "preview" && "Catalogue preview � local sample"}
-            {catalogueState === "error" && "Preview � catalogue service unavailable"}
+            {catalogueState === "loading" && "Loading catalogue…"}
+            {catalogueState === "database" && "Live catalogue · Neon"}
+            {catalogueState === "preview" && "Catalogue preview · local sample"}
+            {catalogueState === "error" && "Preview · catalogue service unavailable"}
             <span className="mx-1 h-3 w-px bg-[#047857]/15" />
             {products.length} products
           </div>
@@ -259,7 +259,7 @@ function Catalogue() {
                 id="catalogue-search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search products or categories…"
+                placeholder="Search products or categoriesâ€¦"
                 className="h-11 w-full rounded-xl border border-transparent bg-white pl-10 pr-9 text-[15px] outline-none transition placeholder:text-slate-500 focus:border-[#047857]/25 focus:ring-4 focus:ring-[#047857]/6"
               />
               {query && (
@@ -312,10 +312,10 @@ function Catalogue() {
             </h3>
             <p className="mt-1.5 max-w-[280px] text-[14.5px] text-slate-600">
               {catalogueState === "loading"
-                ? "The catalogue is loading. Products will appear here when ready."
+                ? "The catalogue is loading Products will appear here when ready."
                 : catalogueState === "database" && products.length === 0
-                  ? "There are no published products yet. Please check back soon."
-                  : "Try another search or clear the filters � the full catalogue is one tap away."}
+                  ? "There are no published products yet Please check back soon."
+                  : "Try another search or clear the filters — the full catalogue is one tap away."}
             </p>
             <button
               type="button"
@@ -364,7 +364,7 @@ function ClosingCta() {
         aria-hidden="true"
       >
         <p className="adom-outline-text whitespace-nowrap font-display text-[16vw] font-semibold leading-none tracking-[-0.06em]">
-          LAGOS · NAIROBI · ACCRA
+          LAGOS Â· NAIROBI Â· ACCRA
         </p>
       </div>
 
@@ -374,7 +374,7 @@ function ClosingCta() {
           <h2 className="mt-5 font-display text-[clamp(2.3rem,5.3vw,4.2rem)] font-normal leading-[1.02] tracking-[-0.035em]">
             {user ? (
               <>
-                You&apos;re in.
+                You&apos;re in
                 <br />
                 <span className="text-[#FDE047]">Let&apos;s go shopping.</span>
               </>
@@ -388,8 +388,8 @@ function ClosingCta() {
           </h2>
           <p className="mx-auto mt-5 max-w-[46ch] text-[16px] leading-relaxed text-[#F8FAFC]/70">
             {user
-              ? `Signed in as ${user.email}. Your pack and orders live under this one account.`
-              : "Create one Adom account to shop and track every delivery. Google takes about four seconds."}
+              ? `Signed in as ${user.email} Your pack and orders live under this one account.`
+              : "Create one Adom account to shop and track every delivery Google takes about four seconds."}
           </p>
 
           <div className="mt-8 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
@@ -493,8 +493,8 @@ function SiteFooter() {
           <div>
             <AdomMark tone="light" />
             <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-[#F8FAFC]/65">
-              The global store and local delivery network. Shop everyday essentials and move
-              anything, one trail, one account.
+              The global store and local delivery network Shop everyday essentials and move
+              anything, one trail, one account
             </p>
             <button
               type="button"
@@ -531,12 +531,12 @@ function SiteFooter() {
 
         <div className="mt-14 select-none border-t border-white/8 pt-6" aria-hidden="true">
           <p className="adom-outline-text font-display text-[clamp(4rem,14vw,11rem)] font-semibold leading-[0.8] tracking-[-0.06em]">
-            adom.
+            adom
           </p>
         </div>
 
         <div className="mt-8 flex flex-col gap-4 border-t border-white/8 py-6 text-[12.5px] text-[#F8FAFC]/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Adom — a Xedruo company. Trail ready, worldwide.</p>
+          <p>Â© {new Date().getFullYear()} Adom â€” a Xedruo company Trail ready, worldwide.</p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <span>Privacy</span>
             <span>Terms</span>

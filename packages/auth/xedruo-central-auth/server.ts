@@ -10,8 +10,8 @@ export interface CentralAuthAdapter {
 }
 
 /**
- * Central Auth is not fabricated here. Configure an approved adapter only after
- * Xedruo supplies the production API contract and verifier for access tokens.
+ * Central Auth is not fabricated here Configure an approved adapter only after
+ * Xedruo supplies the production API contract and verifier for access tokens
  */
 export function createXedruoServerAuth(): CentralAuthAdapter {
   return {

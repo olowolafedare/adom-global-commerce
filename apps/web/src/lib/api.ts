@@ -63,11 +63,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } catch (error) {
     clearTimeout(timeout);
     if (error instanceof DOMException && error.name === "AbortError") {
-      throw new ApiError(0, "The Adom service took too long to respond. Please try again.");
+      throw new ApiError(0, "The Adom service took too long to respond Please try again.");
     }
     throw new ApiError(
       0,
-      "Can't reach the Adom service. Start it with `npm run dev:api` and try again.",
+      "Can't reach the Adom service Start it with `npm run dev:api` and try again.",
     );
   } finally {
     clearTimeout(timeout);
@@ -89,12 +89,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     throw new ApiError(
       response.status,
-      payload?.error ?? `Request failed (${response.status}). Please try again.`,
+      payload?.error ?? `Request failed (${response.status}) Please try again.`,
     );
   }
 
   if (payload === null || typeof payload !== "object") {
-    throw new ApiError(response.status, "The Adom service returned an invalid response. Please try again.");
+    throw new ApiError(response.status, "The Adom service returned an invalid response Please try again.");
   }
 
   return payload as T;
@@ -156,7 +156,7 @@ export const api = {
           typeof product.category === "string",
       )
     ) {
-      throw new ApiError(502, "The Adom service returned an invalid catalogue. Showing the saved catalogue instead.");
+      throw new ApiError(502, "The Adom service returned an invalid catalogue Showing the saved catalogue instead.");
     }
     return result;
   },

@@ -21,7 +21,7 @@ const col = await client.query(
 );
 
 if (applied.rows.length || col.rows.length) {
-  console.log("0003 already applied (hash match or updated_at exists). hash:", hash);
+  console.log("0003 already applied (hash match or updated_at exists) hash:", hash);
 } else {
   await client.query("begin");
   try {
@@ -34,7 +34,7 @@ if (applied.rows.length || col.rows.length) {
       [hash, Date.now()],
     );
     await client.query("commit");
-    console.log("committed. hash:", hash);
+    console.log("committed hash:", hash);
   } catch (e) {
     await client.query("rollback");
     console.error("FAILED, rolled back:", e.message);

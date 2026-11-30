@@ -47,9 +47,9 @@ registerRoute.post("/", async (c) => {
       : null;
 
     // If a valid registration continuation cookie already exists, skip Central
-    // Auth registration and proceed directly to Google linking. This handles
+    // Auth registration and proceed directly to Google linking This handles
     // interruption and retry: the user already created a pending identity but
-    // did not complete Google linking.
+    // did not complete Google linking
     if (existingRegistration) {
       const response = c.json({ success: true, next: "google_link" }, 201);
       response.headers.set(
@@ -111,21 +111,21 @@ registerRoute.post("/", async (c) => {
       const status = error.status >= 400 && error.status <= 599 ? error.status : 502;
       const messages = {
         400: "Check your phone number, country, display name, and password, then try again.",
-        409: "These details are already linked to an Adom identity. Try signing in or continuing an existing Google link.",
+        409: "These details are already linked to an Adom identity Try signing in or continuing an existing Google link.",
         422: "Check your phone number, country, display name, and password, then try again.",
-        429: "Too many registration attempts. Please wait before trying again.",
+        429: "Too many registration attempts Please wait before trying again.",
       };
       const message =
         messages[status] ??
         (status === 429
-          ? "Too many authentication requests. Please wait before trying again."
+          ? "Too many authentication requests Please wait before trying again."
           : status === 401 || status === 403
-            ? "Authentication could not be completed. Check your credentials and try again."
+            ? "Authentication could not be completed Check your credentials and try again."
             : status === 400 || status === 422
-              ? "The authentication request could not be completed. Check your details and try again."
+              ? "The authentication request could not be completed Check your details and try again."
               : status === 409
                 ? "These account details are already in use."
-                : "The authentication service is temporarily unavailable. Please try again later.");
+                : "The authentication service is temporarily unavailable Please try again later.");
       return c.json({ error: message }, status, {
         "Cache-Control": "no-store",
       });

@@ -11,7 +11,7 @@ import {
 } from "../server/lib/auth/application-google-login-cookie.mjs";
 
 // A cookie is only sent to a request path when the path equals the cookie path
-// or is nested beneath it (RFC 6265 path-match).
+// or is nested beneath it (RFC 6265 path-match)
 function cookieSentFor(cookiePath, requestPath) {
   if (requestPath === cookiePath) return true;
   if (cookiePath.endsWith("/")) return requestPath.startsWith(cookiePath);
@@ -31,10 +31,10 @@ const LOGIN_PATH = "/api/auth/google/login";
 const CALLBACK_PATH = "/api/auth/google/callback";
 
 // ---------------------------------------------------------------------------
-// Regression: the transaction cookie must reach the callback route.
+// Regression: the transaction cookie must reach the callback route
 // The original bug scoped it to "/api/auth/google/login", which is NOT a prefix
 // of "/api/auth/google/callback", so the cookie was never sent and the flow
-// aborted before the Central Auth exchange.
+// aborted before the Central Auth exchange
 // ---------------------------------------------------------------------------
 
 test("application google login cookie path is sent to both login and callback", () => {
@@ -125,7 +125,7 @@ test("callback with valid state reaches the Central Auth exchange with the contr
   globalThis.fetch = async (input, init) => {
     calls.push({ input: String(input), init });
     // Empty identity id forces the callback to abort after the exchange, so no
-    // database access is required while still exercising the real request.
+    // database access is required while still exercising the real request
     return new Response(JSON.stringify({ identity: { id: "" } }), {
       status: 200,
       headers: { "content-type": "application/json" },

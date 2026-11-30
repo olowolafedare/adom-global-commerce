@@ -109,7 +109,7 @@ export async function centralAuthLogout(env, accessToken) {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
   } catch {
-    /* Local revocation still completes. */
+    /* Local revocation still completes */
   }
 }
 
@@ -213,7 +213,7 @@ async function encryptionKey(env) {
         );
       }
     } catch {
-      /* Fall back to HKDF key derivation from ADOM_SESSION_SECRET. */
+      /* Fall back to HKDF key derivation from ADOM_SESSION_SECRET */
     }
   }
   const baseKey = await globalThis.crypto.subtle.importKey(

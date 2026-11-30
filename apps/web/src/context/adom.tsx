@@ -95,7 +95,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
     if (success === "registered") {
-      toast.success("Account created successfully. Welcome to Adom.");
+      toast.success("Account created successfully Welcome to Adom.");
     }
     api
       .me()
@@ -103,7 +103,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
         if (alive) setUser(result.user);
       })
       .catch(() => {
-        /* The API may not be running yet — the storefront still works. */
+        /* The API may not be running yet â€” the storefront still works */
       })
       .finally(() => {
         if (alive) setAuthLoading(false);
@@ -130,7 +130,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
         return [...merged].map(([id, qty]) => ({ id, qty }));
       });
     }).catch(() => {
-      // The local cart remains usable when the remote cart endpoint is temporarily unavailable.
+      // The local cart remains usable when the remote cart endpoint is temporarily unavailable
     }).finally(() => {
       if (alive) setCartCloudReadySubject(subject);
     });
@@ -143,14 +143,14 @@ export function AdomProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(cart));
     } catch {
-      /* Private mode can block storage; the cart still works for this session. */
+      /* Private mode can block storage; the cart still works for this session */
     }
   }, [cart]);
 
   useEffect(() => {
     if (!user || cartCloudReadySubject !== user.id) return;
     api.saveCart(cart).catch(() => {
-      // Cart changes stay available locally and will be retried on the next edit/sign-in.
+      // Cart changes stay available locally and will be retried on the next edit/sign-in
     });
   }, [cart, cartCloudReadySubject, user]);
 
@@ -200,7 +200,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
     try {
       await api.logout();
     } catch {
-      /* Always clear the local session view. */
+      /* Always clear the local session view */
     }
     setUser(null);
     setCartCloudReadySubject(null);
@@ -270,7 +270,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
       if (!user) {
         setCartOpen(false);
         openAuth("signin");
-        throw new Error("Sign in to finish your order — your pack is saved.");
+        throw new Error("Sign in to finish your order â€” your pack is saved.");
       }
       const { order } = await api.createOrder({
         ...details,

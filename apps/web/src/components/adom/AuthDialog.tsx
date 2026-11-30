@@ -102,13 +102,13 @@ export function AuthDialog() {
     if (!authError) return null;
     switch (authError) {
       case "account_not_found":
-        return "Account not found. Please create an account.";
+        return "Account not found Please create an account.";
       case "account_exists":
-        return "An account already exists with this Google account. Please sign in instead.";
+        return "An account already exists with this Google account Please sign in instead.";
       case "oauth_failed":
-        return "Google authentication failed. Please try again.";
+        return "Google authentication failed Please try again.";
       default:
-        return "Authentication failed. Please try again.";
+        return "Authentication failed Please try again.";
     }
   })();
 
@@ -234,7 +234,7 @@ export function AuthDialog() {
         </div>
       )}
 
-      {/* Google Authentication Button — sign-in only (hidden on create account) */}
+      {/* Google Authentication Button â€” sign-in only (hidden on create account) */}
       {authMode !== "signup" && (
         <>
           <div className="mt-6">
@@ -342,7 +342,7 @@ export function AuthDialog() {
                 autoComplete="new-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="Create a password (min. 8 characters)"
+                placeholder="Create a password (min 8 characters)"
                 className={cn(inputClass, "pr-12")}
               />
               <button

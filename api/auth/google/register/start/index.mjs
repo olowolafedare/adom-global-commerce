@@ -38,7 +38,7 @@ googleRegisterStartRoute.post("/", async (c) => {
     if (!registration) {
       return c.json(
         {
-          error: "Your registration link expired. Please create your account again.",
+          error: "Your registration link expired Please create your account again.",
         },
         410,
         { "Cache-Control": "no-store" },
@@ -75,7 +75,7 @@ googleRegisterStartRoute.post("/", async (c) => {
   } catch (error) {
     if (error instanceof CentralAuthError) {
       return c.json(
-        { error: "Unable to start Google linking. Please try again." },
+        { error: "Unable to start Google linking Please try again." },
         error.status >= 400 && error.status <= 599 ? error.status : 502,
         { "Cache-Control": "no-store" },
       );

@@ -179,7 +179,7 @@ export function AdomMark({
   );
 }
 
-/** Official four-colour Google "G". */
+/** Official four-colour Google "G" */
 export function GoogleMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={cn("size-[18px]", className)} aria-hidden="true">

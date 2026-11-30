@@ -29,7 +29,7 @@ const NAV = [
 ];
 
 const TICKER = [
-  "Free delivery over ₦150,000",
+  "Free delivery over â‚¦150,000",
   "Same-day delivery in 32 cities",
   "Buyer protection on every order",
   "Pay on delivery available",
@@ -398,7 +398,7 @@ export function SiteHeader() {
               </div>
 
               <p className="mt-6 text-center text-[12.5px] text-slate-500">
-                Delivering in Lagos · Nairobi · Accra — and expanding.
+                Delivering in Lagos Â· Nairobi Â· Accra â€” and expanding
               </p>
             </motion.div>
           </motion.div>

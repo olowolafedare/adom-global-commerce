@@ -22,7 +22,7 @@ const STEPS = [
     label: "Shop",
     title: "Shop a store you can trust.",
     description:
-      "Real ratings and transparent prices. Add everyday essentials to your pack, choose express or scheduled delivery, and pay on arrival if you prefer.",
+      "Real ratings and transparent prices Add everyday essentials to your pack, choose express or scheduled delivery, and pay on arrival if you prefer.",
     panel: "buy",
   },
   {
@@ -31,7 +31,7 @@ const STEPS = [
     label: "Pay",
     title: "Pay your way at checkout.",
     description:
-      "Review your pack, add a delivery address and place your order in seconds. Pay on delivery or online — buyer protection covers every order.",
+      "Review your pack, add a delivery address and place your order in seconds Pay on delivery or online â€” buyer protection covers every order.",
     panel: "buy",
   },
   {
@@ -40,7 +40,7 @@ const STEPS = [
     label: "Receive",
     title: "Track it to your door.",
     description:
-      "Follow every step from packed to delivered. A courier near you picks up your order and brings it the same day.",
+      "Follow every step from packed to delivered A courier near you picks up your order and brings it the same day.",
     panel: "buy",
   },
 ] as const;
@@ -70,7 +70,7 @@ export function HowItWorks() {
             <br className="hidden sm:block" /> to <span className="text-[#FDE047]">your door.</span>
           </h2>
           <p className="mt-4 max-w-[52ch] text-[16px] leading-relaxed text-[#F8FAFC]/70">
-            One account to shop, pay and track every delivery from shelf to door.
+            One account to shop, pay and track every delivery from shelf to door
           </p>
         </div>
 
@@ -135,7 +135,7 @@ export function HowItWorks() {
               <span className="grid size-6 place-items-center rounded-full border border-white/15">
                 <Check className="size-3 text-[#FDE047]" />
               </span>
-              One account · every order · no extra apps
+              One account Â· every order Â· no extra apps
             </div>
           </div>
 
@@ -187,7 +187,7 @@ function PanelHeader({ icon: Icon, title, meta }: { icon: typeof Store; title: s
 function BuyPanel() {
   return (
     <>
-      <PanelHeader icon={ShoppingBag} title="Catalogue" meta="Lagos · NG" />
+      <PanelHeader icon={ShoppingBag} title="Catalogue" meta="Lagos Â· NG" />
 
       <div className="mt-5 flex-1 space-y-3">
         <div className="rounded-2xl border border-white/8 bg-white/[0.04] p-3">
@@ -204,7 +204,7 @@ function BuyPanel() {
                 <div className="min-w-0">
                   <p className="text-[11px] uppercase tracking-[0.16em] text-[#FDE047]/70">Nearby</p>
                   <p className="mt-1 truncate text-[15px] font-semibold">Weekly Grocery Box</p>
-                  <p className="mt-0.5 text-[12px] text-[#F8FAFC]/65">Fresh Basket · Yaba</p>
+                  <p className="mt-0.5 text-[12px] text-[#F8FAFC]/65">Fresh Basket Â· Yaba</p>
                 </div>
                 <span className="flex shrink-0 items-center gap-1 text-[12px] text-[#F8FAFC]/85">
                   <Star className="size-2.5 fill-[#FDE047] text-[#FDE047]" />
@@ -213,8 +213,8 @@ function BuyPanel() {
               </div>
               <div className="mt-3 flex items-end justify-between">
                 <div>
-                  <p className="text-[17px] font-semibold text-[#F8FAFC]">₦42,500</p>
-                  <p className="text-[12px] text-[#F8FAFC]/55 line-through">₦50,000</p>
+                  <p className="text-[17px] font-semibold text-[#F8FAFC]">â‚¦42,500</p>
+                  <p className="text-[12px] text-[#F8FAFC]/55 line-through">â‚¦50,000</p>
                 </div>
                 <span className="flex h-7 items-center gap-1 rounded-full bg-[#FDE047] px-3 text-[12px] font-bold text-[#0F172A]">
                   <ShoppingBag className="size-3" />
@@ -227,8 +227,8 @@ function BuyPanel() {
 
         <div className="grid grid-cols-2 gap-2">
           {[
-            { icon: Clock, title: "Express", note: "28 min · ₦1,500", active: true },
-            { icon: Package, title: "Scheduled", note: "Tomorrow · Free", active: false },
+            { icon: Clock, title: "Express", note: "28 min Â· â‚¦1,500", active: true },
+            { icon: Package, title: "Scheduled", note: "Tomorrow Â· Free", active: false },
           ].map((option) => (
             <div
               key={option.title}
@@ -257,8 +257,8 @@ function BuyPanel() {
         <div className="rounded-xl border border-white/8 bg-white/[0.02] p-3">
           <p className="text-[11px] uppercase tracking-[0.18em] text-[#F8FAFC]/55">Buyer protection</p>
           <p className="mt-1.5 text-[13px] leading-relaxed text-[#F8FAFC]/85">
-            Money only moves when your order lands. Report an issue within 48 hours for a full
-            refund.
+            Money only moves when your order lands Report an issue within 48 hours for a full
+            refund
           </p>
         </div>
       </div>
@@ -266,7 +266,7 @@ function BuyPanel() {
       <div className="mt-4 flex items-center justify-between rounded-xl bg-[#FDE047] px-4 py-3 text-[#0F172A]">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] opacity-60">Your pack</p>
-          <p className="text-[16px] font-bold">2 items · ₦69,900</p>
+          <p className="text-[16px] font-bold">2 items Â· â‚¦69,900</p>
         </div>
         <span className="flex items-center gap-1 text-[13px] font-bold">
           Checkout

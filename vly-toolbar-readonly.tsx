@@ -1,4 +1,4 @@
-// DO NOT MODIFY THIS FILE. THIS FILE IS READ-ONLY. CONTAINS ALL KEY APP FUNCTIONALITY.
+// DO NOT MODIFY THIS FILE THIS FILE IS READ-ONLY CONTAINS ALL KEY APP FUNCTIONALITY
 
 import React, { useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -38,7 +38,7 @@ export function getReactComponentHierarchy(
   const components: ComponentInfo[] = [];
   const maxComponents = 3;
 
-  // Find the internal React Fiber node key.
+  // Find the internal React Fiber node key
   const fiberKey = Object.keys(element).find(
     (key) =>
       key.startsWith("__reactFiber$") ||
@@ -57,7 +57,7 @@ export function getReactComponentHierarchy(
     return null;
   }
 
-  // Traverse up the Fiber tree.
+  // Traverse up the Fiber tree
   while (currentFiber && components.length < maxComponents) {
     let componentData: ComponentInfo | null = null;
 
@@ -133,7 +133,7 @@ export function getSelectedElementsPrompt(elements: HTMLElement[]) {
   );
 
   if (selectedComponentHierarchies.some((h) => h && h.length > 0)) {
-    const content = `This is additional information on the elements that the user selected. Use this information to find the correct element in the codebase.
+    const content = `This is additional information on the elements that the user selected Use this information to find the correct element in the codebase
 
   ${selectedComponentHierarchies.map((h, index) => {
     return `
@@ -408,9 +408,9 @@ export const VlyToolbar: React.FC = () => {
                     <span 
                       id="dev-env-label"
                       className="text-sm font-medium text-gray-700"
-                      title="Development deployment - should not be shared publicly. Use 'Go to project' to create a production version."
+                      title="Development deployment - should not be shared publicly Use 'Go to project' to create a production version."
                     >
-                      This is a testing environment. Share only your published project.
+                      This is a testing environment Share only your published project
                     </span>
                   </div>
                 </div>
@@ -453,7 +453,7 @@ export const VlyToolbar: React.FC = () => {
       )}
       {/* Hide toolbar if there are no buttons or controls to show */}
       {/* If toolbar has no children, render nothing */}
-      {/* <div ref={toolbarRef} ... /> is now hidden if empty */}
+      {/* <div ref={toolbarRef} .. /> is now hidden if empty */}
       {/* If you add controls in the future, restore this div */}
     </>
   );

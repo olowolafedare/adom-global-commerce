@@ -52,7 +52,7 @@ export default function AccountPage() {
         }),
     ])
       .catch(() => {
-        if (alive) setError("Could not load your account details. Please try again.");
+        if (alive) setError("Could not load your account details Please try again.");
       })
       .finally(() => {
         if (alive) setLoading(false);
@@ -79,7 +79,7 @@ export default function AccountPage() {
           <div className="grid size-12 place-items-center rounded-full bg-[#047857] text-[#FDE047]">
             <User className="size-6" />
           </div>
-          <p className="font-medium text-slate-600">Loading your account…</p>
+          <p className="font-medium text-slate-600">Loading your accountâ€¦</p>
         </div>
       </div>
     );
@@ -240,7 +240,7 @@ export default function AccountPage() {
                     No orders yet
                   </h3>
                   <p className="mt-1 text-sm text-slate-600">
-                    Your first order will appear here once placed.
+                    Your first order will appear here once placed
                   </p>
                   <button
                     type="button"

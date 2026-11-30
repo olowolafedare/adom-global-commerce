@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 
 // https://vite.dev/config/
 export default defineConfig({
-  // Keep the storefront in apps/web for Cloudflare Workers Static Assets.
+  // Keep the storefront in apps/web for Cloudflare Workers Static Assets
   root: path.resolve(__dirname, "apps/web"),
   envDir: __dirname,
   plugins: [react(), tailwindcss()],
@@ -13,11 +13,11 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./apps/web/src"),
     },
-    // Keep one copy of React across the application.
+    // Keep one copy of React across the application
     dedupe: ["react", "react/jsx-runtime", "react-dom", "react-dom/client"],
   },
   build: {
-    // Emit into the repository root so static hosts and Cloudflare Pages use dist.
+    // Emit into the repository root so static hosts and Cloudflare Pages use dist
     outDir: path.resolve(__dirname, "dist"),
     emptyOutDir: true,
     // Enable source maps for better debugging (disable in production if needed)
@@ -77,7 +77,7 @@ export default defineConfig({
   // Optimize dependencies
   optimizeDeps: {
     // Only scan the app entry HTML; avoids crawling unrelated *.html files
-    // if a legacy snapshot accidentally contains leaked package folders.
+    // if a legacy snapshot accidentally contains leaked package folders
     entries: ['index.html'],
     include: [
       'react',
@@ -90,11 +90,11 @@ export default defineConfig({
   },
   // Performance hints
   server: {
-    // Bind to all interfaces so the browser runtime's server-ready event fires.
+    // Bind to all interfaces so the browser runtime's server-ready event fires
     host: true,
     port: 5173,
     proxy: {
-      // The Node/Neon API runs next to Vite and is reached same-origin in dev.
+      // The Node/Neon API runs next to Vite and is reached same-origin in dev
       "/api": {
 
         target:

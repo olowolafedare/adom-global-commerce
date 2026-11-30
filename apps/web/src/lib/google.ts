@@ -20,7 +20,7 @@ function loadScript(): Promise<void> {
     script.onload = () => resolve();
     script.onerror = () => {
       loader = null;
-      reject(new Error("Google sign-in could not load. Check your connection and try again."));
+      reject(new Error("Google sign-in could not load Check your connection and try again."));
     };
     document.head.appendChild(script);
   });
@@ -34,7 +34,7 @@ export function loadGoogleIdentity(): Promise<void> {
 
 /**
  * Opens the real Google account chooser and resolves with an OAuth access token
- * that the Adom API verifies against Google before creating a session.
+ * that the Adom API verifies against Google before creating a session
  */
 export async function requestGoogleAccessToken(clientId: string): Promise<string> {
   await loadGoogleIdentity();

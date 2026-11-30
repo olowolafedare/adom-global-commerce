@@ -2,7 +2,7 @@
  * UI Component Registry
  *
  * This file provides organized exports of all UI components to help AI agents
- * and developers find and import only the components they need.
+ * and developers find and import only the components they need
  *
  * Components are grouped by category and include bundle size hints:
  * - Small (<5KB): Basic components with minimal dependencies
@@ -130,20 +130,20 @@ export { Toaster } from "./sonner"; // ~8KB - Toast notifications
 // ============================================================================
 
 /**
- * 1. Import only what you need:
- *    ✅ import { Button, Input } from "@/components/ui";
- *    ❌ import * as UI from "@/components/ui";
+ * 1 Import only what you need:
+ *    âœ… import { Button, Input } from "@/components/ui";
+ *    âŒ import * as UI from "@/components/ui";
  *
- * 2. Lazy load heavy components:
+ * 2 Lazy load heavy components:
  *    const Chart = lazy(() => import("@/components/ui").then(m => ({ default: m.Chart })));
  *    const Calendar = lazy(() => import("@/components/ui/calendar").then(m => ({ default: m.Calendar })));
  *
- * 3. Group imports by route:
+ * 3 Group imports by route:
  *    - Landing page: Button, Card, Badge (small components only)
  *    - Dashboard: + Chart, Tabs, Select (add medium components)
  *    - Admin: + Command, Carousel (add large components as needed)
  *
- * 4. Prefer native HTML when possible:
+ * 4 Prefer native HTML when possible:
  *    - Use <input> instead of Input for simple cases
  *    - Use <button> instead of Button for basic buttons
  *    - Use these components when you need the styling/accessibility features
