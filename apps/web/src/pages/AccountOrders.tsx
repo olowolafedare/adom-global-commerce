@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { useAdom } from "@/context/adom";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/catalog";
 

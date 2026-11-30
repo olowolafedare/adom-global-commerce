@@ -80,7 +80,7 @@ export default function AccountProfile() {
               className="flex h-10 items-center gap-2 rounded-full border border-[#047857]/12 px-4 text-[14px] font-semibold text-[#047857] transition hover:bg-[#047857]/6"
             >
               Continue Shopping
-            </div>
+            </button>
           </div>
         </div>
       </header>
