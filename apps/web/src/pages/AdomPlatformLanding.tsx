@@ -20,7 +20,7 @@ import {
   X,
 } from "lucide-react";
 
-import { AdomProvider, useAdom } from "@/context/adom";
+import { useAdom } from "@/context/adom";
 import { api, type ApiCategory } from "@/lib/api";
 import {
   CATEGORY_LIST,
@@ -65,34 +65,32 @@ const STATS: { value: number; suffix: string; label: string; decimals?: number }
 
 export default function AdomPlatformLanding() {
   return (
-    <AdomProvider>
-      <div className="min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#0F172A] antialiased">
-        <SiteHeader />
-        <Hero />
-        <StatsBand />
-        <Catalogue />
-        <HowItWorks />
-        <ClosingCta />
-        <SiteFooter />
-        <MobileTabBar />
+    <div className="min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#0F172A] antialiased">
+      <SiteHeader />
+      <Hero />
+      <StatsBand />
+      <Catalogue />
+      <HowItWorks />
+      <ClosingCta />
+      <SiteFooter />
+      <MobileTabBar />
 
-        <AuthDialog />
-        <CartDrawer />
-        <Toaster
-          position="top-center"
-          closeButton
-          toastOptions={{
-            style: {
-              background: "#047857",
-              color: "#F8FAFC",
-              border: "1px solid rgba(253,224,71,0.18)",
-              borderRadius: "14px",
-              fontSize: "13px",
-            },
-          }}
-        />
-      </div>
-    </AdomProvider>
+      <AuthDialog />
+      <CartDrawer />
+      <Toaster
+        position="top-center"
+        closeButton
+        toastOptions={{
+          style: {
+            background: "#047857",
+            color: "#F8FAFC",
+            border: "1px solid rgba(253,224,71,0.18)",
+            borderRadius: "14px",
+            fontSize: "13px",
+          },
+        }}
+      />
+    </div>
   );
 }
 
