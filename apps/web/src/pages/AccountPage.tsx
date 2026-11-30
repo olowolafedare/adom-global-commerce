@@ -264,7 +264,7 @@ export default function AccountPage() {
                         </div>
                         <div className="flex-1">
                           <p className="font-medium text-sm text-[#0F172A]">
-                            Order #{order.reference}
+                            Order #{order.reference ?? order.id}
                           </p>
                           <p className="text-xs text-slate-500">
                             {order.placedAt
@@ -279,7 +279,7 @@ export default function AccountPage() {
                       </div>
                       <div className="text-right">
                         <p className="font-medium text-sm text-[#0F172A]">
-                          {formatNaira(order.total)}
+                          {formatNaira(Number(order.total) || 0)}
                         </p>
                         <span className={`text-xs font-semibold ${
                           order.stage === "delivered"
@@ -288,7 +288,7 @@ export default function AccountPage() {
                               ? "text-[#B42225]"
                               : "text-[#047857]"
                         }`}>
-                          {order.stage.replace("_", " ").toUpperCase()}
+                          {(order.stage ?? "").replace("_", " ").toUpperCase()}
                         </span>
                       </div>
                     </div>
