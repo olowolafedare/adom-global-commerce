@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { Toaster } from "sonner";
 import {
   ArrowRight,
@@ -19,6 +20,7 @@ import { formatNaira } from "@/lib/catalog";
 
 export default function AccountPage() {
   const { user, signOut } = useAdom();
+  const navigate = useNavigate();
   const [customer, setCustomer] = useState<{
     id: string;
     name: string | null;
@@ -141,7 +143,7 @@ export default function AccountPage() {
             </div>
             <button
               type="button"
-              onClick={() => window.location.href = "/"}
+              onClick={() => navigate("/")}
               className="flex h-10 items-center gap-2 rounded-full border border-[#047857]/12 px-4 text-[14px] font-semibold text-[#047857] transition hover:bg-[#047857]/6"
             >
               <ArrowRight className="size-4" />
@@ -244,7 +246,7 @@ export default function AccountPage() {
                   </p>
                   <button
                     type="button"
-                    onClick={() => window.location.href = "/"}
+                    onClick={() => navigate("/")}
                     className="mt-5 flex h-10 items-center justify-center gap-2 rounded-full bg-[#047857] px-5 text-[14px] font-semibold text-[#F8FAFC] transition hover:bg-[#065F46]"
                   >
                     Browse the catalogue
