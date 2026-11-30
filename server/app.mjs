@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 
 import { hasDatabase } from "../packages/database/client/index.mjs";
+import { envOf, errorResponse } from "./http.mjs";
 import { setting } from "./central-auth.mjs";
-import { errorResponse } from "./http.mjs";
 import { authRoutes } from "../api/auth/index.mjs";
 import { customerRoutes } from "../api/customers/index.mjs";
 import { orderRoutes } from "../api/orders/index.mjs";
@@ -14,6 +14,16 @@ app.route("/api/auth", authRoutes);
 app.route("/api", productRoutes);
 app.route("/api", orderRoutes);
 app.route("/api", customerRoutes);
+
+app.get("/api/config", (c) => {
+  const env = envOf(c);
+  return c.json({
+    googleClientId: null,
+    currency: "NGN",
+    deliveryFee: 3500,
+    freeDeliveryFrom: 150000,
+  });
+});
 
 app.get("/api/health", (c) =>
   c.json({
