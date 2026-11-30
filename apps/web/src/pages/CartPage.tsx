@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/catalog";
 
 export default function CartPage() {
-  const { user, addToCart, cartLines, cartCount, subtotal, deliveryFee, total } = useAdom();
+  const { user, cartLines, cartCount, subtotal, deliveryFee, total } = useAdom();
   const navigate = useNavigate();
   const [serverCartItems, setServerCartItems] = useState<{
     productId: string;
@@ -13,11 +13,8 @@ export default function CartPage() {
     name: string;
     priceKobo: number;
   }[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setLoading(true);
     api
       .cart()
       .then((result) => {
@@ -28,12 +25,10 @@ export default function CartPage() {
           priceKobo: item.priceKobo ?? 0,
         }));
         setServerCartItems(items);
-        setError(null);
       })
       .catch(() => {
         // Server cart unavailable; local cart remains usable
-      })
-      .finally(() => setLoading(false));
+      });
   }, [user]);
 
   const handleContinueShopping = () => {
