@@ -18,10 +18,10 @@ test("SiteHeader does not show Sign In while auth is still loading", () => {
   );
 });
 
-test("callback defaults to the account page when no destination is set", () => {
+test("callback defaults to the storefront when no destination is set", () => {
   assert.ok(
-    callbackSource.includes('getSafeAuthReturnTo(returnToCookie ?? "/account", "/account")'),
-    "post-login redirect must default to /account",
+    callbackSource.includes('getSafeAuthReturnTo(returnToCookie ?? "/", "/")'),
+    "post-login redirect must default to /",
   );
 });
 

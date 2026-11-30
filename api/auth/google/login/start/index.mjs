@@ -58,7 +58,7 @@ googleLoginStartRoute.post("/", async (c) => {
     );
 
     const returnTo = nextParam ? getSafeAuthReturnTo(nextParam) : null;
-    if (returnTo && returnTo !== "/") {
+    if (returnTo) {
       response.headers.append(
         "set-cookie",
         "adom_auth_return_to=" +
