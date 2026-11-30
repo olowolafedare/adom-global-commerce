@@ -103,7 +103,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   config: () => request<ApiConfig>("/api/config"),
 
-  categories: () => request<{ categories: ApiCategory[]; source?: "database" | "bundled" }>("/api/categories"),
+  categories: async () => {
+    const result = await request<{ categories?: ApiCategory[]; source?: "database" | "bundled" }>(
+      "/api/categories",
+    );
+    if (!Array.isArray(result.categories)) {
+      throw new ApiError(502, "The Adom service returned an invalid category list Please try again.");
+    }
+    return { categories: result.categories, source: result.source };
+  },
 
   me: () => request<{ user: ApiUser | null }>("/api/auth/session"),
 
@@ -161,7 +169,18 @@ export const api = {
     return result;
   },
 
-  cart: () => request<{ items: { id: string; qty: number }[] }>("/api/cart"),
+  cart: async () => {
+    const result = await request<{
+      items: { id?: string; qty?: number; productId?: string; quantity?: number }[];
+    }>("/api/cart");
+    const items = (Array.isArray(result.items) ? result.items : [])
+      .map((item) => ({
+        id: item.id ?? item.productId ?? "",
+        qty: Number(item.qty ?? item.quantity ?? 0),
+      }))
+      .filter((item) => item.id);
+    return { items };
+  },
 
   customers: () => request<{
     customer: {
@@ -176,7 +195,12 @@ export const api = {
   }>("/api/customers"),
 
   saveCart: (items: { id: string; qty: number }[]) =>
-    request<{ ok: boolean }>("/api/cart", { method: "PUT", body: JSON.stringify({ items }) }),
+    request<{ ok: boolean }>("/api/cart", {
+      method: "PUT",
+      body: JSON.stringify({
+        items: items.map((item) => ({ productId: item.id, quantity: item.qty })),
+      }),
+    }),
 
   addresses: () => request<{ addresses: {
     id: string; label: string; recipient: string | null; phone: string | null;
@@ -197,5 +221,14 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
-  orders: () => request<{ orders: ApiOrder[] }>("/api/orders"),
+  orders: () =>
+    request<{
+      orders: {
+        id: string;
+        reference: string;
+        stage: string;
+        total: number;
+        placedAt: string | null;
+      }[];
+    }>("/api/orders"),
 };
