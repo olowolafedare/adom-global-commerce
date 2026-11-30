@@ -54,14 +54,25 @@ orderRoutes.put("/cart", async (c) => {
     const db = sql(customer.env);
     try {
       await db.query(
+        `insert into carts (customer_id) values ($1) on conflict (customer_id) do nothing`,
+        [customer.customer.id],
+      );
+      await db.query(
         `delete from cart_items where cart_id in (select id from carts where customer_id = $1)`,
         [customer.customer.id],
       );
       for (const item of body.items) {
+        const productId = item.productId;
+        const quantity = Number(item.quantity);
+        if (!productId || !Number.isInteger(quantity) || quantity <= 0) continue;
+        const variantId = item.variantId ?? null;
         await db.query(
           `insert into cart_items (cart_id, product_id, variant_id, quantity)
-           select id, $2, $3, $4 from carts where customer_id = $1`,
-          [customer.customer.id, item.productId, item.variantId ?? null, item.quantity],
+           select c.id, $2, $3, $4 from carts c
+           where c.customer_id = $1
+             and exists (select 1 from products p where p.id = $2)
+             and ($3::uuid is null or exists (select 1 from product_variants v where v.id = $3))`,
+          [customer.customer.id, productId, variantId, quantity],
         );
       }
     } finally {

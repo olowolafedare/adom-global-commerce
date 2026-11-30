@@ -193,7 +193,7 @@ export function SiteHeader() {
                       />
                     ) : (
                       <span className="grid size-7 place-items-center rounded-full bg-[#FDE047] text-[13px] font-bold text-[#0F172A]">
-                        {(user.name || user.email).slice(0, 1).toUpperCase()}
+                        {(user.name || user.email || "Adom member").slice(0, 1).toUpperCase()}
                       </span>
                     )}
                     <ChevronDown className="size-3.5 opacity-70" />
@@ -363,7 +363,7 @@ export function SiteHeader() {
                 ) : (
                   <div className="flex items-center gap-3 rounded-2xl border border-[#047857]/10 bg-white/60 p-3">
                     <span className="grid size-10 place-items-center rounded-full bg-[#047857] text-[15px] font-bold text-[#FDE047]">
-                      {(user.name || user.email).slice(0, 1).toUpperCase()}
+                      {((user.name || user.email || "Adom member").slice(0, 1)).toUpperCase()}
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-[15px] font-semibold">{user.name || "Adom member"}</p>
