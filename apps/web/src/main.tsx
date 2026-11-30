@@ -3,6 +3,10 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 import AdomPlatformLanding from "./pages/AdomPlatformLanding";
 import AccountPage from "./pages/AccountPage";
+import AccountProfile from "./pages/AccountProfile";
+import AccountOrders from "./pages/AccountOrders";
+import AccountAddresses from "./pages/AccountAddresses";
+import CartPage from "./pages/CartPage";
 import { AdomProvider } from "./context/adom";
 import "./index.css";
 
@@ -119,6 +123,38 @@ function App() {
               element={
                 <RouteErrorBoundary route="account">
                   <AccountPage />
+                </RouteErrorBoundary>
+              }
+            />
+            <Route
+              path="account/profile"
+              element={
+                <RouteErrorBoundary route="account/profile">
+                  <AccountProfile />
+                </RouteErrorBoundary>
+              }
+            />
+            <Route
+              path="account/orders"
+              element={
+                <RouteErrorBoundary route="account/orders">
+                  <AccountOrders />
+                </RouteErrorBoundary>
+              }
+            />
+            <Route
+              path="account/addresses"
+              element={
+                <RouteErrorBoundary route="account/addresses">
+                  <AccountAddresses />
+                </RouteErrorBoundary>
+              }
+            />
+            <Route
+              path="cart"
+              element={
+                <RouteErrorBoundary route="cart">
+                  <CartPage />
                 </RouteErrorBoundary>
               }
             />
