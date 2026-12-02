@@ -171,18 +171,18 @@ orderRoutes.get("/orders", async (c) => {
     const db = sql(customer.env);
     try {
       const rows = await db.query(
-        `select id, reference, status, total, placed_at, address_line1, address_city, address_state
-         from orders where customer_id = $1 order by placed_at desc`,
+        `select id, ref, status, total, created_at, address, city
+         from orders where customer_id = $1 order by created_at desc`,
         [customer.customer.id],
       );
       return c.json({
         orders: rows.map((row) => ({
           id: row.id,
-          reference: row.reference,
+          reference: row.ref,
           stage: row.status,
-          total: Number(row.total) / 100,
-          placedAt: row.placed_at,
-          delivery: { line1: row.address_line1, city: row.address_city, state: row.address_state },
+          total: Number(row.total),
+          placedAt: row.created_at,
+          delivery: { line1: row.address, city: row.city, state: null },
         })),
       });
     } finally {

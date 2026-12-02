@@ -11,8 +11,32 @@ const db = {
   users: [],
   customers: [],
   sessions: [],
+  orders: [],
   sequence: 0,
 };
+
+// Column set from migrations/drizzle/0000_cloudy_bedlam.sql Selecting anything
+// else is what turned the post-auth "Not authenticated" into a 500 in production
+const SCHEMA_COLUMNS = {
+  customers: ["id", "auth_subject", "email", "name", "phone", "created_at", "updated_at"],
+  customer_addresses: ["id", "customer_id", "label", "recipient", "phone", "address", "city", "region", "country_code", "is_default", "created_at", "updated_at"],
+  orders: ["id", "ref", "customer_id", "address", "city", "phone", "subtotal", "delivery_fee", "discount_total", "total", "currency", "status", "created_at", "updated_at"],
+};
+
+function assertKnownColumns(statement) {
+  const match = statement.match(/^select (.+?) from ([a-z_]+) (where|order by|limit)/);
+  if (!match) return;
+  const [, selectList, table] = match;
+  const columns = SCHEMA_COLUMNS[table];
+  if (!columns) return;
+  for (const entry of selectList.split(",")) {
+    const column = entry.trim().split(/\s+as\s+/)[0].split(".").pop();
+    assert.ok(
+      columns.includes(column),
+      `query selects ${table}.${column}, which does not exist in the migration schema`,
+    );
+  }
+}
 
 function nextId(prefix) {
   db.sequence += 1;
@@ -25,6 +49,7 @@ function normalize(statement) {
 
 async function runQuery(text, values = []) {
   const statement = normalize(text);
+  assertKnownColumns(statement);
 
   if (
     statement.startsWith("begin") ||
@@ -157,8 +182,11 @@ async function runQuery(text, values = []) {
     return { rows: [] };
   }
 
-  if (statement.includes("from orders")) {
-    return { rows: [] };
+  if (statement.includes("from orders where customer_id")) {
+    const [customerId] = values;
+    return {
+      rows: db.orders.filter((row) => row.customer_id === customerId),
+    };
   }
 
   throw new Error(`Unhandled SQL in the in-memory database: ${statement}`);
@@ -303,13 +331,29 @@ test("google sign-in reaches /api/customers and /api/orders without a Central Au
       assert.equal(customers.customer.id, customer.id);
       assert.equal(customers.customer.role, "customer");
 
+      db.orders.push({
+        id: "order-1",
+        ref: "ADM-TEST-1",
+        customer_id: customer.id,
+        status: "placed",
+        total: "12500.00",
+        address: "12 Market Road",
+        city: "Lagos",
+        created_at: "2026-12-02T10:00:00.000Z",
+      });
+
       const ordersResponse = await app.request(
         "/api/orders",
         { headers: { cookie } },
         env,
       );
       assert.equal(ordersResponse.status, 200);
-      assert.deepEqual(await ordersResponse.json(), { orders: [] });
+      const orders = await ordersResponse.json();
+      assert.equal(orders.orders.length, 1);
+      assert.equal(orders.orders[0].reference, "ADM-TEST-1");
+      assert.equal(orders.orders[0].stage, "placed");
+      assert.equal(orders.orders[0].total, 12500);
+      assert.equal(orders.orders[0].delivery.line1, "12 Market Road");
 
       assert.equal(
         calls.filter((url) => url === "https://auth.example/v1/auth/me").length,

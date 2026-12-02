@@ -111,7 +111,7 @@ export async function requireCustomer(c) {
 
     // Now get customer using auth_subject
     const rows = await db.query(
-      `select id, auth_subject, email, name, phone, country_code, xedruo_id, role
+      `select id, auth_subject, email, name, phone
        from customers where auth_subject = $1 limit 1`,
       [user.auth_subject],
     );
@@ -154,9 +154,6 @@ export async function requireCustomer(c) {
       customerEmail: customer.email,
       customerName: customer.name,
       customerPhone: customer.phone,
-      customerCountry: customer.country_code,
-      customerXedruoId: customer.xedruo_id,
-      customerRole: customer.role,
     };
   } finally {
     await db.close();
