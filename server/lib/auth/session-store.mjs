@@ -32,7 +32,7 @@ export async function createSession({
   }
 
   const rawToken = generateSessionToken();
-  const tokenHash = hashSessionToken(rawToken);
+  const tokenHash = await hashSessionToken(rawToken);
   const db = sql(env);
 
   try {
@@ -68,7 +68,7 @@ export async function getCurrentSession(env, cookieHeader) {
   const rawToken = cookies[COOKIE_NAME];
   if (!rawToken) return null;
 
-  const tokenHash = hashSessionToken(rawToken);
+  const tokenHash = await hashSessionToken(rawToken);
   const db = sql(env);
   try {
     const now = new Date();
@@ -125,7 +125,7 @@ export async function revokeSession(env, cookieHeader, secure) {
   const clearCookie = `${COOKIE_NAME}=; ${cookieOptions(env, new Date(0), secure)}; Max-Age=0`;
 
   if (rawToken) {
-    const tokenHash = hashSessionToken(rawToken);
+    const tokenHash = await hashSessionToken(rawToken);
     const db = sql(env);
     try {
       await db.query(

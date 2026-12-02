@@ -76,7 +76,8 @@ export async function sessionContext(c) {
   try {
     const rows = await db.query(
       `select u.id, u.email, u.name,
-              s.token_hash, s.access_token_encrypted, s.refresh_token_encrypted, s.expires_at
+              s.auth_mode, s.token_hash, s.access_token_encrypted,
+              s.access_token_expires_at, s.refresh_token_encrypted, s.expires_at
        from sessions s
        join users u on u.id = s.user_id
        where s.token_hash = $1 and s.expires_at > now()
@@ -96,10 +97,7 @@ export async function sessionContext(c) {
 
 export async function requireCustomer(c) {
   const context = await sessionContext(c);
-  if (!context) {
-    console.error('[requireCustomer] No session context');
-    return null;
-  }
+  if (!context) return null;
   const { env, session, accessToken } = context;
   const db = sql(env);
   try {
@@ -109,13 +107,8 @@ export async function requireCustomer(c) {
       [session.id],
     );
     const user = userRows[0];
-    if (!user) {
-      console.error('[requireCustomer] User not found for session.id:', session.id);
-      return null;
-    }
-    
-    console.log('[requireCustomer] Found user auth_subject:', user.auth_subject);
-    
+    if (!user) return null;
+
     // Now get customer using auth_subject
     const rows = await db.query(
       `select id, auth_subject, email, name, phone, country_code, xedruo_id, role
@@ -123,35 +116,40 @@ export async function requireCustomer(c) {
       [user.auth_subject],
     );
     const customer = rows[0];
-    if (!customer) {
-      console.error('[requireCustomer] Customer not found for auth_subject:', user.auth_subject);
-      return null;
-    }
-    
-    console.log('[requireCustomer] Found customer:', customer.id);
-    
-    let centralUser = null;
-    try {
-      const identity = await centralAuthMe(env, accessToken);
-      centralUser = identity.user;
-      console.log('[requireCustomer] Central user verified:', centralUser.id);
-    } catch (error) {
-      console.error('[requireCustomer] Central auth failed:', error.message);
-      if (error instanceof CentralAuthError && error.status === 401) {
-        return null;
+    if (!customer) return null;
+
+    // The httpOnly Adom session cookie is the credential Local application
+    // Google sessions never receive a Central Auth access token, and an expired
+    // upstream token must not sign out a session that is still valid here
+    // Central Auth is consulted only while a usable token exists, to confirm the
+    // identity behind it has not changed
+    if (session.auth_mode !== "local_application_google" && accessToken) {
+      const tokenExpiresAt = session.access_token_expires_at
+        ? new Date(session.access_token_expires_at)
+        : null;
+      if (!tokenExpiresAt || tokenExpiresAt > new Date()) {
+        try {
+          const identity = await centralAuthMe(env, accessToken);
+          if (!identity.user?.id || identity.user.id !== user.auth_subject) {
+            logStage("requireCustomer", "identity_mismatch");
+            return null;
+          }
+        } catch (error) {
+          if (error instanceof CentralAuthError && error.status === 401) {
+            // Expired or revoked upstream token; the local session stays valid
+            logStage("requireCustomer", "upstream_token_rejected", {
+              status: 401,
+            });
+          } else {
+            throw error;
+          }
+        }
       }
-      throw error;
     }
-    if (!centralUser || centralUser.id !== user.auth_subject) {
-      console.error('[requireCustomer] Central user ID mismatch. Expected:', user.auth_subject, 'Got:', centralUser?.id);
-      return null;
-    }
-    
-    console.log('[requireCustomer] Success, returning customer data');
+
     return {
       ...context,
       customer,
-      centralUser,
       customerId: customer.id,
       customerEmail: customer.email,
       customerName: customer.name,
