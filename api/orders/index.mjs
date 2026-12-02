@@ -75,31 +75,34 @@ orderRoutes.put("/cart", async (c) => {
     if (!Array.isArray(body.items)) return c.json({ error: "Invalid cart." }, 400);
     const db = sql(customer.env);
     try {
-      await db.query(
-        `insert into carts (customer_id) values ($1) on conflict (customer_id) do nothing`,
-        [customer.customer.id],
-      );
-      const carts = await db.query(
-        `select id from carts where customer_id = $1 limit 1`,
-        [customer.customer.id],
-      );
-      const cartId = carts[0]?.id;
-      if (!cartId) return c.json({ error: "Could not save your cart." }, 500);
-      await db.query(`delete from cart_items where cart_id = $1`, [cartId]);
-      for (const item of body.items) {
-        const productId = item.productId ?? item.id;
-        const quantity = Number(item.quantity ?? item.qty);
-        if (!productId || !Number.isInteger(quantity) || quantity <= 0) continue;
-        const variant = await defaultVariantFor(db, productId);
-        if (!variant) continue;
-        await db.query(
-          `insert into cart_items (cart_id, variant_id, quantity)
-           values ($1, $2, $3)
-           on conflict (cart_id, variant_id) do update
-             set quantity = excluded.quantity, updated_at = now()`,
-          [cartId, variant.id, Math.min(MAX_LINE_QUANTITY, quantity)],
+      // One transaction: a failed line must not leave the cart emptied
+      await db.transaction(async ({ query }) => {
+        await query(
+          `insert into carts (customer_id) values ($1) on conflict (customer_id) do nothing`,
+          [customer.customer.id],
         );
-      }
+        const carts = await query(
+          `select id from carts where customer_id = $1 limit 1`,
+          [customer.customer.id],
+        );
+        const cartId = carts[0]?.id;
+        if (!cartId) throw new Error("Could not save your cart.");
+        await query(`delete from cart_items where cart_id = $1`, [cartId]);
+        for (const item of body.items) {
+          const productId = item.productId ?? item.id;
+          const quantity = Number(item.quantity ?? item.qty);
+          if (!productId || !Number.isInteger(quantity) || quantity <= 0) continue;
+          const variant = await defaultVariantFor({ query }, productId);
+          if (!variant) continue;
+          await query(
+            `insert into cart_items (cart_id, variant_id, quantity)
+             values ($1, $2, $3)
+             on conflict (cart_id, variant_id) do update
+               set quantity = excluded.quantity, updated_at = now()`,
+            [cartId, variant.id, Math.min(MAX_LINE_QUANTITY, quantity)],
+          );
+        }
+      });
     } finally {
       await db.close();
     }

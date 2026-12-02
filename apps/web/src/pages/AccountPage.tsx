@@ -6,16 +6,16 @@ import {
   Clock,
   CreditCard,
   LogOut,
-  Mail,
   MapPin,
   Phone,
   ShieldCheck,
   User,
   UserRound,
+  type LucideIcon,
 } from "lucide-react";
 
 import { useAdom } from "@/context/adom";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { formatNaira } from "@/lib/catalog";
 
 const COUNTRIES: { code: string; name: string }[] = [
@@ -58,31 +58,93 @@ type CustomerProfile = {
   role: string;
 };
 
-type ProfileForm = {
-  recipient: string;
-  phone: string;
-  address: string;
-  city: string;
-  region: string;
-  countryCode: string;
+type ProfileFieldKey =
+  | "recipient"
+  | "phone"
+  | "address"
+  | "city"
+  | "region"
+  | "countryCode";
+
+type ProfileField = {
+  key: ProfileFieldKey;
+  label: string;
+  hint: string;
+  placeholder: string;
+  type?: string;
+  icon: LucideIcon;
+  options?: { code: string; name: string }[];
 };
 
-const emptyForm: ProfileForm = {
-  recipient: "",
-  phone: "",
-  address: "",
-  city: "",
-  region: "",
-  countryCode: "NG",
+const PROFILE_FIELDS: ProfileField[] = [
+  {
+    key: "recipient",
+    label: "Recipient name",
+    hint: "Used for deliveries",
+    placeholder: "Who will receive deliveries",
+    icon: User,
+  },
+  {
+    key: "phone",
+    label: "Phone number",
+    hint: "For delivery updates",
+    placeholder: "+234 803 000 0000",
+    type: "tel",
+    icon: Phone,
+  },
+  {
+    key: "address",
+    label: "Delivery address",
+    hint: "House number, street and landmark",
+    placeholder: "12 Market Road",
+    icon: MapPin,
+  },
+  {
+    key: "city",
+    label: "City",
+    hint: "Where deliveries arrive",
+    placeholder: "Lagos",
+    icon: MapPin,
+  },
+  {
+    key: "region",
+    label: "State / region",
+    hint: "Optional — helps with accurate deliveries",
+    placeholder: "Lagos State",
+    icon: MapPin,
+  },
+  {
+    key: "countryCode",
+    label: "Country",
+    hint: "Delivery country",
+    placeholder: "Nigeria",
+    icon: MapPin,
+    options: COUNTRIES,
+  },
+];
+
+const profileValue = (customer: CustomerProfile | null, key: ProfileFieldKey) => {
+  if (!customer) return "";
+  if (key === "recipient") return customer.recipient || customer.name || "";
+  if (key === "countryCode") return countryName(customer.countryCode) ?? "";
+  return customer[key] ?? "";
+};
+
+const editValue = (customer: CustomerProfile | null, key: ProfileFieldKey) => {
+  if (!customer) return key === "countryCode" ? "NG" : "";
+  if (key === "countryCode") return customer.countryCode ?? "NG";
+  if (key === "recipient") return customer.recipient || customer.name || "";
+  return customer[key] ?? "";
 };
 
 export default function AccountPage() {
   const { user, signOut } = useAdom();
   const navigate = useNavigate();
   const [customer, setCustomer] = useState<CustomerProfile | null>(null);
-  const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState<ProfileForm>(emptyForm);
-  const [saving, setSaving] = useState(false);
+  const [editingField, setEditingField] = useState<ProfileFieldKey | null>(null);
+  const [draft, setDraft] = useState("");
+  const [fieldError, setFieldError] = useState<string | null>(null);
+  const [savingField, setSavingField] = useState<ProfileFieldKey | null>(null);
 
   const [orders, setOrders] = useState<{
     id: string;
@@ -129,41 +191,52 @@ export default function AccountPage() {
     await signOut();
   };
 
-  const startEditing = () => {
-    setForm({
-      recipient: customer?.recipient ?? customer?.name ?? user?.name ?? "",
-      phone: customer?.phone ?? "",
-      address: customer?.address ?? "",
-      city: customer?.city ?? "",
-      region: customer?.region ?? "",
-      countryCode: customer?.countryCode ?? "NG",
-    });
-    setEditing(true);
+  const beginEdit = (field: ProfileField) => {
+    setEditingField(field.key);
+    setFieldError(null);
+    setDraft(editValue(customer, field.key));
   };
 
-  const updateField = (field: keyof ProfileForm, value: string) =>
-    setForm((prev) => ({ ...prev, [field]: value }));
+  const cancelEdit = () => {
+    setEditingField(null);
+    setFieldError(null);
+  };
 
-  const handleSaveProfile = async (event: FormEvent) => {
+  const saveField = async (event: FormEvent, field: ProfileField) => {
     event.preventDefault();
-    setSaving(true);
+    const value = draft.trim();
+    setFieldError(null);
+
+    if (field.key === "countryCode") {
+      if (value.length !== 2) {
+        setFieldError("Choose a valid country.");
+        return;
+      }
+    } else if (field.key !== "region" && !value) {
+      setFieldError(`${field.label} is required.`);
+      return;
+    }
+
+    const body: Parameters<typeof api.updateProfile>[0] = {};
+    if (field.key === "region") body.region = value || null;
+    else if (field.key === "countryCode") body.countryCode = value.toUpperCase();
+    else body[field.key] = value;
+
+    setSavingField(field.key);
     try {
-      await api.updateProfile({
-        recipient: form.recipient,
-        phone: form.phone,
-        address: form.address,
-        city: form.city,
-        region: form.region.trim() || null,
-        countryCode: form.countryCode,
-      });
-      const refreshed = await api.customers();
-      setCustomer(refreshed.customer);
-      setEditing(false);
-      toast.success("Profile updated");
+      const result = await api.updateProfile(body);
+      if (result.customer) setCustomer(result.customer);
+      setEditingField(null);
+      setFieldError(null);
+      toast.success(`${field.label} updated`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not save your profile.");
+      if (err instanceof ApiError && err.fieldErrors?.[field.key]) {
+        setFieldError(err.fieldErrors[field.key]);
+      } else {
+        setFieldError(err instanceof Error ? err.message : "Could not save this field.");
+      }
     } finally {
-      setSaving(false);
+      setSavingField(null);
     }
   };
 
@@ -179,7 +252,7 @@ export default function AccountPage() {
           <div className="grid size-12 place-items-center rounded-full bg-[#047857] text-[#FDE047]">
             <User className="size-6" />
           </div>
-          <p className="font-medium text-slate-600">Loading your accountâ€¦</p>
+          <p className="font-medium text-slate-600">Loading your account…</p>
         </div>
       </div>
     );
@@ -252,287 +325,159 @@ export default function AccountPage() {
       </header>
 
       <main className="mx-auto max-w-[1240px] px-6 sm:px-10 py-10">
-        <section className="grid gap-6 sm:grid-cols-4 lg:gap-8">
-          <div className="col-span-full sm:col-span-3 lg:col-span-2">
+        <section className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
+          <div className="min-w-0">
             <div className="rounded-3xl border border-[#047857]/10 bg-white p-6 sm:p-8 shadow-sm">
               <h2 className="mb-4 font-display text-lg font-medium tracking-[-0.02em] sm:text-xl">
                 Profile
               </h2>
-              <div className="space-y-4">
-                <div className="flex items-start gap-4">
-                  <div className="grid size-10 place-items-center rounded-2xl bg-[#ECFDF5] text-[#047857] shrink-0">
-                    {userAvatar ? (
-                      <img
-                        src={userAvatar}
-                        alt=""
-                        className="size-10 rounded-2xl object-cover"
-                      />
-                    ) : (
-                      <span className="text-sm font-bold text-[#0F172A]">
-                        {userName.slice(0, 1).toUpperCase()}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-medium text-[#0F172A]">{userName}</p>
-                    <p className="text-sm text-slate-600">{userEmail}</p>
-                    <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#047857]">
-                      {userProvider.replace("_", " ").toUpperCase()} account
-                    </p>
-                  </div>
+
+              <div className="flex items-start gap-4">
+                <div className="grid size-10 place-items-center rounded-2xl bg-[#ECFDF5] text-[#047857] shrink-0">
+                  {userAvatar ? (
+                    <img
+                      src={userAvatar}
+                      alt=""
+                      className="size-10 rounded-2xl object-cover"
+                    />
+                  ) : (
+                    <span className="text-sm font-bold text-[#0F172A]">
+                      {userName.slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
                 </div>
-
-                {!customer && !editing && (
-                  <div className="pt-4 border-t border-[#047857]/10 text-center py-8">
-                    <p className="text-sm text-slate-600 mb-4">
-                      No profile information yet. Click below to add your delivery details.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCustomer({
-                          id: user?.id || '',
-                          name: user?.name || null,
-                          email: user?.email || '',
-                          phone: null,
-                          recipient: null,
-                          address: null,
-                          city: null,
-                          region: null,
-                          countryCode: null,
-                          role: 'customer',
-                        });
-                        setEditing(true);
-                      }}
-                      className="flex h-10 items-center gap-2 rounded-xl border border-[#047857]/12 px-4 text-[14px] font-semibold text-[#047857] transition hover:bg-[#047857]/6 mx-auto"
-                    >
-                      Add profile details
-                    </button>
-                  </div>
-                )}
-
-                {customer && !editing && (
-                  <div className="pt-4 border-t border-[#047857]/10 space-y-4">
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div className="space-y-1">
-                        <label className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
-                          Recipient Name
-                        </label>
-                        <div className="flex items-center gap-3 text-sm text-[#0F172A]">
-                          <User className="size-4 shrink-0 text-[#047857]" />
-                          <span className="font-medium">{customer.recipient || customer.name || "Not provided"}</span>
-                        </div>
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
-                          Phone Number
-                        </label>
-                        <div className="flex items-center gap-3 text-sm text-[#0F172A]">
-                          <Phone className="size-4 shrink-0 text-[#047857]" />
-                          <span className="font-medium">{customer.phone || "Not provided"}</span>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
-                        Email Address
-                      </label>
-                      <div className="flex items-center gap-3 text-sm text-[#0F172A]">
-                        <Mail className="size-4 shrink-0 text-[#047857]" />
-                        <span className="font-medium">{customer.email}</span>
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
-                        Delivery Address
-                      </label>
-                      <div className="flex items-start gap-3 text-sm text-[#0F172A]">
-                        <MapPin className="size-4 shrink-0 text-[#047857] mt-0.5" />
-                        <div className="flex-1">
-                          <p className="font-medium">{customer.address || "Not provided"}</p>
-                          <p className="text-slate-600 mt-1">
-                            {[customer.city, customer.region, countryName(customer.countryCode)]
-                              .filter(Boolean)
-                              .join(", ") || "City and country not set"}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
-                        Account Type
-                      </label>
-                      <div className="flex items-center gap-3 text-sm text-[#0F172A]">
-                        <CreditCard className="size-4 shrink-0 text-[#047857]" />
-                        <span className="font-medium">
-                          {customer.role === "admin" ? "Administrator" : "Customer"}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {customer && editing && (
-                  <form
-                    onSubmit={handleSaveProfile}
-                    className="pt-4 border-t border-[#047857]/10 grid gap-4 sm:grid-cols-2"
-                  >
-                    <div className="sm:col-span-2">
-                      <label className="flex flex-col gap-1.5">
-                        <span className="text-sm font-medium text-[#0F172A]">
-                          Recipient name <span className="text-[#B42225]">*</span>
-                        </span>
-                        <input
-                          required
-                          value={form.recipient}
-                          onChange={(e) => updateField("recipient", e.target.value)}
-                          placeholder="Who will receive deliveries"
-                          className="h-11 rounded-xl border border-[#047857]/15 px-4 text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10"
-                        />
-                        <span className="text-xs text-slate-500">
-                          This name will be used for deliveries
-                        </span>
-                      </label>
-                    </div>
-                    
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-sm font-medium text-[#0F172A]">
-                        Phone number <span className="text-[#B42225]">*</span>
-                      </span>
-                      <input
-                        required
-                        type="tel"
-                        value={form.phone}
-                        onChange={(e) => updateField("phone", e.target.value)}
-                        placeholder="+234 XXX XXX XXXX"
-                        className="h-11 rounded-xl border border-[#047857]/15 px-4 text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10"
-                      />
-                      <span className="text-xs text-slate-500">
-                        For delivery updates and contact
-                      </span>
-                    </label>
-                    
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-sm font-medium text-[#0F172A]">
-                        Country <span className="text-[#B42225]">*</span>
-                      </span>
-                      <select
-                        required
-                        value={form.countryCode}
-                        onChange={(e) => updateField("countryCode", e.target.value)}
-                        className="h-11 rounded-xl border border-[#047857]/15 bg-white px-4 text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10"
-                      >
-                        {COUNTRIES.map((c) => (
-                          <option key={c.code} value={c.code}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
-                      <span className="text-xs text-slate-500">
-                        Where you want deliveries sent
-                      </span>
-                    </label>
-                    
-                    <div className="sm:col-span-2">
-                      <label className="flex flex-col gap-1.5">
-                        <span className="text-sm font-medium text-[#0F172A]">
-                          Street address <span className="text-[#B42225]">*</span>
-                        </span>
-                        <input
-                          required
-                          value={form.address}
-                          onChange={(e) => updateField("address", e.target.value)}
-                          placeholder="House number and street name"
-                          className="h-11 rounded-xl border border-[#047857]/15 px-4 text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10"
-                        />
-                        <span className="text-xs text-slate-500">
-                          Include house/flat number, street name, and landmark
-                        </span>
-                      </label>
-                    </div>
-                    
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-sm font-medium text-[#0F172A]">
-                        City <span className="text-[#B42225]">*</span>
-                      </span>
-                      <input
-                        required
-                        value={form.city}
-                        onChange={(e) => updateField("city", e.target.value)}
-                        placeholder="e.g., Lagos, Accra, Nairobi"
-                        className="h-11 rounded-xl border border-[#047857]/15 px-4 text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10"
-                      />
-                    </label>
-                    
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-sm font-medium text-[#0F172A]">
-                        State / Region / County
-                      </span>
-                      <input
-                        value={form.region}
-                        onChange={(e) => updateField("region", e.target.value)}
-                        placeholder="e.g., Lagos State, Greater Accra"
-                        className="h-11 rounded-xl border border-[#047857]/15 px-4 text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10"
-                      />
-                      <span className="text-xs text-slate-500">
-                        Optional - helps with more accurate deliveries
-                      </span>
-                    </label>
-                    
-                    <div className="sm:col-span-2 flex items-center gap-3 pt-2">
-                      <button
-                        type="submit"
-                        disabled={saving}
-                        className="flex h-11 items-center gap-2 rounded-full bg-[#047857] px-6 text-[15px] font-semibold text-[#F8FAFC] transition hover:bg-[#065F46] disabled:opacity-60 disabled:cursor-not-allowed"
-                      >
-                        {saving ? (
-                          <>
-                            <svg className="size-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                            </svg>
-                            Saving…
-                          </>
-                        ) : (
-                          <>
-                            <ShieldCheck className="size-4" />
-                            Save changes
-                          </>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setEditing(false)}
-                        disabled={saving}
-                        className="h-11 rounded-full px-5 text-[15px] font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-60 disabled:cursor-not-allowed"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </form>
-                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-[#0F172A]">{userName}</p>
+                  <p className="truncate text-sm text-slate-600">{userEmail}</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#047857]">
+                    {userProvider.replace("_", " ").toUpperCase()} account
+                  </p>
+                </div>
               </div>
 
-              {customer && !editing && (
-                <div className="mt-6">
-                  <button
-                    type="button"
-                    onClick={startEditing}
-                    className="flex h-10 items-center gap-2 rounded-xl border border-[#047857]/12 px-4 text-[14px] font-semibold text-[#047857] transition hover:bg-[#047857]/6"
-                  >
-                    Edit profile
-                  </button>
-                </div>
-              )}
+              <div className="mt-5 divide-y divide-[#047857]/10 border-t border-[#047857]/10">
+                {PROFILE_FIELDS.map((field) => {
+                  const Icon = field.icon;
+                  const editing = editingField === field.key;
+                  const value = profileValue(customer, field.key);
+                  const saving = savingField === field.key;
 
-              <div className="mt-6 flex items-center gap-3">
+                  return (
+                    <div key={field.key} className="py-3.5">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                            {field.label}
+                          </p>
+                          <div className="mt-1 flex items-start gap-2 text-sm">
+                            <Icon className="mt-0.5 size-4 shrink-0 text-[#047857]" />
+                            <span
+                              className={
+                                value
+                                  ? "break-words font-medium text-[#0F172A]"
+                                  : "text-slate-400"
+                              }
+                            >
+                              {value || "Not provided"}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-slate-500">{field.hint}</p>
+                        </div>
+                        {!editing && (
+                          <button
+                            type="button"
+                            onClick={() => beginEdit(field)}
+                            className="h-8 shrink-0 rounded-lg px-3 text-xs font-semibold text-[#047857] transition hover:bg-[#047857]/6"
+                          >
+                            Edit
+                          </button>
+                        )}
+                      </div>
+
+                      {editing && (
+                        <form onSubmit={(event) => saveField(event, field)} className="mt-3">
+                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                            {field.options ? (
+                              <select
+                                autoFocus
+                                value={draft}
+                                onChange={(event) => setDraft(event.target.value)}
+                                className="h-10 min-w-0 flex-1 rounded-xl border border-[#047857]/15 bg-white px-3 text-sm text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10"
+                              >
+                                {field.options.map((option) => (
+                                  <option key={option.code} value={option.code}>
+                                    {option.name}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <input
+                                autoFocus
+                                type={field.type ?? "text"}
+                                value={draft}
+                                onChange={(event) => setDraft(event.target.value)}
+                                placeholder={field.placeholder}
+                                aria-invalid={Boolean(fieldError)}
+                                className={`h-10 min-w-0 flex-1 rounded-xl border px-3 text-sm text-[#0F172A] outline-none transition focus:ring-2 ${
+                                  fieldError
+                                    ? "border-[#B42225] focus:border-[#B42225] focus:ring-[#B42225]/10"
+                                    : "border-[#047857]/15 focus:border-[#047857] focus:ring-[#047857]/10"
+                                }`}
+                              />
+                            )}
+                            <div className="flex shrink-0 items-center gap-2">
+                              <button
+                                type="submit"
+                                disabled={saving}
+                                className="h-10 rounded-xl bg-[#047857] px-4 text-sm font-semibold text-[#F8FAFC] transition hover:bg-[#065F46] disabled:opacity-60 disabled:cursor-not-allowed"
+                              >
+                                {saving ? "Saving…" : "Save"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={cancelEdit}
+                                disabled={saving}
+                                className="h-10 rounded-xl px-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-60 disabled:cursor-not-allowed"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                          {fieldError ? (
+                            <p className="mt-2 text-xs font-medium text-[#B42225]">
+                              {fieldError}
+                            </p>
+                          ) : (
+                            <p className="mt-2 text-xs text-slate-500">
+                              Only this field is updated.
+                            </p>
+                          )}
+                        </form>
+                      )}
+                    </div>
+                  );
+                })}
+
+                <div className="flex items-start justify-between gap-4 py-3.5">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                      Account type
+                    </p>
+                    <div className="mt-1 flex items-center gap-2 text-sm">
+                      <CreditCard className="size-4 shrink-0 text-[#047857]" />
+                      <span className="font-medium text-[#0F172A]">
+                        {customer?.role === "admin" ? "Administrator" : "Customer"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-center gap-3 border-t border-[#047857]/10 pt-5">
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="flex h-11 items-center gap-2 rounded-xl border border-[#047857]/12 px-5 text-[15px] font-semibold text-[#B42225] transition hover:bg-[#B42225]/5 hover:text-[#B42225]"
+                  className="flex h-10 items-center gap-2 rounded-xl border border-[#047857]/12 px-4 text-sm font-semibold text-[#B42225] transition hover:bg-[#B42225]/5"
                 >
                   <LogOut className="size-4" />
                   Sign out
@@ -541,9 +486,9 @@ export default function AccountPage() {
             </div>
           </div>
 
-          <div className="col-span-full sm:col-span-1 lg:col-span-2">
+          <div className="min-w-0">
             <div className="rounded-3xl border border-[#047857]/10 bg-white p-6 sm:p-8 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
+              <div className="mb-4 flex items-center justify-between">
                 <h2 className="font-display text-lg font-medium tracking-[-0.02em] sm:text-xl">
                   Your orders
                 </h2>
@@ -576,12 +521,12 @@ export default function AccountPage() {
                       key={order.id}
                       className="flex items-center justify-between gap-4 rounded-xl border border-[#047857]/10 bg-[#F8FAFC]/50 p-3"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="grid size-8 place-items-center rounded-lg bg-[#ECFDF5] text-[#047857]">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#ECFDF5] text-[#047857]">
                           <Clock className="size-4" />
                         </div>
-                        <div className="flex-1">
-                          <p className="font-medium text-sm text-[#0F172A]">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-medium text-sm text-[#0F172A]">
                             Order #{order.reference ?? order.id}
                           </p>
                           <p className="text-xs text-slate-500">
@@ -595,16 +540,12 @@ export default function AccountPage() {
                           </p>
                         </div>
                       </div>
-                      <div className="text-right">
+                      <div className="shrink-0 text-right">
                         <p className="font-medium text-sm text-[#0F172A]">
                           {formatNaira(Number(order.total) || 0)}
                         </p>
                         <span className={`text-xs font-semibold ${
-                          order.stage === "delivered"
-                            ? "text-[#047857]"
-                            : order.stage === "cancelled"
-                              ? "text-[#B42225]"
-                              : "text-[#047857]"
+                          order.stage === "cancelled" ? "text-[#B42225]" : "text-[#047857]"
                         }`}>
                           {(order.stage ?? "").replace("_", " ").toUpperCase()}
                         </span>

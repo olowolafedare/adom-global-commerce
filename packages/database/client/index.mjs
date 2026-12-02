@@ -125,23 +125,27 @@ export function sql(env) {
   };
 }
 
+// Accepts both the bundled catalogue (camelCase, price/stock on the product)
+// and migrated rows (category_slug plus price/is_available from a variant)
 export function mapProduct(row) {
+  const oldPrice = row.old_price ?? row.oldPrice ?? null;
+  const stock = row.stock ?? (row.is_available === false ? 0 : 1);
   return {
     id: row.id,
     name: row.name,
-    category: row.category,
+    category: row.category_slug ?? row.category,
     seller: row.seller,
-    location: row.location,
-    price: Number(row.price),
-    oldPrice: row.old_price === null ? null : Number(row.old_price),
-    badge: row.badge,
+    location: row.location ?? null,
+    price: Number(row.price ?? 0),
+    oldPrice: oldPrice === null ? null : Number(oldPrice),
+    badge: row.badge ?? null,
     icon: row.icon ?? "bag",
-    image: row.image,
-    rating: Number(row.rating),
-    reviews: Number(row.reviews),
-    stock: Number(row.stock),
+    image: row.image ?? null,
+    rating: Number(row.rating ?? 0),
+    reviews: Number(row.reviews ?? 0),
+    stock: Number(stock),
     express: Boolean(row.express),
-    blurb: row.blurb,
+    blurb: row.blurb ?? "",
     specs: Array.isArray(row.specs) ? row.specs : [],
   };
 }

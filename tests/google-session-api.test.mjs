@@ -22,6 +22,15 @@ const db = {
       icon: "backpack",
       category_slug: "packs",
     },
+    {
+      id: "p2",
+      name: "Field Bottle",
+      seller: "Adom Supply",
+      location: "Abuja",
+      badge: null,
+      icon: "bottle",
+      category_slug: "packs",
+    },
   ],
   variants: [
     {
@@ -35,11 +44,23 @@ const db = {
       is_available: true,
       created_at: "2026-12-01T00:00:00.000Z",
     },
+    {
+      id: "v2",
+      product_id: "p2",
+      sku: "ADOM-P2",
+      name: "Default",
+      price: "4500.00",
+      compare_at_price: "5000.00",
+      is_default: true,
+      is_available: true,
+      created_at: "2026-12-01T00:00:00.000Z",
+    },
   ],
   carts: [],
   cartItems: [],
   addresses: [],
   orderItems: [],
+  snapshot: null,
   sequence: 0,
 };
 
@@ -87,11 +108,27 @@ function assertColumn(table, column, context) {
   );
 }
 
+// The select list ends at the first top-level FROM: a scalar subquery in the
+// list (products image) must not truncate validation
+function selectList(statement) {
+  if (!statement.startsWith("select ")) return null;
+  let depth = 0;
+  for (let index = 7; index < statement.length - 6; index += 1) {
+    const char = statement[index];
+    if (char === "(") depth += 1;
+    else if (char === ")") depth -= 1;
+    else if (depth === 0 && statement.startsWith(" from ", index)) {
+      return statement.slice(7, index);
+    }
+  }
+  return null;
+}
+
 function assertKnownColumns(statement) {
-  const select = statement.match(/^select (.+?) from /);
+  const select = selectList(statement);
   if (select) {
     const aliases = tableAliases(statement);
-    for (const entry of select[1].split(",")) {
+    for (const entry of select.split(",")) {
       const ref = entry.trim().split(/\s+as\s+/)[0].trim();
       if (!ref || ref === "*" || ref.includes("(") || ref.includes(" ")) continue;
       const hasQualifier = ref.includes(".");
@@ -135,11 +172,28 @@ async function runQuery(text, values = []) {
   const statement = normalize(text);
   assertKnownColumns(statement);
 
-  if (
-    statement.startsWith("begin") ||
-    statement.startsWith("commit") ||
-    statement.startsWith("rollback")
-  ) {
+  if (statement === "begin") {
+    db.snapshot = {
+      users: db.users.map((row) => ({ ...row })),
+      customers: db.customers.map((row) => ({ ...row })),
+      sessions: db.sessions.map((row) => ({ ...row })),
+      orders: db.orders.map((row) => ({ ...row })),
+      carts: db.carts.map((row) => ({ ...row })),
+      cartItems: db.cartItems.map((row) => ({ ...row })),
+      addresses: db.addresses.map((row) => ({ ...row })),
+      orderItems: db.orderItems.map((row) => ({ ...row })),
+    };
+    return { rows: [] };
+  }
+
+  if (statement === "commit") {
+    db.snapshot = null;
+    return { rows: [] };
+  }
+
+  if (statement === "rollback") {
+    if (db.snapshot) Object.assign(db, db.snapshot);
+    db.snapshot = null;
     return { rows: [] };
   }
 
@@ -289,6 +343,9 @@ async function runQuery(text, values = []) {
 
   if (statement.includes("insert into cart_items")) {
     const [cartId, variantId, quantity] = values;
+    if (variantId === "v2") {
+      throw new Error("simulated cart insert failure");
+    }
     const existing = db.cartItems.find(
       (row) => row.cart_id === cartId && row.variant_id === variantId,
     );
@@ -451,6 +508,52 @@ async function runQuery(text, values = []) {
     return {
       rows: db.orders.filter((row) => row.customer_id === customerId),
     };
+  }
+
+  if (statement.includes("select id, name, phone from customers")) {
+    const row = db.customers.find((entry) => entry.id === values[0]);
+    return { rows: row ? [{ id: row.id, name: row.name, phone: row.phone }] : [] };
+  }
+
+  if (statement.includes("update customers set name")) {
+    const row = db.customers.find((entry) => entry.id === values[2]);
+    if (row) {
+      row.name = values[0];
+      row.phone = values[1];
+    }
+    return { rows: [] };
+  }
+
+  if (statement.includes("update customer_addresses set recipient")) {
+    const [recipient, phone, address, city, region, countryCode, id] = values;
+    const row = db.addresses.find((entry) => entry.id === id);
+    if (row) {
+      row.recipient = recipient;
+      row.phone = phone;
+      row.address = address;
+      row.city = city;
+      row.region = region;
+      row.country_code = countryCode;
+    }
+    return { rows: [] };
+  }
+
+  if (statement.includes("from products p")) {
+    const productRow = (product) => {
+      const variant = db.variants.find((row) => row.product_id === product.id);
+      return {
+        ...product,
+        price: variant?.price ?? null,
+        old_price: variant?.compare_at_price ?? null,
+        is_available: variant?.is_available ?? false,
+        image: null,
+      };
+    };
+    if (statement.includes("where p.id = $1")) {
+      const product = db.products.find((row) => row.id === values[0]);
+      return { rows: product ? [productRow(product)] : [] };
+    }
+    return { rows: db.products.map(productRow) };
   }
 
   throw new Error(`Unhandled SQL in the in-memory database: ${statement}`);
@@ -914,4 +1017,154 @@ test("cart, addresses and order creation work against the migrated schema", asyn
   const list = await orders.json();
   assert.equal(list.orders.length, 1);
   assert.equal(list.orders[0].reference, order.ref);
+});
+
+test("GET /api/products reads price and image from the migrated tables", async () => {
+  const response = await app.request("/api/products", {}, env);
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.source, "database");
+
+  const product = body.products.find((entry) => entry.id === "p1");
+  assert.ok(product, "expected the seeded product in the list");
+  assert.equal(product.category, "packs");
+  assert.equal(product.price, 12500);
+  assert.equal(product.oldPrice, null);
+  assert.equal(product.stock, 1);
+
+  const single = await app.request("/api/products/p1", {}, env);
+  assert.equal(single.status, 200);
+  const detail = await single.json();
+  assert.equal(detail.id, "p1");
+  assert.equal(detail.price, 12500);
+});
+
+test("PUT /api/cart rolls back the save when a line fails", async () => {
+  const account = await ensureLocalAccount(env, {
+    id: "central-atomic-1",
+    email: "atomic@adom.example",
+  });
+  const session = await createSession({
+    env,
+    userId: account.id,
+    expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    secure: false,
+  });
+  const cookie = session.cookieHeader.split(";")[0];
+
+  const first = await app.request(
+    "/api/cart",
+    {
+      method: "PUT",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ items: [{ productId: "p1", quantity: 2 }] }),
+    },
+    env,
+  );
+  assert.equal(first.status, 200);
+
+  // v2 fails inside the transaction after the cart was cleared and rewritten
+  const failed = await app.request(
+    "/api/cart",
+    {
+      method: "PUT",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({
+        items: [
+          { productId: "p1", quantity: 5 },
+          { productId: "p2", quantity: 1 },
+        ],
+      }),
+    },
+    env,
+  );
+  assert.equal(failed.status, 500);
+
+  const cartResponse = await app.request(
+    "/api/cart",
+    { headers: { cookie } },
+    env,
+  );
+  assert.equal(cartResponse.status, 200);
+  const cart = await cartResponse.json();
+  assert.equal(cart.items.length, 1);
+  assert.equal(cart.items[0].productId, "p1");
+  assert.equal(cart.items[0].quantity, 2);
+});
+
+test("PATCH /api/customers/profile updates one field at a time", async () => {
+  const account = await ensureLocalAccount(env, {
+    id: "central-profiler-1",
+    email: "profiler@adom.example",
+  });
+  const session = await createSession({
+    env,
+    userId: account.id,
+    expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    secure: false,
+  });
+  const cookie = session.cookieHeader.split(";")[0];
+
+  const city = await app.request(
+    "/api/customers/profile",
+    {
+      method: "PATCH",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ city: "Abuja" }),
+    },
+    env,
+  );
+  assert.equal(city.status, 200);
+  const cityProfile = (await city.json()).customer;
+  assert.equal(cityProfile.city, "Abuja");
+  assert.equal(cityProfile.countryCode, "NG");
+
+  const phone = await app.request(
+    "/api/customers/profile",
+    {
+      method: "PATCH",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ phone: "08031234567" }),
+    },
+    env,
+  );
+  assert.equal(phone.status, 200);
+  assert.equal((await phone.json()).customer.phone, "08031234567");
+
+  const recipient = await app.request(
+    "/api/customers/profile",
+    {
+      method: "PATCH",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ recipient: "Ada" }),
+    },
+    env,
+  );
+  assert.equal(recipient.status, 200);
+  const profile = (await recipient.json()).customer;
+  assert.equal(profile.recipient, "Ada");
+  assert.equal(profile.city, "Abuja");
+
+  const invalid = await app.request(
+    "/api/customers/profile",
+    {
+      method: "PATCH",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ countryCode: "Z" }),
+    },
+    env,
+  );
+  assert.equal(invalid.status, 400);
+  assert.equal((await invalid.json()).fieldErrors.countryCode, "Choose a valid country.");
+
+  const empty = await app.request(
+    "/api/customers/profile",
+    {
+      method: "PATCH",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({}),
+    },
+    env,
+  );
+  assert.equal(empty.status, 400);
 });

@@ -6,6 +6,22 @@ import { envOf, errorResponse, requireCustomer } from "../../server/http.mjs";
 
 export const productRoutes = new Hono();
 
+// products has no price/image/stock columns in the migrated schema: price and
+// availability live on the default variant, images in product_images
+const PRODUCT_SELECT = `
+  select p.id, p.category_slug, p.name, p.seller, p.location, p.badge, p.icon,
+         p.rating, p.reviews, p.express, p.blurb, p.specs,
+         v.price, v.compare_at_price as old_price, v.is_available,
+         (select url from product_images where product_id = p.id order by position asc limit 1) as image
+    from products p
+    left join lateral (
+      select price, compare_at_price, is_available
+        from product_variants
+       where product_id = p.id
+       order by is_default desc, created_at asc
+       limit 1
+    ) v on true`;
+
 const bundledProducts = () =>
   PRODUCT_CATALOGUE.filter((product) => product.status === "active").map(mapProduct);
 
@@ -20,7 +36,7 @@ productRoutes.get("/products", async (c) => {
     const db = sql(env);
     try {
       const rows = await db.query(
-        `select * from products where status = 'active' order by created_at asc limit 240`,
+        `${PRODUCT_SELECT} where p.status = 'active' order by p.created_at asc limit 240`,
       );
       return c.json({ source: "database", products: rows.map(mapProduct) });
     } finally {
@@ -41,7 +57,7 @@ productRoutes.get("/products/:id", async (c) => {
     const db = sql(env);
     try {
       const rows = await db.query(
-        `select * from products where id = $1 and status = 'active' limit 1`,
+        `${PRODUCT_SELECT} where p.id = $1 and p.status = 'active' limit 1`,
         [c.req.param("id")],
       );
       if (!rows[0]) return c.json({ error: "Product not found." }, 404);

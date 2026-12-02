@@ -30,13 +30,28 @@ export type ApiConfig = {
 
 export type ApiCategory = { id: string; label: string; product_count?: number };
 
+export type ApiCustomer = {
+  id: string;
+  name: string | null;
+  email: string;
+  phone: string | null;
+  recipient: string | null;
+  address: string | null;
+  city: string | null;
+  region: string | null;
+  countryCode: string | null;
+  role: string;
+};
+
 export class ApiError extends Error {
   status: number;
+  fieldErrors?: Record<string, string>;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, fieldErrors?: Record<string, string>) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.fieldErrors = fieldErrors;
   }
 }
 
@@ -73,11 +88,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     clearTimeout(timeout);
   }
 
-  let payload: Record<string, unknown> & { error?: string } | null = null;
+  let payload:
+    | (Record<string, unknown> & { error?: string; fieldErrors?: Record<string, string> })
+    | null = null;
   const contentType = response.headers.get("content-type") ?? "";
   if (contentType.includes("application/json")) {
     payload = (await response.json().catch(() => null)) as
-      | (Record<string, unknown> & { error?: string })
+      | (Record<string, unknown> & { error?: string; fieldErrors?: Record<string, string> })
       | null;
   } else {
     const text = await response.text().catch(() => "");
@@ -90,6 +107,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(
       response.status,
       payload?.error ?? `Request failed (${response.status}) Please try again.`,
+      payload?.fieldErrors,
     );
   }
 
@@ -182,31 +200,19 @@ export const api = {
     return { items };
   },
 
-  customers: () => request<{
-    customer: {
-      id: string;
-      name: string | null;
-      email: string;
-      phone: string | null;
-      recipient: string | null;
-      address: string | null;
-      city: string | null;
-      region: string | null;
-      countryCode: string | null;
-      role: string;
-    };
-    role: string;
-  }>("/api/customers"),
+  customers: () => request<{ customer: ApiCustomer; role: string }>("/api/customers"),
 
-  updateProfile: (profile: {
-    recipient: string;
-    phone: string;
-    address: string;
-    city: string;
-    region: string | null;
-    countryCode: string;
-  }) =>
-    request<{ ok: boolean }>("/api/customers/profile", {
+  updateProfile: (
+    profile: Partial<{
+      recipient: string;
+      phone: string;
+      address: string;
+      city: string;
+      region: string | null;
+      countryCode: string;
+    }>,
+  ) =>
+    request<{ ok: boolean; customer?: ApiCustomer }>("/api/customers/profile", {
       method: "PATCH",
       body: JSON.stringify(profile),
     }),
