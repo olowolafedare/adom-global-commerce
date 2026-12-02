@@ -96,7 +96,10 @@ export async function sessionContext(c) {
 
 export async function requireCustomer(c) {
   const context = await sessionContext(c);
-  if (!context) return null;
+  if (!context) {
+    console.error('[requireCustomer] No session context');
+    return null;
+  }
   const { env, session, accessToken } = context;
   const db = sql(env);
   try {
@@ -106,7 +109,12 @@ export async function requireCustomer(c) {
       [session.id],
     );
     const user = userRows[0];
-    if (!user) return null;
+    if (!user) {
+      console.error('[requireCustomer] User not found for session.id:', session.id);
+      return null;
+    }
+    
+    console.log('[requireCustomer] Found user auth_subject:', user.auth_subject);
     
     // Now get customer using auth_subject
     const rows = await db.query(
@@ -115,21 +123,31 @@ export async function requireCustomer(c) {
       [user.auth_subject],
     );
     const customer = rows[0];
-    if (!customer) return null;
+    if (!customer) {
+      console.error('[requireCustomer] Customer not found for auth_subject:', user.auth_subject);
+      return null;
+    }
+    
+    console.log('[requireCustomer] Found customer:', customer.id);
     
     let centralUser = null;
     try {
       const identity = await centralAuthMe(env, accessToken);
       centralUser = identity.user;
+      console.log('[requireCustomer] Central user verified:', centralUser.id);
     } catch (error) {
+      console.error('[requireCustomer] Central auth failed:', error.message);
       if (error instanceof CentralAuthError && error.status === 401) {
         return null;
       }
       throw error;
     }
     if (!centralUser || centralUser.id !== user.auth_subject) {
+      console.error('[requireCustomer] Central user ID mismatch. Expected:', user.auth_subject, 'Got:', centralUser?.id);
       return null;
     }
+    
+    console.log('[requireCustomer] Success, returning customer data');
     return {
       ...context,
       customer,
