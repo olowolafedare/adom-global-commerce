@@ -100,13 +100,23 @@ export async function requireCustomer(c) {
   const { env, session, accessToken } = context;
   const db = sql(env);
   try {
+    // Get user's auth_subject first
+    const userRows = await db.query(
+      `select auth_subject from users where id = $1 limit 1`,
+      [session.id],
+    );
+    const user = userRows[0];
+    if (!user) return null;
+    
+    // Now get customer using auth_subject
     const rows = await db.query(
       `select id, auth_subject, email, name, phone, country_code, xedruo_id, role
        from customers where auth_subject = $1 limit 1`,
-      [session.user.id],
+      [user.auth_subject],
     );
     const customer = rows[0];
     if (!customer) return null;
+    
     let centralUser = null;
     try {
       const identity = await centralAuthMe(env, accessToken);
@@ -117,7 +127,7 @@ export async function requireCustomer(c) {
       }
       throw error;
     }
-    if (!centralUser || centralUser.id !== session.user.id) {
+    if (!centralUser || centralUser.id !== user.auth_subject) {
       return null;
     }
     return {
