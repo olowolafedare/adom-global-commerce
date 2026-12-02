@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { Toaster } from "sonner";
+import { Toaster, toast } from "sonner";
 import {
   ArrowRight,
   Clock,
@@ -18,17 +18,71 @@ import { useAdom } from "@/context/adom";
 import { api } from "@/lib/api";
 import { formatNaira } from "@/lib/catalog";
 
+const COUNTRIES: { code: string; name: string }[] = [
+  { code: "NG", name: "Nigeria" },
+  { code: "GH", name: "Ghana" },
+  { code: "KE", name: "Kenya" },
+  { code: "ZA", name: "South Africa" },
+  { code: "EG", name: "Egypt" },
+  { code: "ET", name: "Ethiopia" },
+  { code: "TZ", name: "Tanzania" },
+  { code: "UG", name: "Uganda" },
+  { code: "GB", name: "United Kingdom" },
+  { code: "US", name: "United States" },
+  { code: "CA", name: "Canada" },
+  { code: "AU", name: "Australia" },
+  { code: "FR", name: "France" },
+  { code: "DE", name: "Germany" },
+  { code: "IN", name: "India" },
+  { code: "CN", name: "China" },
+  { code: "JP", name: "Japan" },
+  { code: "BR", name: "Brazil" },
+  { code: "MX", name: "Mexico" },
+  { code: "AE", name: "United Arab Emirates" },
+  { code: "SA", name: "Saudi Arabia" },
+];
+
+const countryName = (code: string | null | undefined) =>
+  COUNTRIES.find((c) => c.code === code)?.name ?? code ?? null;
+
+type CustomerProfile = {
+  id: string;
+  name: string | null;
+  email: string;
+  phone: string | null;
+  address: string | null;
+  city: string | null;
+  region: string | null;
+  countryCode: string | null;
+  role: string;
+};
+
+type ProfileForm = {
+  name: string;
+  phone: string;
+  address: string;
+  city: string;
+  region: string;
+  countryCode: string;
+};
+
+const emptyForm: ProfileForm = {
+  name: "",
+  phone: "",
+  address: "",
+  city: "",
+  region: "",
+  countryCode: "NG",
+};
+
 export default function AccountPage() {
   const { user, signOut } = useAdom();
   const navigate = useNavigate();
-  const [customer, setCustomer] = useState<{
-    id: string;
-    name: string | null;
-    email: string;
-    phone: string | null;
-    country: string | null;
-    role: string;
-  } | null>(null);
+  const [customer, setCustomer] = useState<CustomerProfile | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState<ProfileForm>(emptyForm);
+  const [saving, setSaving] = useState(false);
+
   const [orders, setOrders] = useState<{
     id: string;
     reference: string;
@@ -67,6 +121,44 @@ export default function AccountPage() {
 
   const handleSignOut = async () => {
     await signOut();
+  };
+
+  const startEditing = () => {
+    setForm({
+      name: customer?.name ?? user?.name ?? "",
+      phone: customer?.phone ?? "",
+      address: customer?.address ?? "",
+      city: customer?.city ?? "",
+      region: customer?.region ?? "",
+      countryCode: customer?.countryCode ?? "NG",
+    });
+    setEditing(true);
+  };
+
+  const updateField = (field: keyof ProfileForm, value: string) =>
+    setForm((prev) => ({ ...prev, [field]: value }));
+
+  const handleSaveProfile = async (event: FormEvent) => {
+    event.preventDefault();
+    setSaving(true);
+    try {
+      await api.updateProfile({
+        name: form.name,
+        phone: form.phone,
+        address: form.address,
+        city: form.city,
+        region: form.region.trim() || null,
+        countryCode: form.countryCode,
+      });
+      const refreshed = await api.customers();
+      setCustomer(refreshed.customer);
+      setEditing(false);
+      toast.success("Profile updated");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save your profile.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const userName = user?.name || "Adom member";
@@ -184,33 +276,224 @@ export default function AccountPage() {
                   </div>
                 </div>
 
-                {customer && (
-                  <div className="pt-4 border-t border-[#047857]/10 space-y-3">
-                    {customer.phone && (
-                      <div className="flex items-center gap-3 text-sm text-slate-600">
-                        <Phone className="size-4 shrink-0" />
-                        <span>{customer.phone}</span>
+                {customer && !editing && (
+                  <div className="pt-4 border-t border-[#047857]/10 space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
+                          Full Name
+                        </label>
+                        <div className="flex items-center gap-3 text-sm text-[#0F172A]">
+                          <User className="size-4 shrink-0 text-[#047857]" />
+                          <span className="font-medium">{customer.name || "Not provided"}</span>
+                        </div>
                       </div>
-                    )}
-                    {customer.country && (
-                      <div className="flex items-center gap-3 text-sm text-slate-600">
-                        <MapPin className="size-4 shrink-0" />
-                        <span>{customer.country}</span>
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
+                          Phone Number
+                        </label>
+                        <div className="flex items-center gap-3 text-sm text-[#0F172A]">
+                          <Phone className="size-4 shrink-0 text-[#047857]" />
+                          <span className="font-medium">{customer.phone || "Not provided"}</span>
+                        </div>
                       </div>
-                    )}
-                    <div className="flex items-center gap-3 text-sm text-slate-600">
-                      <Mail className="size-4 shrink-0" />
-                      <span>{customer.email}</span>
                     </div>
-                    <div className="flex items-center gap-3 text-sm text-slate-600">
-                      <CreditCard className="size-4 shrink-0" />
-                      <span>
-                        {customer.role === "admin" ? "Administrator" : "Customer"}
-                      </span>
+                    
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
+                        Email Address
+                      </label>
+                      <div className="flex items-center gap-3 text-sm text-[#0F172A]">
+                        <Mail className="size-4 shrink-0 text-[#047857]" />
+                        <span className="font-medium">{customer.email}</span>
+                      </div>
+                    </div>
+                    
+                    {(customer.address || customer.city || customer.region || customer.countryCode) && (
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
+                          Delivery Address
+                        </label>
+                        <div className="flex items-start gap-3 text-sm text-[#0F172A]">
+                          <MapPin className="size-4 shrink-0 text-[#047857] mt-0.5" />
+                          <div className="flex-1">
+                            <p className="font-medium">{customer.address || "Not provided"}</p>
+                            <p className="text-slate-600 mt-1">
+                              {[customer.city, customer.region, countryName(customer.countryCode)]
+                                .filter(Boolean)
+                                .join(", ") || "City and country not set"}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
+                        Account Type
+                      </label>
+                      <div className="flex items-center gap-3 text-sm text-[#0F172A]">
+                        <CreditCard className="size-4 shrink-0 text-[#047857]" />
+                        <span className="font-medium">
+                          {customer.role === "admin" ? "Administrator" : "Customer"}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 )}
+
+                {customer && editing && (
+                  <form
+                    onSubmit={handleSaveProfile}
+                    className="pt-4 border-t border-[#047857]/10 grid gap-4 sm:grid-cols-2"
+                  >
+                    <div className="sm:col-span-2">
+                      <label className="flex flex-col gap-1.5">
+                        <span className="text-sm font-medium text-[#0F172A]">
+                          Full name <span className="text-[#B42225]">*</span>
+                        </span>
+                        <input
+                          required
+                          value={form.name}
+                          onChange={(e) => updateField("name", e.target.value)}
+                          placeholder="Your full name"
+                          className="h-11 rounded-xl border border-[#047857]/15 px-4 text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10"
+                        />
+                        <span className="text-xs text-slate-500">
+                          This name will be used for deliveries
+                        </span>
+                      </label>
+                    </div>
+                    
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-sm font-medium text-[#0F172A]">
+                        Phone number <span className="text-[#B42225]">*</span>
+                      </span>
+                      <input
+                        required
+                        type="tel"
+                        value={form.phone}
+                        onChange={(e) => updateField("phone", e.target.value)}
+                        placeholder="+234 XXX XXX XXXX"
+                        className="h-11 rounded-xl border border-[#047857]/15 px-4 text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10"
+                      />
+                      <span className="text-xs text-slate-500">
+                        For delivery updates and contact
+                      </span>
+                    </label>
+                    
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-sm font-medium text-[#0F172A]">
+                        Country <span className="text-[#B42225]">*</span>
+                      </span>
+                      <select
+                        required
+                        value={form.countryCode}
+                        onChange={(e) => updateField("countryCode", e.target.value)}
+                        className="h-11 rounded-xl border border-[#047857]/15 bg-white px-4 text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10"
+                      >
+                        {COUNTRIES.map((c) => (
+                          <option key={c.code} value={c.code}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="text-xs text-slate-500">
+                        Where you want deliveries sent
+                      </span>
+                    </label>
+                    
+                    <div className="sm:col-span-2">
+                      <label className="flex flex-col gap-1.5">
+                        <span className="text-sm font-medium text-[#0F172A]">
+                          Street address <span className="text-[#B42225]">*</span>
+                        </span>
+                        <input
+                          required
+                          value={form.address}
+                          onChange={(e) => updateField("address", e.target.value)}
+                          placeholder="House number and street name"
+                          className="h-11 rounded-xl border border-[#047857]/15 px-4 text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10"
+                        />
+                        <span className="text-xs text-slate-500">
+                          Include house/flat number, street name, and landmark
+                        </span>
+                      </label>
+                    </div>
+                    
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-sm font-medium text-[#0F172A]">
+                        City <span className="text-[#B42225]">*</span>
+                      </span>
+                      <input
+                        required
+                        value={form.city}
+                        onChange={(e) => updateField("city", e.target.value)}
+                        placeholder="e.g., Lagos, Accra, Nairobi"
+                        className="h-11 rounded-xl border border-[#047857]/15 px-4 text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10"
+                      />
+                    </label>
+                    
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-sm font-medium text-[#0F172A]">
+                        State / Region / County
+                      </span>
+                      <input
+                        value={form.region}
+                        onChange={(e) => updateField("region", e.target.value)}
+                        placeholder="e.g., Lagos State, Greater Accra"
+                        className="h-11 rounded-xl border border-[#047857]/15 px-4 text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10"
+                      />
+                      <span className="text-xs text-slate-500">
+                        Optional - helps with more accurate deliveries
+                      </span>
+                    </label>
+                    
+                    <div className="sm:col-span-2 flex items-center gap-3 pt-2">
+                      <button
+                        type="submit"
+                        disabled={saving}
+                        className="flex h-11 items-center gap-2 rounded-full bg-[#047857] px-6 text-[15px] font-semibold text-[#F8FAFC] transition hover:bg-[#065F46] disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {saving ? (
+                          <>
+                            <svg className="size-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                            </svg>
+                            Saving…
+                          </>
+                        ) : (
+                          <>
+                            <ShieldCheck className="size-4" />
+                            Save changes
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditing(false)}
+                        disabled={saving}
+                        className="h-11 rounded-full px-5 text-[15px] font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
+
+              {customer && !editing && (
+                <div className="mt-6">
+                  <button
+                    type="button"
+                    onClick={startEditing}
+                    className="flex h-10 items-center gap-2 rounded-xl border border-[#047857]/12 px-4 text-[14px] font-semibold text-[#047857] transition hover:bg-[#047857]/6"
+                  >
+                    Edit profile
+                  </button>
+                </div>
+              )}
 
               <div className="mt-6 flex items-center gap-3">
                 <button

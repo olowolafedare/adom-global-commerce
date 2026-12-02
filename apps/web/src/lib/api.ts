@@ -188,11 +188,27 @@ export const api = {
       name: string | null;
       email: string;
       phone: string | null;
-      country: string | null;
+      address: string | null;
+      city: string | null;
+      region: string | null;
+      countryCode: string | null;
       role: string;
     };
     role: string;
   }>("/api/customers"),
+
+  updateProfile: (profile: {
+    name: string;
+    phone: string;
+    address: string;
+    city: string;
+    region: string | null;
+    countryCode: string;
+  }) =>
+    request<{ ok: boolean }>("/api/customers/profile", {
+      method: "PATCH",
+      body: JSON.stringify(profile),
+    }),
 
   saveCart: (items: { id: string; qty: number }[]) =>
     request<{ ok: boolean }>("/api/cart", {
