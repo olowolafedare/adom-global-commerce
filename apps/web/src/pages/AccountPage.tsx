@@ -100,17 +100,22 @@ export default function AccountPage() {
       api
         .customers()
         .then((result) => {
-          if (alive) setCustomer(result.customer);
+          if (alive) {
+            setCustomer(result.customer);
+          }
+        })
+        .catch((err) => {
+          if (alive) setError(`Failed to load profile: ${err.message || 'Unknown error'}`);
         }),
       api
         .orders()
         .then((result) => {
           if (alive) setOrders(result.orders);
+        })
+        .catch((err) => {
+          // Silent fail for orders
         }),
     ])
-      .catch(() => {
-        if (alive) setError("Could not load your account details Please try again.");
-      })
       .finally(() => {
         if (alive) setLoading(false);
       });
@@ -276,6 +281,35 @@ export default function AccountPage() {
                     </p>
                   </div>
                 </div>
+
+                {!customer && !editing && (
+                  <div className="pt-4 border-t border-[#047857]/10 text-center py-8">
+                    <p className="text-sm text-slate-600 mb-4">
+                      No profile information yet. Click below to add your delivery details.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomer({
+                          id: user?.id || '',
+                          name: user?.name || null,
+                          email: user?.email || '',
+                          phone: null,
+                          recipient: null,
+                          address: null,
+                          city: null,
+                          region: null,
+                          countryCode: null,
+                          role: 'customer',
+                        });
+                        setEditing(true);
+                      }}
+                      className="flex h-10 items-center gap-2 rounded-xl border border-[#047857]/12 px-4 text-[14px] font-semibold text-[#047857] transition hover:bg-[#047857]/6 mx-auto"
+                    >
+                      Add profile details
+                    </button>
+                  </div>
+                )}
 
                 {customer && !editing && (
                   <div className="pt-4 border-t border-[#047857]/10 space-y-4">

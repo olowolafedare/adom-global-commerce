@@ -103,7 +103,7 @@ export async function requireCustomer(c) {
     const rows = await db.query(
       `select id, auth_subject, email, name, phone, country_code, xedruo_id, role
        from customers where auth_subject = $1 limit 1`,
-      [`central:${session.user.id}`],
+      [session.user.id],
     );
     const customer = rows[0];
     if (!customer) return null;
