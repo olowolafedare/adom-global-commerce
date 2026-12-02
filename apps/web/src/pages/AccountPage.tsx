@@ -310,24 +310,22 @@ export default function AccountPage() {
                       </div>
                     </div>
                     
-                    {(customer.address || customer.city || customer.region || customer.countryCode) && (
-                      <div className="space-y-1">
-                        <label className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
-                          Delivery Address
-                        </label>
-                        <div className="flex items-start gap-3 text-sm text-[#0F172A]">
-                          <MapPin className="size-4 shrink-0 text-[#047857] mt-0.5" />
-                          <div className="flex-1">
-                            <p className="font-medium">{customer.address || "Not provided"}</p>
-                            <p className="text-slate-600 mt-1">
-                              {[customer.city, customer.region, countryName(customer.countryCode)]
-                                .filter(Boolean)
-                                .join(", ") || "City and country not set"}
-                            </p>
-                          </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
+                        Delivery Address
+                      </label>
+                      <div className="flex items-start gap-3 text-sm text-[#0F172A]">
+                        <MapPin className="size-4 shrink-0 text-[#047857] mt-0.5" />
+                        <div className="flex-1">
+                          <p className="font-medium">{customer.address || "Not provided"}</p>
+                          <p className="text-slate-600 mt-1">
+                            {[customer.city, customer.region, countryName(customer.countryCode)]
+                              .filter(Boolean)
+                              .join(", ") || "City and country not set"}
+                          </p>
                         </div>
                       </div>
-                    )}
+                    </div>
                     
                     <div className="space-y-1">
                       <label className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
