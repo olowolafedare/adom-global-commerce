@@ -188,6 +188,7 @@ export const api = {
       name: string | null;
       email: string;
       phone: string | null;
+      recipient: string | null;
       address: string | null;
       city: string | null;
       region: string | null;
@@ -198,7 +199,7 @@ export const api = {
   }>("/api/customers"),
 
   updateProfile: (profile: {
-    name: string;
+    recipient: string;
     phone: string;
     address: string;
     city: string;

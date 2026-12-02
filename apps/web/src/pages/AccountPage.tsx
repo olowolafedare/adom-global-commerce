@@ -50,6 +50,7 @@ type CustomerProfile = {
   name: string | null;
   email: string;
   phone: string | null;
+  recipient: string | null;
   address: string | null;
   city: string | null;
   region: string | null;
@@ -58,7 +59,7 @@ type CustomerProfile = {
 };
 
 type ProfileForm = {
-  name: string;
+  recipient: string;
   phone: string;
   address: string;
   city: string;
@@ -67,7 +68,7 @@ type ProfileForm = {
 };
 
 const emptyForm: ProfileForm = {
-  name: "",
+  recipient: "",
   phone: "",
   address: "",
   city: "",
@@ -125,7 +126,7 @@ export default function AccountPage() {
 
   const startEditing = () => {
     setForm({
-      name: customer?.name ?? user?.name ?? "",
+      recipient: customer?.recipient ?? customer?.name ?? user?.name ?? "",
       phone: customer?.phone ?? "",
       address: customer?.address ?? "",
       city: customer?.city ?? "",
@@ -143,7 +144,7 @@ export default function AccountPage() {
     setSaving(true);
     try {
       await api.updateProfile({
-        name: form.name,
+        recipient: form.recipient,
         phone: form.phone,
         address: form.address,
         city: form.city,
@@ -281,11 +282,11 @@ export default function AccountPage() {
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
                         <label className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
-                          Full Name
+                          Recipient Name
                         </label>
                         <div className="flex items-center gap-3 text-sm text-[#0F172A]">
                           <User className="size-4 shrink-0 text-[#047857]" />
-                          <span className="font-medium">{customer.name || "Not provided"}</span>
+                          <span className="font-medium">{customer.recipient || customer.name || "Not provided"}</span>
                         </div>
                       </div>
                       <div className="space-y-1">
@@ -350,13 +351,13 @@ export default function AccountPage() {
                     <div className="sm:col-span-2">
                       <label className="flex flex-col gap-1.5">
                         <span className="text-sm font-medium text-[#0F172A]">
-                          Full name <span className="text-[#B42225]">*</span>
+                          Recipient name <span className="text-[#B42225]">*</span>
                         </span>
                         <input
                           required
-                          value={form.name}
-                          onChange={(e) => updateField("name", e.target.value)}
-                          placeholder="Your full name"
+                          value={form.recipient}
+                          onChange={(e) => updateField("recipient", e.target.value)}
+                          placeholder="Who will receive deliveries"
                           className="h-11 rounded-xl border border-[#047857]/15 px-4 text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-2 focus:ring-[#047857]/10"
                         />
                         <span className="text-xs text-slate-500">
