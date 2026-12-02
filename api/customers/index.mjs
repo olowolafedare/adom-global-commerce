@@ -61,7 +61,6 @@ customerRoutes.patch("/customers/profile", async (c) => {
     
     const body = await c.req.json().catch(() => ({}));
 
-    // Extract and validate input fields
     const recipient = String(body.recipient ?? body.name ?? "").trim();
     const phone = String(body.phone ?? "").trim();
     const address = String(body.address ?? "").trim();
@@ -69,7 +68,6 @@ customerRoutes.patch("/customers/profile", async (c) => {
     const region = String(body.region ?? "").trim() || null;
     const countryCode = String(body.countryCode ?? "").trim().toUpperCase();
 
-    // Validation
     const missing = [];
     if (!recipient) missing.push("recipient");
     if (!phone) missing.push("phone");
@@ -86,19 +84,18 @@ customerRoutes.patch("/customers/profile", async (c) => {
     const db = sql(customer.env);
     
     try {
-      // Update database in transaction
       await db.transaction(async ({ query }) => {
-        // Update customers table with name and phone
+       
         await query(
           `update customers set name = $1, phone = $2, updated_at = now() where id = $3`,
           [recipient, phone, customer.customer.id],
         );
         
-        // Check if address exists
+        
         const existing = await loadDefaultAddress({ query }, customer.customer.id);
         
         if (existing) {
-          // Update existing address
+          
           await query(
             `update customer_addresses
                 set recipient = $1, phone = $2, address = $3, city = $4,
@@ -107,7 +104,6 @@ customerRoutes.patch("/customers/profile", async (c) => {
             [recipient, phone, address, city, region, countryCode, existing.id],
           );
         } else {
-          // Insert new address
           await query(
             `insert into customer_addresses
                (customer_id, label, recipient, phone, address, city, region, country_code, is_default)
