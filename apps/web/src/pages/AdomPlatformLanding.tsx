@@ -57,10 +57,9 @@ const CATEGORY_ICONS: Record<string, typeof Store> = {
 };
 
 const STATS: { value: number; suffix: string; label: string; decimals?: number }[] = [
-  { value: 5000, suffix: "+", label: "Products listed" },
-  { value: 32, suffix: "", label: "Cities on the map" },
-  { value: 28, suffix: " min", label: "Average delivery" },
-  { value: 1.2, suffix: "M", label: "Orders delivered", decimals: 1 },
+  { value: 23, suffix: "", label: "Cities on the map" },
+  { value: 25, suffix: " min", label: "Average delivery" },
+  { value: 1.3, suffix: "M", label: "Orders delivered", decimals: 1 },
 ];
 
 export default function AdomPlatformLanding() {
@@ -449,7 +448,7 @@ function ClosingCta() {
               <Package className="size-3.5" /> Free returns in 7 days
             </span>
             <span className="flex items-center gap-1.5">
-              <Store className="size-3.5" /> 5,000+ products
+              <Store className="size-3.5" /> 23 cities
             </span>
           </div>
         </Reveal>
