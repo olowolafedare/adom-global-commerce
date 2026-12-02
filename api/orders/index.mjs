@@ -1,9 +1,22 @@
 import { Hono } from "hono";
 
-import { sql } from "../../packages/database/client/index.mjs";
-import { envOf, errorResponse, requireCustomer } from "../../server/http.mjs";
+import { catalogue, sql } from "../../packages/database/client/index.mjs";
+import { errorResponse, requireCustomer } from "../../server/http.mjs";
 
 export const orderRoutes = new Hono();
+
+const MAX_LINE_QUANTITY = 20;
+
+async function defaultVariantFor(db, productId) {
+  const rows = await db.query(
+    `select id from product_variants
+     where product_id = $1 and is_available = true
+     order by is_default desc, created_at asc
+     limit 1`,
+    [productId],
+  );
+  return rows[0] ?? null;
+}
 
 orderRoutes.get("/cart", async (c) => {
   try {
@@ -12,29 +25,38 @@ orderRoutes.get("/cart", async (c) => {
     const db = sql(customer.env);
     try {
       const rows = await db.query(
-        `select p.id, p.name, p.seller, p.location, p.price_kobo, p.image_path, p.category_slug,
-                v.id as variant_id, v.size, v.color, v.price_kobo as variant_price_kobo, ci.quantity
+        `select p.id, p.name, p.seller, p.location, p.badge, p.icon, p.category_slug,
+                v.id as variant_id, v.name as variant_name, v.price, v.compare_at_price,
+                ci.quantity
          from cart_items ci
          join carts ca on ca.id = ci.cart_id
-         join products p on p.id = ci.product_id
-         left join product_variants v on v.id = ci.variant_id
+         join product_variants v on v.id = ci.variant_id
+         join products p on p.id = v.product_id
          where ca.customer_id = $1
-         order by ci.created_at asc`,
+         order by ci.updated_at asc`,
         [customer.customer.id],
       );
       return c.json({
         items: rows.map((row) => ({
+          id: row.id,
           productId: row.id,
           variantId: row.variant_id,
+          qty: row.quantity,
+          quantity: row.quantity,
           name: row.name,
           seller: row.seller,
           location: row.location,
-          priceKobo: row.variant_price_kobo ?? row.price_kobo,
-          imagePath: row.image_path,
+          badge: row.badge,
+          icon: row.icon,
           categorySlug: row.category_slug,
-          size: row.size,
-          color: row.color,
-          quantity: row.quantity,
+          variantName: row.variant_name,
+          price: Number(row.price),
+          priceKobo: Math.round(Number(row.price) * 100),
+          compareAtPrice:
+            row.compare_at_price === null ? null : Number(row.compare_at_price),
+          imagePath: null,
+          size: null,
+          color: null,
         })),
       });
     } finally {
@@ -49,7 +71,7 @@ orderRoutes.put("/cart", async (c) => {
   try {
     const customer = await requireCustomer(c);
     if (!customer) return c.json({ error: "Not authenticated." }, 401);
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => ({}));
     if (!Array.isArray(body.items)) return c.json({ error: "Invalid cart." }, 400);
     const db = sql(customer.env);
     try {
@@ -57,22 +79,25 @@ orderRoutes.put("/cart", async (c) => {
         `insert into carts (customer_id) values ($1) on conflict (customer_id) do nothing`,
         [customer.customer.id],
       );
-      await db.query(
-        `delete from cart_items where cart_id in (select id from carts where customer_id = $1)`,
+      const carts = await db.query(
+        `select id from carts where customer_id = $1 limit 1`,
         [customer.customer.id],
       );
+      const cartId = carts[0]?.id;
+      if (!cartId) return c.json({ error: "Could not save your cart." }, 500);
+      await db.query(`delete from cart_items where cart_id = $1`, [cartId]);
       for (const item of body.items) {
-        const productId = item.productId;
-        const quantity = Number(item.quantity);
+        const productId = item.productId ?? item.id;
+        const quantity = Number(item.quantity ?? item.qty);
         if (!productId || !Number.isInteger(quantity) || quantity <= 0) continue;
-        const variantId = item.variantId ?? null;
+        const variant = await defaultVariantFor(db, productId);
+        if (!variant) continue;
         await db.query(
-          `insert into cart_items (cart_id, product_id, variant_id, quantity)
-           select c.id, $2, $3, $4 from carts c
-           where c.customer_id = $1
-             and exists (select 1 from products p where p.id = $2)
-             and ($3::uuid is null or exists (select 1 from product_variants v where v.id = $3))`,
-          [customer.customer.id, productId, variantId, quantity],
+          `insert into cart_items (cart_id, variant_id, quantity)
+           values ($1, $2, $3)
+           on conflict (cart_id, variant_id) do update
+             set quantity = excluded.quantity, updated_at = now()`,
+          [cartId, variant.id, Math.min(MAX_LINE_QUANTITY, quantity)],
         );
       }
     } finally {
@@ -91,7 +116,7 @@ orderRoutes.get("/addresses", async (c) => {
     const db = sql(customer.env);
     try {
       const rows = await db.query(
-        `select id, recipient_name, phone_number, line1, line2, city, state, country_code, is_default
+        `select id, label, recipient, phone, address, city, region, country_code, is_default
          from customer_addresses where customer_id = $1
          order by is_default desc, updated_at desc`,
         [customer.customer.id],
@@ -109,30 +134,46 @@ orderRoutes.post("/addresses", async (c) => {
   try {
     const customer = await requireCustomer(c);
     if (!customer) return c.json({ error: "Not authenticated." }, 401);
-    const body = await c.req.json();
-    if (!body.recipientName?.trim() || !body.line1?.trim() || !body.city?.trim()) {
-      return c.json({ error: "Recipient, street and city are required." }, 400);
+    const body = await c.req.json().catch(() => ({}));
+
+    const address = String(body.address ?? body.line1 ?? "").trim();
+    const city = String(body.city ?? "").trim();
+    if (!address || !city) {
+      return c.json({ error: "Street address and city are required." }, 400);
     }
+
+    const label = String(body.label ?? "Delivery address").trim() || "Delivery address";
+    const recipient =
+      String(body.recipient ?? body.recipientName ?? "").trim() || null;
+    const phone = String(body.phone ?? body.phoneNumber ?? "").trim() || null;
+    const region =
+      String(body.region ?? body.state ?? body.line2 ?? "").trim() || null;
+    const countryCode = String(body.countryCode ?? "NG").trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(countryCode)) {
+      return c.json({ error: "Choose a valid country." }, 400);
+    }
+
     const db = sql(customer.env);
     try {
       if (body.isDefault) {
-        await db.query(`update customer_addresses set is_default = false where customer_id = $1`, [
-          customer.customer.id,
-        ]);
+        await db.query(
+          `update customer_addresses set is_default = false where customer_id = $1`,
+          [customer.customer.id],
+        );
       }
       const rows = await db.query(
-        `insert into customer_addresses (customer_id, recipient_name, phone_number, line1, line2, city, state, country_code, is_default)
+        `insert into customer_addresses (customer_id, label, recipient, phone, address, city, region, country_code, is_default)
          values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-         returning id, recipient_name, phone_number, line1, line2, city, state, country_code, is_default`,
+         returning id, label, recipient, phone, address, city, region, country_code, is_default`,
         [
           customer.customer.id,
-          body.recipientName,
-          body.phoneNumber ?? null,
-          body.line1,
-          body.line2 ?? null,
-          body.city,
-          body.state ?? null,
-          body.countryCode ?? "NG",
+          label,
+          recipient,
+          phone,
+          address,
+          city,
+          region,
+          countryCode,
           Boolean(body.isDefault),
         ],
       );
@@ -197,66 +238,127 @@ orderRoutes.post("/orders", async (c) => {
   try {
     const customer = await requireCustomer(c);
     if (!customer) return c.json({ error: "Not authenticated." }, 401);
-    const body = await c.req.json();
-    if (!body.items?.length) return c.json({ error: "Your pack is empty." }, 400);
-    if (!body.address?.line1?.trim() || !body.address?.city?.trim()) {
+    const body = await c.req.json().catch(() => ({}));
+    const requested = Array.isArray(body.items) ? body.items : [];
+    if (!requested.length) return c.json({ error: "Your pack is empty." }, 400);
+
+    const addressBody = body.address;
+    const address =
+      typeof addressBody === "string"
+        ? addressBody.trim()
+        : String(addressBody?.line1 ?? "").trim();
+    const city = String(body.city ?? addressBody?.city ?? "").trim();
+    const phone = String(body.phone ?? addressBody?.phone ?? "").trim() || null;
+    if (!address || !city) {
       return c.json({ error: "A delivery address is required." }, 400);
     }
-    const items = body.items;
-    const subtotalKobo = items.reduce(
-      (sum, item) => sum + Number(item.priceKobo ?? 0) * item.quantity,
-      0,
-    );
-    const deliveryFeeKobo = subtotalKobo >= 15000000 ? 0 : 350000;
-    const reference = `ADM-${Date.now().toString(36).toUpperCase()}`;
+
     const db = sql(customer.env);
     try {
-      const orderRows = await db.query(
-        `insert into orders (reference, customer_id, status, subtotal, delivery_fee, total, address_line1, address_city, address_state, placed_at)
-         values ($1, $2, 'placed', $3, $4, $5, $6, $7, $8, now())
-         returning id, reference, status, total, placed_at`,
-        [
-          reference,
-          customer.customer.id,
-          subtotalKobo / 100,
-          deliveryFeeKobo / 100,
-          (subtotalKobo + deliveryFeeKobo) / 100,
-          body.address.line1,
-          body.address.city,
-          body.address.state ?? null,
-        ],
-      );
-      const order = orderRows[0];
-      for (const item of items) {
-        await db.query(
-          `insert into order_items (order_id, product_id, variant_id, name, sku, unit_price, quantity, line_total)
-           values ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      const lines = [];
+      for (const item of requested) {
+        const productId = item.productId ?? item.id;
+        const quantity = Number(item.quantity ?? item.qty);
+        if (!productId || !Number.isInteger(quantity) || quantity <= 0) continue;
+        if (quantity > MAX_LINE_QUANTITY) {
+          return c.json(
+            { error: `You can order at most ${MAX_LINE_QUANTITY} of one item.` },
+            400,
+          );
+        }
+        const variants = await db.query(
+          `select v.id as variant_id, v.sku, v.price, v.name as variant_name,
+                  p.name as product_name
+           from product_variants v
+           join products p on p.id = v.product_id
+           where v.product_id = $1 and v.is_available = true
+           order by v.is_default desc, v.created_at asc
+           limit 1`,
+          [productId],
+        );
+        const variant = variants[0];
+        if (!variant) {
+          return c.json({ error: "One of the items is no longer available." }, 400);
+        }
+        const unitPrice = Number(variant.price);
+        if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+          return c.json({ error: "One of the items has an invalid price." }, 400);
+        }
+        lines.push({
+          productId,
+          variantId: variant.variant_id,
+          sku: variant.sku,
+          productName: variant.product_name,
+          quantity,
+          unitPrice,
+          lineTotal: unitPrice * quantity,
+        });
+      }
+      if (!lines.length) return c.json({ error: "Your pack is empty." }, 400);
+
+      const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
+      const deliveryFee =
+        subtotal >= catalogue.freeDeliveryFrom ? 0 : catalogue.deliveryFee;
+      const total = subtotal + deliveryFee;
+      const reference = `ADM-${Date.now().toString(36).toUpperCase()}`;
+
+      const order = await db.transaction(async ({ query }) => {
+        const orderRows = await query(
+          `insert into orders (ref, customer_id, address, city, phone, subtotal, delivery_fee, total, currency, status)
+           values ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'placed')
+           returning id, ref, status, subtotal, delivery_fee, total, currency, created_at`,
           [
-            order.id,
-            item.productId,
-            item.variantId ?? null,
-            item.name,
-            item.variantId ?? item.productId,
-            Number(item.priceKobo ?? 0) / 100,
-            item.quantity,
-            (Number(item.priceKobo ?? 0) * item.quantity) / 100,
+            reference,
+            customer.customer.id,
+            address,
+            city,
+            phone,
+            subtotal,
+            deliveryFee,
+            total,
+            catalogue.currency ?? "NGN",
           ],
         );
-      }
+        const created = orderRows[0];
+        for (const line of lines) {
+          await query(
+            `insert into order_items (order_id, product_id, variant_id, sku, product_name, image_url, quantity, unit_price, line_total)
+             values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+            [
+              created.id,
+              line.productId,
+              line.variantId,
+              line.sku,
+              line.productName,
+              null,
+              line.quantity,
+              line.unitPrice,
+              line.lineTotal,
+            ],
+          );
+        }
+        return created;
+      });
+
       return c.json(
         {
           order: {
             id: order.id,
-            ref: order.reference,
-            stage: order.status,
-            total: Number(order.total),
-            placedAt: order.placed_at,
-            items: items.map((item) => ({
-              id: item.variantId ?? item.productId,
-              name: item.name,
-              qty: item.quantity,
-              lineTotal: (Number(item.priceKobo ?? 0) * item.quantity) / 100,
+            ref: order.ref,
+            items: lines.map((line) => ({
+              id: line.productId,
+              name: line.productName,
+              image: null,
+              qty: line.quantity,
+              price: line.unitPrice,
+              lineTotal: line.lineTotal,
             })),
+            subtotal: Number(order.subtotal),
+            deliveryFee: Number(order.delivery_fee),
+            total: Number(order.total),
+            currency: order.currency,
+            status: order.status,
+            createdAt: order.created_at,
           },
         },
         201,

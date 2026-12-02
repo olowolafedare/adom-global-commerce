@@ -22,8 +22,9 @@ test("PUT /api/cart creates the cart and skips unknown products", () => {
     "must ensure a carts row exists before inserting items",
   );
   assert.ok(
-    ordersSource.includes("exists (select 1 from products p where p.id = $2)"),
-    "must not insert cart items whose product does not exist (FK violation)",
+    ordersSource.includes("from product_variants") &&
+      ordersSource.includes("if (!variant) continue;"),
+    "must resolve a variant (FK to products) before inserting, skipping unknown products",
   );
   assert.ok(
     ordersSource.includes("on conflict (customer_id) do nothing"),
@@ -37,7 +38,12 @@ test("PUT /api/cart validates item quantity and ownership scope", () => {
     "quantity must be validated before insert",
   );
   assert.ok(
-    ordersSource.includes("where c.customer_id = $1"),
-    "inserts must be scoped to the authenticated customer",
+    ordersSource.includes("select id from carts where customer_id = $1"),
+    "the cart must be resolved for the authenticated customer",
+  );
+  assert.ok(
+    ordersSource.includes("delete from cart_items where cart_id = $1") &&
+      ordersSource.includes("insert into cart_items (cart_id, variant_id, quantity)"),
+    "cart item writes must target only the resolved customer's cart",
   );
 });
