@@ -229,12 +229,22 @@ export const api = {
 
   cart: async () => {
     const result = await request<{
-      items: { id?: string; qty?: number; productId?: string; quantity?: number }[];
+      items: {
+        id?: string;
+        qty?: number;
+        productId?: string;
+        quantity?: number;
+        name?: string;
+        price?: number;
+        priceKobo?: number;
+      }[];
     }>("/api/cart");
     const items = (Array.isArray(result.items) ? result.items : [])
       .map((item) => ({
         id: item.id ?? item.productId ?? "",
         qty: Number(item.qty ?? item.quantity ?? 0),
+        name: typeof item.name === "string" ? item.name : null,
+        priceKobo: Number(item.priceKobo ?? Number(item.price ?? 0) * 100),
       }))
       .filter((item) => item.id);
     return { items };
