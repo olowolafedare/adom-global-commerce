@@ -45,6 +45,19 @@ export function ProductArt({
 }) {
   const Icon = ICONS[product.icon] ?? ShoppingBag;
 
+  if (product.image) {
+    return (
+      <div className={cn("relative overflow-hidden bg-emerald-50", className)}>
+        <img
+          src={product.image}
+          alt={product.name}
+          loading="lazy"
+          className="size-full object-cover"
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(

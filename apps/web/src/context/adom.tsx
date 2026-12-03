@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import {
   DELIVERY_FEE,
   FREE_DELIVERY_FROM,
-  PRODUCT_MAP,
+  PRODUCT_CATALOGUE,
   type Product,
 } from "@/lib/catalog";
 import { api, type ApiOrder, type ApiUser } from "@/lib/api";
@@ -62,7 +62,7 @@ function readCart(): CartLine[] {
     const parsed = JSON.parse(localStorage.getItem(CART_KEY) ?? "[]");
     if (!Array.isArray(parsed)) return [];
     return parsed
-      .filter((line) => line && typeof line.id === "string" && PRODUCT_MAP.has(line.id))
+      .filter((line) => line && typeof line.id === "string" && line.id.length > 0)
       .map((line) => ({
         id: line.id as string,
         qty: Math.min(20, Math.max(1, Math.floor(Number(line.qty) || 1))),
@@ -82,6 +82,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
   const [authMode, setAuthMode] = useState<AuthMode>("signin");
   const [authNext, setAuthNext] = useState<string | null>(null);
   const [cart, setCart] = useState<CartLine[]>(readCart);
+  const [serverProducts, setServerProducts] = useState<Product[]>([]);
   const [cartCloudReadySubject, setCartCloudReadySubject] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [lastOrder, setLastOrder] = useState<ApiOrder | null>(null);
@@ -117,6 +118,31 @@ export function AdomProvider({ children }: { children: ReactNode }) {
     const params = new URLSearchParams(window.location.search);
     return params.get("auth_error") || null;
   })();
+
+  useEffect(() => {
+    let alive = true;
+    api
+      .products()
+      .then((result) => {
+        if (alive && result.products.length) setServerProducts(result.products);
+      })
+      .catch(() => {
+        /* The bundled catalogue keeps the cart usable offline */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Products created in the admin console are not in the bundled catalogue, so
+  // resolve cart lines against the live catalogue first
+  const productIndex = useMemo(
+    () =>
+      new Map<string, Product>(
+        [...PRODUCT_CATALOGUE, ...serverProducts].map((product) => [product.id, product]),
+      ),
+    [serverProducts],
+  );
 
   useEffect(() => {
     if (!user) return;
@@ -224,16 +250,19 @@ export function AdomProvider({ children }: { children: ReactNode }) {
     toast.success("Added to your pack", { description: product.name });
   }, []);
 
-  const setQty = useCallback((id: string, qty: number) => {
-    setCart((current) => {
-      if (qty <= 0) return current.filter((line) => line.id !== id);
-      const product = PRODUCT_MAP.get(id);
-      const max = product ? Math.max(1, product.stock) : 20;
-      return current.map((line) =>
-        line.id === id ? { ...line, qty: Math.min(Math.floor(qty), max, 20) } : line,
-      );
-    });
-  }, []);
+  const setQty = useCallback(
+    (id: string, qty: number) => {
+      setCart((current) => {
+        if (qty <= 0) return current.filter((line) => line.id !== id);
+        const product = productIndex.get(id);
+        const max = product ? Math.max(1, product.stock) : 20;
+        return current.map((line) =>
+          line.id === id ? { ...line, qty: Math.min(Math.floor(qty), max, 20) } : line,
+        );
+      });
+    },
+    [productIndex],
+  );
 
   const removeLine = useCallback((id: string) => {
     setCart((current) => current.filter((line) => line.id !== id));
@@ -245,11 +274,11 @@ export function AdomProvider({ children }: { children: ReactNode }) {
     () =>
       cart
         .map((line) => {
-          const product = PRODUCT_MAP.get(line.id);
+          const product = productIndex.get(line.id);
           return product ? { product, qty: line.qty } : null;
         })
         .filter((line): line is { product: Product; qty: number } => Boolean(line)),
-    [cart],
+    [cart, productIndex],
   );
 
   const cartCount = useMemo(

@@ -59,6 +59,30 @@ export type ApiAdminProduct = {
   available: boolean;
   image: string | null;
   stock: number;
+  location: string | null;
+  badge: string | null;
+  icon: string;
+  blurb: string;
+  specs: string[];
+};
+
+export type ApiAdminCategory = { id: string; label: string; icon: string | null };
+
+export type ApiAdminProductInput = {
+  name: string;
+  category: string;
+  seller: string;
+  location: string;
+  badge: string;
+  icon: string;
+  status: string;
+  express: boolean;
+  image: string | null;
+  blurb: string;
+  specs: string[];
+  price: number;
+  oldPrice: number | null;
+  stock: number;
 };
 
 export type ApiAdminStats = {
@@ -339,4 +363,24 @@ export const api = {
       `/api/admin/products/${encodeURIComponent(id)}/status`,
       { method: "PATCH", body: JSON.stringify({ status }) },
     ),
+
+  adminCategories: () =>
+    request<{ categories: ApiAdminCategory[] }>("/api/admin/categories"),
+
+  adminCreateProduct: (body: ApiAdminProductInput) =>
+    request<{ ok: boolean; product: { id: string; name: string; status: string } }>(
+      "/api/admin/products",
+      { method: "POST", body: JSON.stringify(body) },
+    ),
+
+  adminUpdateProduct: (id: string, body: ApiAdminProductInput) =>
+    request<{ ok: boolean; product: { id: string; name: string; status: string } }>(
+      `/api/admin/products/${encodeURIComponent(id)}`,
+      { method: "PATCH", body: JSON.stringify(body) },
+    ),
+
+  adminDeleteProduct: (id: string) =>
+    request<{ ok: boolean }>(`/api/admin/products/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
 };

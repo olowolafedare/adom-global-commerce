@@ -11,6 +11,7 @@ import {
   RefreshCw,
   ShieldCheck,
   Store,
+  UserRound,
   Users,
   Wallet,
   type LucideIcon,
@@ -20,18 +21,20 @@ import { AuthDialog } from "@/components/adom/AuthDialog";
 import { AdomMark } from "@/components/adom/primitives";
 import { AdminOrders } from "@/components/admin/AdminOrders";
 import { AdminProducts } from "@/components/admin/AdminProducts";
+import { AdminProfile } from "@/components/admin/AdminProfile";
 import { EmptyState, Panel, StatusPill } from "@/components/admin/ui";
 import { useAdom } from "@/context/adom";
 import { api, type ApiAdminOrder, type ApiAdminStats } from "@/lib/api";
 import { formatNaira } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
-type View = "overview" | "orders" | "products";
+type View = "overview" | "orders" | "products" | "profile";
 
 const NAV: { id: View; label: string; icon: LucideIcon }[] = [
   { id: "overview", label: "Overview", icon: BarChart3 },
   { id: "orders", label: "Orders", icon: ClipboardList },
   { id: "products", label: "Catalogue", icon: Package },
+  { id: "profile", label: "Profile", icon: UserRound },
 ];
 
 const formatDate = (value: string) => {
@@ -410,22 +413,32 @@ export default function AdminPage() {
       />
 
       <div className="mx-auto flex min-h-screen max-w-[1500px] flex-col lg:flex-row">
-        <aside className="flex flex-col border-b border-[#047857]/10 bg-white lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:shrink-0 lg:border-b-0 lg:border-r">
-          <div className="flex items-center justify-between gap-3 px-5 py-4 lg:px-6 lg:py-6">
+        <aside className="sticky top-0 z-30 flex flex-col border-b border-[#047857]/10 bg-white/95 backdrop-blur lg:static lg:z-auto lg:h-screen lg:w-[264px] lg:shrink-0 lg:border-b-0 lg:border-r lg:bg-white lg:backdrop-blur-none">
+          <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 lg:px-6 lg:py-6">
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                aria-label="Adom storefront"
+                className="shrink-0"
+              >
+                <AdomMark tone="dark" />
+              </button>
+              <span className="rounded-full bg-[#ECFDF5] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#047857]">
+                Admin
+              </span>
+            </div>
             <button
               type="button"
-              onClick={() => navigate("/")}
-              aria-label="Adom storefront"
-              className="shrink-0"
+              onClick={() => setView("profile")}
+              aria-label="Open your admin profile"
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-[#047857] text-[12px] font-bold text-[#FDE047] lg:hidden"
             >
-              <AdomMark tone="dark" />
+              {initial}
             </button>
-            <span className="rounded-full bg-[#ECFDF5] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#047857]">
-              Admin
-            </span>
           </div>
 
-          <nav className="flex gap-1 overflow-x-auto px-4 pb-3 lg:flex-col lg:px-4 lg:pb-0">
+          <nav className="flex gap-1 overflow-x-auto px-3 pb-2 lg:flex-col lg:overflow-visible lg:px-4 lg:pb-0">
             {NAV.map((item) => {
               const Icon = item.icon;
               return (
@@ -435,21 +448,30 @@ export default function AdminPage() {
                   onClick={() => setView(item.id)}
                   aria-current={view === item.id ? "page" : undefined}
                   className={cn(
-                    "flex h-10 shrink-0 items-center gap-2.5 rounded-xl px-3 text-[14px] font-medium transition lg:w-full",
+                    "flex h-9 shrink-0 items-center gap-2 rounded-xl px-3 text-[13.5px] font-medium transition lg:h-10 lg:w-full lg:gap-2.5 lg:text-[14px]",
                     view === item.id
                       ? "bg-[#047857] text-[#F8FAFC] shadow-sm"
                       : "text-slate-600 hover:bg-[#047857]/6 hover:text-[#0F172A]",
                   )}
                 >
-                  <Icon className="size-4" />
+                  <Icon className="size-4 shrink-0" />
                   {item.label}
                 </button>
               );
             })}
           </nav>
 
-          <div className="flex items-center justify-between gap-3 px-5 pb-4 pt-1 lg:hidden">
-            <span className="truncate text-xs text-slate-500">{user.email}</span>
+          <div className="flex items-center justify-between gap-3 border-t border-[#047857]/8 px-4 py-2.5 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setView("profile")}
+              className="min-w-0 text-left"
+            >
+              <p className="truncate text-[13px] font-semibold text-[#0F172A]">
+                {user.name || "Administrator"}
+              </p>
+              <p className="truncate text-[11px] text-slate-500">{user.email}</p>
+            </button>
             <button
               type="button"
               onClick={() => void handleSignOut()}
@@ -490,7 +512,7 @@ export default function AdminPage() {
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 px-5 py-6 sm:px-8 lg:px-10 lg:py-8">
+        <main className="min-w-0 flex-1 px-4 py-5 pb-10 sm:px-8 sm:py-6 lg:px-10 lg:py-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-1.5 text-sm text-slate-500">
               <span className="font-semibold text-[#0F172A]">Admin</span>
@@ -515,8 +537,13 @@ export default function AdminPage() {
               />
             ) : view === "orders" ? (
               <AdminOrders />
-            ) : (
+            ) : view === "products" ? (
               <AdminProducts />
+            ) : (
+              <AdminProfile
+                onViewProducts={() => setView("products")}
+                onViewOrders={() => setView("orders")}
+              />
             )}
           </div>
         </main>
