@@ -313,7 +313,7 @@ function Catalogue() {
                 ? "The catalogue is loading Products will appear here when ready."
                 : catalogueState === "database" && products.length === 0
                   ? "There are no published products yet Please check back soon."
-                  : "Try another search or clear the filters — the full catalogue is one tap away."}
+                  : "Try another search or clear the filters; the full catalogue is one tap away."}
             </p>
             <button
               type="button"
@@ -534,7 +534,7 @@ function SiteFooter() {
         </div>
 
         <div className="mt-8 flex flex-col gap-4 border-t border-white/8 py-6 text-[12.5px] text-[#F8FAFC]/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>Â© {new Date().getFullYear()} Adom â€” a Xedruo company Trail ready, worldwide.</p>
+          <p>© {new Date().getFullYear()} Adom, a Xedruo company. Trail ready, worldwide.</p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <span>Privacy</span>
             <span>Terms</span>

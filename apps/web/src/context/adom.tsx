@@ -103,7 +103,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
         if (alive) setUser(result.user);
       })
       .catch(() => {
-        /* The API may not be running yet â€” the storefront still works */
+        /* The API may not be running yet; the storefront still works */
       })
       .finally(() => {
         if (alive) setAuthLoading(false);
@@ -270,7 +270,7 @@ export function AdomProvider({ children }: { children: ReactNode }) {
       if (!user) {
         setCartOpen(false);
         openAuth("signin");
-        throw new Error("Sign in to finish your order â€” your pack is saved.");
+        throw new Error("Sign in to finish your order; your pack is saved.");
       }
       const { order } = await api.createOrder({
         ...details,

@@ -6,6 +6,7 @@ export type ApiUser = {
   name: string | null;
   avatarUrl: string | null;
   provider: "email" | "google" | string;
+  role: string;
   createdAt: string | null;
 };
 
@@ -29,6 +30,45 @@ export type ApiConfig = {
 };
 
 export type ApiCategory = { id: string; label: string; product_count?: number };
+
+export type ApiAdminOrder = {
+  id: string;
+  reference: string;
+  status: string;
+  total: number;
+  currency: string;
+  createdAt: string;
+  address: string;
+  city: string;
+  phone: string | null;
+  itemCount: number;
+  customer: { name: string | null; email: string | null };
+};
+
+export type ApiAdminProduct = {
+  id: string;
+  name: string;
+  category: string;
+  seller: string;
+  status: string;
+  express: boolean;
+  rating: number;
+  reviews: number;
+  price: number;
+  oldPrice: number | null;
+  available: boolean;
+  image: string | null;
+  stock: number;
+};
+
+export type ApiAdminStats = {
+  revenue: number;
+  orders: number;
+  openOrders: number;
+  customers: number;
+  products: number;
+  liveProducts: number;
+};
 
 export type ApiCustomer = {
   id: string;
@@ -254,4 +294,39 @@ export const api = {
         placedAt: string | null;
       }[];
     }>("/api/orders"),
+
+  adminOverview: () =>
+    request<{ stats: ApiAdminStats; recentOrders: ApiAdminOrder[] }>("/api/admin/overview"),
+
+  adminOrders: (params?: { status?: string; q?: string }) => {
+    const search = new URLSearchParams();
+    if (params?.status && params.status !== "all") search.set("status", params.status);
+    if (params?.q) search.set("q", params.q);
+    const query = search.toString();
+    return request<{ orders: ApiAdminOrder[] }>(
+      `/api/admin/orders${query ? `?${query}` : ""}`,
+    );
+  },
+
+  adminSetOrderStatus: (id: string, status: string) =>
+    request<{ ok: boolean; order: { id: string; reference: string; status: string } }>(
+      `/api/admin/orders/${encodeURIComponent(id)}/status`,
+      { method: "PATCH", body: JSON.stringify({ status }) },
+    ),
+
+  adminProducts: (params?: { status?: string; q?: string }) => {
+    const search = new URLSearchParams();
+    if (params?.status && params.status !== "all") search.set("status", params.status);
+    if (params?.q) search.set("q", params.q);
+    const query = search.toString();
+    return request<{ products: ApiAdminProduct[] }>(
+      `/api/admin/products${query ? `?${query}` : ""}`,
+    );
+  },
+
+  adminSetProductStatus: (id: string, status: string) =>
+    request<{ ok: boolean; product: { id: string; name: string; status: string } }>(
+      `/api/admin/products/${encodeURIComponent(id)}/status`,
+      { method: "PATCH", body: JSON.stringify({ status }) },
+    ),
 };

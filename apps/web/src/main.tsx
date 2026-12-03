@@ -6,6 +6,7 @@ import AccountPage from "./pages/AccountPage";
 import AccountProfile from "./pages/AccountProfile";
 import AccountOrders from "./pages/AccountOrders";
 import AccountAddresses from "./pages/AccountAddresses";
+import AdminPage from "./pages/AdminPage";
 import CartPage from "./pages/CartPage";
 import { AdomProvider } from "./context/adom";
 import "./index.css";
@@ -147,6 +148,14 @@ function App() {
               element={
                 <RouteErrorBoundary route="account/addresses">
                   <AccountAddresses />
+                </RouteErrorBoundary>
+              }
+            />
+            <Route
+              path="admin"
+              element={
+                <RouteErrorBoundary route="admin">
+                  <AdminPage />
                 </RouteErrorBoundary>
               }
             />

@@ -109,7 +109,7 @@ const PROFILE_FIELDS: ProfileField[] = [
   {
     key: "region",
     label: "State / region",
-    hint: "Optional — helps with accurate deliveries",
+    hint: "Optional: helps with accurate deliveries",
     placeholder: "Lagos State",
     icon: MapPin,
   },
@@ -174,7 +174,7 @@ export default function AccountPage() {
         .then((result) => {
           if (alive) setOrders(result.orders);
         })
-        .catch((err) => {
+        .catch(() => {
           // Silent fail for orders
         }),
     ])
@@ -473,7 +473,17 @@ export default function AccountPage() {
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center gap-3 border-t border-[#047857]/10 pt-5">
+              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[#047857]/10 pt-5">
+                {customer?.role === "admin" ? (
+                  <button
+                    type="button"
+                    onClick={() => navigate("/admin")}
+                    className="flex h-10 items-center gap-2 rounded-xl bg-[#047857] px-4 text-sm font-semibold text-[#F8FAFC] transition hover:bg-[#065F46]"
+                  >
+                    <ShieldCheck className="size-4" />
+                    Admin console
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={handleSignOut}

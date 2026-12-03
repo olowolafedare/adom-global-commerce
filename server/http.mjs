@@ -11,6 +11,7 @@ import {
   parseCookies,
   sessionCookieHeader,
 } from "./central-auth.mjs";
+import { resolveRole } from "./roles.mjs";
 
 export function envOf(c) {
   return c.env ?? process.env ?? {};
@@ -75,7 +76,10 @@ export async function sessionContext(c) {
   const db = sql(env);
   try {
     const rows = await db.query(
-      `select u.id, u.email, u.name,
+      `select u.id, u.email, u.name, u.auth_subject,
+              (select r.role from adom_roles r
+                where r.identity_id = u.auth_subject and r.is_active = true and r.role = 'admin'
+                limit 1) as stored_role,
               s.auth_mode, s.token_hash, s.access_token_encrypted,
               s.access_token_expires_at, s.refresh_token_encrypted, s.expires_at
        from sessions s
@@ -84,8 +88,12 @@ export async function sessionContext(c) {
        limit 1`,
       [sessionHash],
     );
-    const session = rows[0];
-    if (!session) return null;
+    const row = rows[0];
+    if (!row) return null;
+    const session = {
+      ...row,
+      role: resolveRole(env, row.email, row.stored_role, row.auth_subject),
+    };
     const accessToken = session.access_token_encrypted
       ? await decryptToken(env, session.access_token_encrypted)
       : null;
@@ -158,4 +166,19 @@ export async function requireCustomer(c) {
   } finally {
     await db.close();
   }
+}
+
+/**
+ * Admin-only guard for the operations console. Returns the customer context or
+ * a ready-to-return error response so routes stay one line shorter.
+ */
+export async function requireAdmin(c) {
+  const customer = await requireCustomer(c);
+  if (!customer) {
+    return { response: c.json({ error: "Not authenticated." }, 401) };
+  }
+  if (customer.session.role !== "admin") {
+    return { response: c.json({ error: "Administrator access is required." }, 403) };
+  }
+  return { customer };
 }

@@ -21,6 +21,7 @@ const db = {
       badge: "Express",
       icon: "backpack",
       category_slug: "packs",
+      status: "active",
     },
     {
       id: "p2",
@@ -30,6 +31,7 @@ const db = {
       badge: null,
       icon: "bottle",
       category_slug: "packs",
+      status: "draft",
     },
   ],
   variants: [
@@ -60,6 +62,8 @@ const db = {
   cartItems: [],
   addresses: [],
   orderItems: [],
+  orderHistory: [],
+  auditLogs: [],
   snapshot: null,
   sequence: 0,
 };
@@ -182,6 +186,8 @@ async function runQuery(text, values = []) {
       cartItems: db.cartItems.map((row) => ({ ...row })),
       addresses: db.addresses.map((row) => ({ ...row })),
       orderItems: db.orderItems.map((row) => ({ ...row })),
+      orderHistory: db.orderHistory.map((row) => ({ ...row })),
+      auditLogs: db.auditLogs.map((row) => ({ ...row })),
     };
     return { rows: [] };
   }
@@ -195,6 +201,130 @@ async function runQuery(text, values = []) {
     if (db.snapshot) Object.assign(db, db.snapshot);
     db.snapshot = null;
     return { rows: [] };
+  }
+
+  // -------------------------------------------------------------------------
+  // Admin console queries
+  // -------------------------------------------------------------------------
+
+  if (statement.includes("as live_product_count")) {
+    return {
+      rows: [
+        {
+          revenue: db.orders
+            .filter((row) => row.status !== "cancelled")
+            .reduce((sum, row) => sum + Number(row.total || 0), 0),
+          order_count: db.orders.length,
+          open_orders: db.orders.filter((row) =>
+            ["placed", "confirmed", "packed"].includes(row.status),
+          ).length,
+          customer_count: db.customers.length,
+          product_count: db.products.length,
+          live_product_count: db.products.filter((row) => row.status === "active").length,
+        },
+      ],
+    };
+  }
+
+  if (statement.includes("from orders o") && statement.includes("join customers c")) {
+    const status = values[0] ?? "all";
+    const search = String(values[1] ?? "").toLowerCase();
+    return {
+      rows: db.orders
+        .filter((row) => status === "all" || row.status === status)
+        .filter((row) => {
+          if (!search) return true;
+          const customer =
+            db.customers.find((entry) => entry.id === row.customer_id) ?? {};
+          return [row.ref, customer.name, customer.email].some((value) =>
+            String(value ?? "").toLowerCase().includes(search),
+          );
+        })
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        .slice(0, statement.includes("limit 6") ? 6 : 120)
+        .map((row) => {
+          const customer =
+            db.customers.find((entry) => entry.id === row.customer_id) ?? {};
+          return {
+            ...row,
+            customer_name: customer.name ?? null,
+            customer_email: customer.email ?? null,
+            item_count: db.orderItems
+              .filter((item) => item.order_id === row.id)
+              .reduce((sum, item) => sum + item.quantity, 0),
+          };
+        }),
+    };
+  }
+
+  if (statement.includes("select id, ref, status from orders")) {
+    const order = db.orders.find((row) => row.id === values[0]);
+    return {
+      rows: order ? [{ id: order.id, ref: order.ref, status: order.status }] : [],
+    };
+  }
+
+  if (statement.includes("update orders set status")) {
+    const order = db.orders.find((row) => row.id === values[1]);
+    if (order) order.status = values[0];
+    return { rows: [] };
+  }
+
+  if (statement.includes("insert into order_status_history")) {
+    db.orderHistory.push({
+      order_id: values[0],
+      from_status: values[1],
+      to_status: values[2],
+    });
+    return { rows: [] };
+  }
+
+  if (statement.includes("insert into audit_logs")) {
+    db.auditLogs.push({
+      actor_subject: values[0],
+      action: values[1],
+      entity_type: values[2],
+      entity_id: values[3],
+      metadata: values[4],
+    });
+    return { rows: [] };
+  }
+
+  if (statement.includes("from products p") && statement.includes("p.seller, p.status")) {
+    const search = String(values[0] ?? "").toLowerCase();
+    const status = values[2] ?? "all";
+    return {
+      rows: db.products
+        .filter((row) => status === "all" || row.status === status)
+        .filter(
+          (row) =>
+            !search ||
+            [row.name, row.seller, row.category_slug].some((value) =>
+              String(value ?? "").toLowerCase().includes(search),
+            ),
+        )
+        .map((row) => {
+          const variant = db.variants.find((entry) => entry.product_id === row.id);
+          return {
+            ...row,
+            price: variant?.price ?? null,
+            old_price: variant?.compare_at_price ?? null,
+            is_available: variant?.is_available ?? false,
+            image: null,
+            stock: null,
+          };
+        }),
+    };
+  }
+
+  if (statement.includes("update products set status")) {
+    const product = db.products.find((row) => row.id === values[1]);
+    if (product) product.status = values[0];
+    return {
+      rows: product
+        ? [{ id: product.id, name: product.name, status: product.status }]
+        : [],
+    };
   }
 
   if (statement.includes("insert into users")) {
@@ -1167,4 +1297,172 @@ test("PATCH /api/customers/profile updates one field at a time", async () => {
     env,
   );
   assert.equal(empty.status, 400);
+});
+
+// ---------------------------------------------------------------------------
+// The admin console is gated by role; customers and guests never reach it
+// ---------------------------------------------------------------------------
+
+test("admin endpoints reject guests and signed-in customers", async () => {
+  const anonymous = await app.request("/api/admin/overview", {}, env);
+  assert.equal(anonymous.status, 401);
+
+  const account = await ensureLocalAccount(env, {
+    id: "central-not-admin",
+    email: "shopper-plus@adom.example",
+  });
+  const session = await createSession({
+    env,
+    userId: account.id,
+    expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    secure: false,
+  });
+  const cookie = session.cookieHeader.split(";")[0];
+
+  for (const path of [
+    "/api/admin/overview",
+    "/api/admin/orders",
+    "/api/admin/products",
+  ]) {
+    const response = await app.request(path, { headers: { cookie } }, env);
+    assert.equal(response.status, 403, `${path} must require the admin role`);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// An allowlisted email resolves to admin without a database role row, and the
+// console routes work against the migrated order/product tables
+// ---------------------------------------------------------------------------
+
+test("an allowlisted administrator can manage orders and the catalogue", async () => {
+  const adminEnv = { ...env, ADOM_ADMIN_EMAILS: "boss@adom.example" };
+  const account = await ensureLocalAccount(adminEnv, {
+    id: "central-admin-boss",
+    email: "boss@adom.example",
+  });
+  const session = await createSession({
+    env: adminEnv,
+    userId: account.id,
+    expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    secure: false,
+  });
+  const cookie = session.cookieHeader.split(";")[0];
+
+  const me = await app.request("/api/auth/session", { headers: { cookie } }, adminEnv);
+  assert.equal(me.status, 200);
+  const meBody = await me.json();
+  assert.equal(meBody.user.role, "admin");
+  assert.equal(meBody.session.role, "admin");
+
+  const customers = await app.request("/api/customers", { headers: { cookie } }, adminEnv);
+  assert.equal(customers.status, 200);
+  assert.equal((await customers.json()).customer.role, "admin");
+
+  const customer = db.customers.find((row) => row.auth_subject === "central-admin-boss");
+  db.orders.push({
+    id: "admin-order-1",
+    ref: "ADM-ADMIN-1",
+    customer_id: customer.id,
+    status: "placed",
+    total: "12500.00",
+    currency: "NGN",
+    address: "12 Market Road",
+    city: "Lagos",
+    phone: "08030000000",
+    created_at: "2026-12-02T11:00:00.000Z",
+  });
+  db.orderItems.push({
+    id: "admin-item-1",
+    order_id: "admin-order-1",
+    product_id: "p1",
+    variant_id: "v1",
+    sku: "ADOM-P1",
+    product_name: "Trail Pack",
+    image_url: null,
+    quantity: 2,
+    unit_price: "12500.00",
+    line_total: "25000.00",
+  });
+
+  const overview = await app.request(
+    "/api/admin/overview",
+    { headers: { cookie } },
+    adminEnv,
+  );
+  assert.equal(overview.status, 200);
+  const overviewBody = await overview.json();
+  assert.equal(overviewBody.stats.orders, db.orders.length);
+  assert.ok(overviewBody.stats.revenue > 0);
+  assert.ok(
+    overviewBody.recentOrders.some((order) => order.reference === "ADM-ADMIN-1"),
+    "the new order should appear in the recent list",
+  );
+
+  const list = await app.request(
+    "/api/admin/orders?q=ADM-ADMIN-1",
+    { headers: { cookie } },
+    adminEnv,
+  );
+  assert.equal(list.status, 200);
+  const listedOrders = (await list.json()).orders;
+  assert.equal(listedOrders.length, 1);
+  assert.equal(listedOrders[0].reference, "ADM-ADMIN-1");
+  assert.equal(listedOrders[0].itemCount, 2);
+  assert.equal(listedOrders[0].customer.email, "boss@adom.example");
+
+  const update = await app.request(
+    "/api/admin/orders/admin-order-1/status",
+    {
+      method: "PATCH",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ status: "shipped" }),
+    },
+    adminEnv,
+  );
+  assert.equal(update.status, 200);
+  assert.equal((await update.json()).order.status, "shipped");
+  assert.equal(db.orders.find((row) => row.id === "admin-order-1").status, "shipped");
+
+  const history = db.orderHistory.find((row) => row.order_id === "admin-order-1");
+  assert.deepEqual(
+    { from: history.from_status, to: history.to_status },
+    { from: "placed", to: "shipped" },
+  );
+  assert.equal(db.auditLogs.at(-1).action, "order.status.updated");
+
+  const invalid = await app.request(
+    "/api/admin/orders/admin-order-1/status",
+    {
+      method: "PATCH",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ status: "teleported" }),
+    },
+    adminEnv,
+  );
+  assert.equal(invalid.status, 400);
+
+  const productList = await app.request(
+    "/api/admin/products?q=Trail",
+    { headers: { cookie } },
+    adminEnv,
+  );
+  assert.equal(productList.status, 200);
+  const products = (await productList.json()).products;
+  assert.equal(products.length, 1);
+  assert.equal(products[0].id, "p1");
+  assert.equal(products[0].price, 12500);
+  assert.equal(products[0].status, "active");
+
+  const publish = await app.request(
+    "/api/admin/products/p2/status",
+    {
+      method: "PATCH",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ status: "active" }),
+    },
+    adminEnv,
+  );
+  assert.equal(publish.status, 200);
+  assert.equal(db.products.find((row) => row.id === "p2").status, "active");
+  assert.equal(db.auditLogs.at(-1).action, "product.status.updated");
 });

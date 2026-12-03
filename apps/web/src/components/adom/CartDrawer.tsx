@@ -152,7 +152,7 @@ export function CartDrawer() {
                   {lastOrder.items.map((item) => (
                     <div key={item.id} className="flex items-center justify-between gap-3">
                       <span className="truncate text-slate-700">
-                        {item.qty} Ã— {item.name}
+                        {item.qty} × {item.name}
                       </span>
                       <span className="shrink-0 font-semibold">{formatNaira(item.lineTotal)}</span>
                     </div>
@@ -334,7 +334,7 @@ export function CartDrawer() {
                       </>
                     ) : (
                       <p className="rounded-xl border border-[#047857]/10 bg-white/60 px-3.5 py-2.5 text-[14px] leading-relaxed text-slate-600">
-                        Sign in with Google or email to place this order â€” your pack stays saved
+                        Sign in with Google or email to place this order; your pack stays saved.
                       </p>
                     )}
 

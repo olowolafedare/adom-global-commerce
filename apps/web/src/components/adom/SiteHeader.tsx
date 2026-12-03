@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import {
   ArrowRight,
@@ -6,6 +7,7 @@ import {
   LogOut,
   Menu,
   Search,
+  ShieldCheck,
   ShoppingBag,
   UserRound,
   X,
@@ -43,6 +45,7 @@ function focusCatalogue() {
 
 export function SiteHeader() {
   const { user, cartCount, setCartOpen, openAuth, signOut, authLoading } = useAdom();
+  const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { scrollYProgress } = useScroll();
@@ -225,6 +228,18 @@ export function SiteHeader() {
                     <UserRound className="size-3.5" />
                     Keep shopping
                   </DropdownMenuItem>
+                  {user.role === "admin" ? (
+                    <>
+                      <DropdownMenuSeparator className="bg-[#047857]/10" />
+                      <DropdownMenuItem
+                        onClick={() => navigate("/admin")}
+                        className="cursor-pointer gap-2 rounded-lg px-2.5 py-2 text-[14px]"
+                      >
+                        <ShieldCheck className="size-3.5" />
+                        Admin console
+                      </DropdownMenuItem>
+                    </>
+                  ) : null}
                   <DropdownMenuSeparator className="bg-[#047857]/10" />
                   <DropdownMenuItem
                     onClick={() => void signOut()}
@@ -397,10 +412,24 @@ export function SiteHeader() {
                     {cartCount}
                   </span>
                 </button>
+
+                {user?.role === "admin" ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      navigate("/admin");
+                    }}
+                    className="flex h-11 items-center gap-2 rounded-xl border border-[#047857]/12 bg-white/60 px-4 text-[14.5px] font-semibold text-[#047857]"
+                  >
+                    <ShieldCheck className="size-4" />
+                    Admin console
+                  </button>
+                ) : null}
               </div>
 
               <p className="mt-6 text-center text-[12.5px] text-slate-500">
-                Delivering in Lagos Â· Nairobi Â· Accra â€” and expanding
+                Delivering in Lagos, Nairobi and Accra, and expanding.
               </p>
             </motion.div>
           </motion.div>

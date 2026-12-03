@@ -5,6 +5,7 @@ import {
   generateSessionToken,
 } from "../../central-auth.mjs";
 import { sql } from "../../../packages/database/client/index.mjs";
+import { resolveRole } from "../../roles.mjs";
 
 const COOKIE_NAME = "adom_session";
 
@@ -73,7 +74,10 @@ export async function getCurrentSession(env, cookieHeader) {
   try {
     const now = new Date();
     const rows = await db.query(
-      `SELECT s.id, s.user_id, s.auth_mode, s.access_token_encrypted, s.refresh_token_encrypted, s.access_token_expires_at, s.expires_at, u.email, u.name
+      `SELECT s.id, s.user_id, s.auth_mode, s.access_token_encrypted, s.refresh_token_encrypted, s.access_token_expires_at, s.expires_at, u.email, u.name, u.auth_subject,
+              (SELECT r.role FROM adom_roles r
+                WHERE r.identity_id = u.auth_subject AND r.is_active = true AND r.role = 'admin'
+                LIMIT 1) AS stored_role
        FROM sessions s
        INNER JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > $2
@@ -90,15 +94,18 @@ export async function getCurrentSession(env, cookieHeader) {
     );
 
     const authMode = row.auth_mode ?? "central_auth";
+    const role = resolveRole(env, row.email, row.stored_role, row.auth_subject);
     return {
       user: {
         id: row.user_id,
         email: row.email ?? null,
         name: row.name ?? null,
+        role,
       },
       session: {
         id: row.id,
         authMode,
+        role,
         accessToken:
           authMode === "central_auth" && row.access_token_encrypted
             ? await decryptToken(env, row.access_token_encrypted)

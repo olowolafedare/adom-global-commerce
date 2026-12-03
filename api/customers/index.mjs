@@ -207,42 +207,6 @@ customerRoutes.patch("/customers/profile", async (c) => {
   }
 });
 
-customerRoutes.patch("/customers/role", async (c) => {
-  try {
-    const customer = await requireCustomer(c);
-    if (!customer) return c.json({ error: "Not authenticated." }, 401);
-
-    const env = envOf(c);
-    const body = await c.req.json();
-    const role = body.role === "admin" ? "admin" : "customer";
-    const db = sql(customer.env);
-
-    try {
-      const rows = await db.query(
-        `update users set role = $1, updated_at = now() where id = $2
-         returning id, email, name, role`,
-        [role, customer.session.id],
-      );
-      const updated = rows[0];
-
-      if (role === "admin") {
-        try {
-          const { storage } = await import("../../packages/storage/r2.mjs");
-          await storage.signal(env, "role.updated", { target: "superadmin", role });
-        } catch (error) {
-          logApiError("customers/role", error);
-        }
-      }
-
-      return c.json({ user: updated, role });
-    } finally {
-      await db.close();
-    }
-  } catch (error) {
-    return errorResponse(c, error);
-  }
-});
-
 customerRoutes.post("/customers/privacy/request", async (c) => {
   try {
     const customer = await requireCustomer(c);

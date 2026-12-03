@@ -31,7 +31,7 @@ const STEPS = [
     label: "Pay",
     title: "Pay your way at checkout.",
     description:
-      "Review your pack, add a delivery address and place your order in seconds Pay on delivery or online â€” buyer protection covers every order.",
+      "Review your pack, add a delivery address and place your order in seconds. Pay on delivery or online; buyer protection covers every order.",
     panel: "buy",
   },
   {

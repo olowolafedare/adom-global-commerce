@@ -234,7 +234,7 @@ export function AuthDialog() {
         </div>
       )}
 
-      {/* Google Authentication Button — the only visible sign-in method */}
+      {/* Google Authentication Button: the only visible sign-in method */}
       <div className="mt-6">
         <button
           type="button"
