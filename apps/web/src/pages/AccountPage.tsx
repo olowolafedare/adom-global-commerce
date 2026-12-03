@@ -189,6 +189,7 @@ export default function AccountPage() {
 
   const handleSignOut = async () => {
     await signOut();
+    navigate("/", { replace: true });
   };
 
   const beginEdit = (field: ProfileField) => {

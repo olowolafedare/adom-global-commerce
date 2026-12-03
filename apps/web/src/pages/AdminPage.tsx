@@ -335,6 +335,11 @@ export default function AdminPage() {
   const navigate = useNavigate();
   const [view, setView] = useState<View>("overview");
 
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/");
+  };
+
   if (authLoading) return <LoadingScreen />;
 
   if (!user) {
@@ -447,7 +452,7 @@ export default function AdminPage() {
             <span className="truncate text-xs text-slate-500">{user.email}</span>
             <button
               type="button"
-              onClick={() => void signOut()}
+              onClick={() => void handleSignOut()}
               className="shrink-0 text-xs font-semibold text-[#B42225]"
             >
               Sign out
@@ -476,7 +481,7 @@ export default function AdminPage() {
             </button>
             <button
               type="button"
-              onClick={() => void signOut()}
+              onClick={() => void handleSignOut()}
               className="mt-1 flex h-9 w-full items-center gap-2 rounded-xl px-3 text-[13px] font-semibold text-[#B42225] transition hover:bg-[#B42225]/5"
             >
               <LogOut className="size-4" />

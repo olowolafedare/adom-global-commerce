@@ -16,7 +16,7 @@ logoutRoute.post("/", async (c) => {
       env,
       c.req.header("cookie") ?? "",
     );
-    const clearCookie = revokeSession(
+    const clearCookie = await revokeSession(
       env,
       c.req.header("cookie") ?? "",
       secure,

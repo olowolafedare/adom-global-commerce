@@ -1027,6 +1027,47 @@ test("each session stores a distinct hash and resolves to its own user", async (
   }
 });
 
+test("logout revokes the session and clears the Adom cookie", async () => {
+  const account = await ensureLocalAccount(env, {
+    id: "central-logout-1",
+    email: "logout@adom.example",
+  });
+  const session = await createSession({
+    env,
+    userId: account.id,
+    expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    secure: false,
+  });
+  const cookie = session.cookieHeader.split(";")[0];
+  const rawToken = cookie.slice(cookie.indexOf("=") + 1);
+
+  const response = await app.request(
+    "/api/auth/logout",
+    { method: "POST", headers: { cookie } },
+    env,
+  );
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true });
+
+  const cleared = response.headers
+    .getSetCookie()
+    .find((value) => value.startsWith("adom_session="));
+  assert.ok(cleared, "logout must emit a clearing adom_session cookie");
+  assert.match(cleared, /Max-Age=0/i);
+  assert.ok(!cleared.includes(rawToken), "the raw session token must not be echoed");
+
+  const stored = db.sessions.find((row) => row.user_id === account.id);
+  assert.ok(stored?.revoked_at, "the session must be revoked in the database");
+
+  const after = await app.request(
+    "/api/auth/session",
+    { headers: { cookie } },
+    env,
+  );
+  assert.equal(after.status, 401);
+  assert.deepEqual(await after.json(), { error: "Not authenticated." });
+});
+
 // ---------------------------------------------------------------------------
 // Cart, addresses and order creation against the migrated schema
 // ---------------------------------------------------------------------------

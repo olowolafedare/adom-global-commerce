@@ -388,7 +388,10 @@ export function SiteHeader() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => void signOut()}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        void signOut();
+                      }}
                       className="ml-auto rounded-lg px-2 py-1.5 text-[13px] font-semibold text-[#B42225]"
                     >
                       Sign out
