@@ -243,7 +243,7 @@ export default function AccountPage() {
 
   const userName = user?.name || "Adom member";
   const userEmail = user?.email ?? "";
-  const userProvider = user?.provider ?? "customer";
+  const accountLabel = customer?.role === "admin" ? "Administrator" : "Customer";
   const userAvatar = user?.avatarUrl;
 
   if (loading) {
@@ -351,7 +351,7 @@ export default function AccountPage() {
                   <p className="truncate font-medium text-[#0F172A]">{userName}</p>
                   <p className="truncate text-sm text-slate-600">{userEmail}</p>
                   <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#047857]">
-                    {userProvider.replace("_", " ").toUpperCase()} account
+                    {accountLabel.toUpperCase()} account
                   </p>
                 </div>
               </div>
