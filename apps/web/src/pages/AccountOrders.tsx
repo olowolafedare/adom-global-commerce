@@ -17,7 +17,6 @@ export default function AccountOrders() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setLoading(true);
     api
       .orders()
       .then((result) => {

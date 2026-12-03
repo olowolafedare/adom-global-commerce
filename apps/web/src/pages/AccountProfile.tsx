@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate } from "react-router";
 import { useAdom } from "@/context/adom";
 import { api } from "@/lib/api";
-import { formatNaira } from "@/lib/catalog";
 
 export default function AccountProfile() {
   const { user } = useAdom();
@@ -19,7 +18,6 @@ export default function AccountProfile() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setLoading(true);
     api
       .customers()
       .then((result) => {
@@ -96,7 +94,7 @@ export default function AccountProfile() {
                 <div className="flex items-start gap-4">
                   <div className="grid size-10 place-items-center rounded-2xl bg-[#ECFDF5] text-[#047857] shrink-0">
                     <span className="text-sm font-bold text-[#0F172A]">
-                      {(user?.name || user?.email).slice(0, 1).toUpperCase()}
+                      {(user?.name || user?.email || "Adom member").slice(0, 1).toUpperCase()}
                     </span>
                   </div>
                   <div className="flex-1">
@@ -105,7 +103,7 @@ export default function AccountProfile() {
                     </p>
                     <p className="text-sm text-slate-600">{user?.email}</p>
                     <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#047857]">
-                      {(user?.provider ?? "customer").replace("_", " ").toUpperCase()} account
+                      {customer?.role === "admin" ? "ADMINISTRATOR" : "CUSTOMER"} account
                     </p>
                   </div>
                 </div>

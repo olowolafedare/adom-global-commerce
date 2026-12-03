@@ -19,7 +19,6 @@ export default function AccountAddresses() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setLoading(true);
     api
       .addresses()
       .then((result) => {

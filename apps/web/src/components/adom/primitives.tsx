@@ -70,21 +70,19 @@ export function Counter({
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   const reduce = useReducedMotion();
-  const [display, setDisplay] = useState(reduce ? value : 0);
+  const [animatedValue, setAnimatedValue] = useState(0);
 
   useEffect(() => {
-    if (!inView) return;
-    if (reduce) {
-      setDisplay(value);
-      return;
-    }
+    if (!inView || reduce) return;
     const controls = animate(0, value, {
       duration: 1.5,
       ease: [0.16, 1, 0.3, 1],
-      onUpdate: (latest) => setDisplay(latest),
+      onUpdate: (latest) => setAnimatedValue(latest),
     });
     return () => controls.stop();
   }, [inView, reduce, value]);
+
+  const display = reduce ? value : animatedValue;
 
   return (
     <span ref={ref}>

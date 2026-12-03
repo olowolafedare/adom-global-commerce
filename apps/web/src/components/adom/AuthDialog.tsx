@@ -1,65 +1,9 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, Eye, EyeOff, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, X } from "lucide-react";
 
 import { useAdom } from "@/context/adom";
-import { cn } from "@/lib/utils";
-
-const REGISTRATION_COUNTRIES = [
-  { code: "NG", name: "Nigeria", dialCode: "234" },
-  { code: "GH", name: "Ghana", dialCode: "233" },
-  { code: "KE", name: "Kenya", dialCode: "254" },
-  { code: "ZA", name: "South Africa", dialCode: "27" },
-  { code: "GB", name: "United Kingdom", dialCode: "44" },
-  { code: "US", name: "United States", dialCode: "1" },
-  { code: "CA", name: "Canada", dialCode: "1" },
-  { code: "IN", name: "India", dialCode: "91" },
-  { code: "AE", name: "United Arab Emirates", dialCode: "971" },
-] as const;
-
-const COUNTRY_DIAL_CODES: Record<string, string> = {
-  NG: "234",
-  GH: "233",
-  KE: "254",
-  ZA: "27",
-  GB: "44",
-  US: "1",
-  CA: "1",
-  IN: "91",
-  AE: "971",
-};
-
-function stripNonDigits(value: string): string {
-  return value.replace(/\D/g, "");
-}
-
-function normalizeRegistrationPhone(
-  phoneNumber: string,
-  countryCode: string,
-): string {
-  const digits = stripNonDigits(phoneNumber);
-  if (!digits) return phoneNumber;
-
-  const dialCode = COUNTRY_DIAL_CODES[countryCode];
-  if (!dialCode) return phoneNumber;
-
-  if (digits.startsWith(dialCode) && digits.length > dialCode.length) {
-    return "+" + digits;
-  }
-
-  if (digits.startsWith("0")) {
-    return "+" + dialCode + digits.slice(1);
-  }
-
-  return "+" + dialCode + digits;
-}
-
-const inputClass =
-  "mt-1.5 h-[50px] w-full rounded-xl border border-[#047857]/12 bg-white px-4 text-sm font-normal text-[#0F172A] outline-none transition placeholder:text-slate-400 focus:border-[#047857] focus:ring-4 focus:ring-[#047857]/20";
-
-const selectClass =
-  "mt-1.5 h-[50px] w-full rounded-xl border border-[#047857]/12 bg-white px-2.5 text-sm font-normal text-[#0F172A] outline-none transition focus:border-[#047857] focus:ring-4 focus:ring-[#047857]/20";
 
 export function AuthDialog() {
   const {
@@ -67,20 +11,12 @@ export function AuthDialog() {
     closeAuth,
     authMode,
     changeAuthMode,
-    signIn,
-    signUp,
     signInWithGoogle,
     signUpWithGoogle,
     authError,
     authNext,
   } = useAdom();
 
-  const [xedruoId, setXedruoId] = useState("");
-  const [name, setName] = useState("");
-  const [countryCode, setCountryCode] = useState("NG");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [showUnlinkedNotice, setShowUnlinkedNotice] = useState(
@@ -132,33 +68,6 @@ export function AuthDialog() {
       );
       setBusy(false);
     }
-  }
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      if (authMode === "signin") {
-        await signIn(xedruoId, password);
-        return;
-      }
-
-      await signUp(name, normalizeRegistrationPhone(phoneNumber, countryCode), countryCode, password);
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "We couldn't complete your request",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function changeMode() {
-    changeAuthMode(authMode === "signin" ? "signup" : "signin");
-    setError("");
   }
 
   if (!authOpen) return null;

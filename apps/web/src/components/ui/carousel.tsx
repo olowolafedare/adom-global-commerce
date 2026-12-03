@@ -93,12 +93,18 @@ function Carousel({
 
   React.useEffect(() => {
     if (!api) return
-    onSelect(api)
-    api.on("reInit", onSelect)
-    api.on("select", onSelect)
+    const sync = () => onSelect(api)
+    api.on("reInit", sync)
+    api.on("select", sync)
+
+    // Mirror the current selection after paint instead of synchronously in the
+    // effect body, which would cascade renders on mount.
+    const frame = requestAnimationFrame(sync)
 
     return () => {
-      api?.off("select", onSelect)
+      cancelAnimationFrame(frame)
+      api?.off("reInit", sync)
+      api?.off("select", sync)
     }
   }, [api, onSelect])
 
