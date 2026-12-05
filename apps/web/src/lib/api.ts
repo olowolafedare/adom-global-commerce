@@ -367,6 +367,26 @@ export const api = {
   adminCategories: () =>
     request<{ categories: ApiAdminCategory[] }>("/api/admin/categories"),
 
+  adminUploadProductImage: async (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    const response = await fetch(`${BASE}/api/admin/products/media`, {
+      method: "POST",
+      credentials: "include",
+      body: form,
+    });
+    const payload = (await response.json().catch(() => null)) as
+      | { key?: string; publicUrl?: string; error?: string }
+      | null;
+    if (!response.ok) {
+      throw new ApiError(response.status, payload?.error ?? "Could not upload the product image.");
+    }
+    if (!payload?.publicUrl) {
+      throw new ApiError(502, "The upload service did not return a public image URL.");
+    }
+    return payload as { key: string; publicUrl: string };
+  },
+
   adminCreateProduct: (body: ApiAdminProductInput) =>
     request<{ ok: boolean; product: { id: string; name: string; status: string } }>(
       "/api/admin/products",
