@@ -27,6 +27,24 @@ app.get("/api/config", (c) => {
   });
 });
 
+app.get("/api/media/*", async (c) => {
+  const env = envOf(c);
+  const pathname = new URL(c.req.url).pathname;
+  const key = pathname.slice("/api/media/".length);
+  if (!key || !env.R2) return c.json({ error: "Media not found." }, 404);
+
+  const object = await env.R2.get(key);
+  if (!object) return c.json({ error: "Media not found." }, 404);
+
+  const headers = new Headers();
+  if (object.httpMetadata?.contentType) {
+    headers.set("Content-Type", object.httpMetadata.contentType);
+  }
+  headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  headers.set("X-Content-Type-Options", "nosniff");
+  return new Response(object.body, { headers });
+});
+
 app.get("/api/health", (c) =>
   c.json({
     ok: true,
