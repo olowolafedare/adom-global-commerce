@@ -135,7 +135,7 @@ export function HowItWorks() {
               <span className="grid size-6 place-items-center rounded-full border border-white/15">
                 <Check className="size-3 text-[#FDE047]" />
               </span>
-              One account Â· every order Â· no extra apps
+              One account · every order · no extra apps
             </div>
           </div>
 
@@ -187,7 +187,7 @@ function PanelHeader({ icon: Icon, title, meta }: { icon: typeof Store; title: s
 function BuyPanel() {
   return (
     <>
-      <PanelHeader icon={ShoppingBag} title="Catalogue" meta="Lagos Â· NG" />
+      <PanelHeader icon={ShoppingBag} title="Catalogue" meta="Lagos · NG" />
 
       <div className="mt-5 flex-1 space-y-3">
         <div className="rounded-2xl border border-white/8 bg-white/[0.04] p-3">
@@ -204,7 +204,7 @@ function BuyPanel() {
                 <div className="min-w-0">
                   <p className="text-[11px] uppercase tracking-[0.16em] text-[#FDE047]/70">Nearby</p>
                   <p className="mt-1 truncate text-[15px] font-semibold">Weekly Grocery Box</p>
-                  <p className="mt-0.5 text-[12px] text-[#F8FAFC]/65">Fresh Basket Â· Yaba</p>
+                  <p className="mt-0.5 text-[12px] text-[#F8FAFC]/65">Fresh Basket · Yaba</p>
                 </div>
                 <span className="flex shrink-0 items-center gap-1 text-[12px] text-[#F8FAFC]/85">
                   <Star className="size-2.5 fill-[#FDE047] text-[#FDE047]" />
@@ -213,8 +213,8 @@ function BuyPanel() {
               </div>
               <div className="mt-3 flex items-end justify-between">
                 <div>
-                  <p className="text-[17px] font-semibold text-[#F8FAFC]">â‚¦42,500</p>
-                  <p className="text-[12px] text-[#F8FAFC]/55 line-through">â‚¦50,000</p>
+                  <p className="text-[17px] font-semibold text-[#F8FAFC]">₦42,500</p>
+                  <p className="text-[12px] text-[#F8FAFC]/55 line-through">₦50,000</p>
                 </div>
                 <span className="flex h-7 items-center gap-1 rounded-full bg-[#FDE047] px-3 text-[12px] font-bold text-[#0F172A]">
                   <ShoppingBag className="size-3" />
@@ -227,8 +227,8 @@ function BuyPanel() {
 
         <div className="grid grid-cols-2 gap-2">
           {[
-            { icon: Clock, title: "Express", note: "28 min Â· â‚¦1,500", active: true },
-            { icon: Package, title: "Scheduled", note: "Tomorrow Â· Free", active: false },
+            { icon: Clock, title: "Express", note: "28 min · ₦1,500", active: true },
+            { icon: Package, title: "Scheduled", note: "Tomorrow · Free", active: false },
           ].map((option) => (
             <div
               key={option.title}
@@ -266,7 +266,7 @@ function BuyPanel() {
       <div className="mt-4 flex items-center justify-between rounded-xl bg-[#FDE047] px-4 py-3 text-[#0F172A]">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] opacity-60">Your pack</p>
-          <p className="text-[16px] font-bold">2 items Â· â‚¦69,900</p>
+          <p className="text-[16px] font-bold">2 items · ₦69,900</p>
         </div>
         <span className="flex items-center gap-1 text-[13px] font-bold">
           Checkout
@@ -276,4 +276,3 @@ function BuyPanel() {
     </>
   );
 }
-
