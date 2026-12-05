@@ -31,7 +31,7 @@ const NAV = [
 ];
 
 const TICKER = [
-  "Free delivery over â‚¦150,000",
+  "Free delivery over ₦150,000",
   "Same-day delivery in 32 cities",
   "Buyer protection on every order",
   "Pay on delivery available",
