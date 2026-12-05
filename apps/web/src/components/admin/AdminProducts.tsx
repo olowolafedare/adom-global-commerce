@@ -123,6 +123,7 @@ export function AdminProducts() {
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const load = useCallback(async () => {
@@ -216,6 +217,21 @@ export function AdminProducts() {
       });
     } finally {
       setSavingId(null);
+    }
+  };
+
+  const uploadProductImage = async (file: File) => {
+    if (!editor || uploadingImage) return;
+    setUploadingImage(true);
+    setFormError(null);
+    try {
+      const uploaded = await api.adminUploadProductImage(file);
+      updateForm("image", uploaded.publicUrl);
+      toast.success("Product image uploaded", { description: "Saved to Cloudflare R2" });
+    } catch (cause) {
+      setFormError(cause instanceof Error ? cause.message : "Could not upload the product image.");
+    } finally {
+      setUploadingImage(false);
     }
   };
 
@@ -737,20 +753,28 @@ export function AdminProducts() {
                 </Field>
 
                 <Field
-                  label="Image URL"
-                  htmlFor="product-image"
-                  hint="Optional. Falls back to the icon artwork."
+                  label="Product image"
+                  htmlFor="product-image-file"
+                  hint="Upload to Cloudflare R2, or leave empty to use the artwork icon. Maximum 10 MB."
                   className="sm:col-span-2"
                 >
                   <input
-                    id="product-image"
-                    type="url"
-                    value={editor.form.image}
-                    onChange={(event) => updateForm("image", event.target.value)}
-                    placeholder="https://…"
-                    className={inputClass}
+                    id="product-image-file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                    disabled={uploadingImage}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) void uploadProductImage(file);
+                      event.currentTarget.value = "";
+                    }}
+                    className="block w-full rounded-xl border border-[#047857]/15 bg-white px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#047857] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white"
                   />
                 </Field>
+
+                {uploadingImage ? (
+                  <p className="sm:col-span-2 text-sm font-medium text-[#047857]">Uploading image to R2…</p>
+                ) : null}
 
                 {editor.form.image ? (
                   <div className="sm:col-span-2">
