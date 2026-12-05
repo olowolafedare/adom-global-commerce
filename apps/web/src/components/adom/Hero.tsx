@@ -48,7 +48,7 @@ export function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: softEase }}
             >
-              <Eyebrow>Global commerce Â· local delivery</Eyebrow>
+              <Eyebrow>Global commerce · local delivery</Eyebrow>
             </motion.div>
 
             <motion.h1
@@ -158,7 +158,7 @@ function OrderConsole() {
               <AdomMark tone="light" compact className="[&>span]:size-7 [&>span]:rounded-lg" />
               <div>
                 <p className="text-[13.5px] font-semibold text-[#F8FAFC]">Order AD-4820</p>
-                <p className="text-[11.5px] text-[#F8FAFC]/65">Fresh Basket Â· Yaba</p>
+                <p className="text-[11.5px] text-[#F8FAFC]/65">Fresh Basket · Yaba</p>
               </div>
             </div>
             <span className="flex items-center gap-1.5 rounded-full border border-[#FDE047]/25 bg-[#FDE047]/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-[#FDE047]">
@@ -203,7 +203,7 @@ function OrderConsole() {
               <span className="grid size-6 place-items-center rounded-full bg-[#FDE047] text-[#0F172A]">
                 <Truck className="size-3" />
               </span>
-              <span className="text-[11.5px] font-medium text-[#F8FAFC]/95">Courier Â· 1.2 km</span>
+              <span className="text-[11.5px] font-medium text-[#F8FAFC]/95">Courier · 1.2 km</span>
             </motion.div>
 
             <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-lg bg-[#047857]/80 px-2.5 py-1.5 text-[11.5px] text-[#F8FAFC]/90 backdrop-blur">
@@ -278,7 +278,7 @@ function OrderConsole() {
               </p>
               <p className="text-[11px] text-[#F8FAFC]/60">Free delivery applied</p>
             </div>
-            <p className="shrink-0 text-[13.5px] font-semibold text-[#FDE047]">â‚¦42,500</p>
+            <p className="shrink-0 text-[13.5px] font-semibold text-[#FDE047]">₦42,500</p>
           </div>
         </div>
       </div>
@@ -307,7 +307,7 @@ function OrderConsole() {
         </span>
         <div>
           <p className="text-[12px] font-semibold text-[#F8FAFC]">Musa is on the way</p>
-          <p className="text-[11px] text-[#F8FAFC]/65">Rated 4.9 Â· 812 deliveries</p>
+          <p className="text-[11px] text-[#F8FAFC]/65">Rated 4.9 · 812 deliveries</p>
         </div>
       </motion.div>
     </motion.div>
