@@ -6,6 +6,46 @@ import { errorResponse, requireAdmin } from "../../server/http.mjs";
 
 export const adminRoutes = new Hono();
 
+adminRoutes.post("/admin/products/media", async (c) => {
+  try {
+    const auth = await requireAdmin(c);
+    if (auth.response) return auth.response;
+
+    const form = await c.req.formData();
+    const file = form.get("file");
+    if (!(file instanceof File)) {
+      return c.json({ error: "Choose an image file." }, 400);
+    }
+
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
+    if (!allowedTypes.has(file.type)) {
+      return c.json({ error: "Only JPEG, PNG, WebP, GIF or AVIF images are allowed." }, 400);
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      return c.json({ error: "The product image must be 10 MB or smaller." }, 413);
+    }
+
+    if (!c.env.R2) {
+      return c.json({ error: "The product media R2 bucket is not configured." }, 503);
+    }
+
+    const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1].replace("jpeg", "jpg");
+    const key = `product-media/${crypto.randomUUID()}.${extension}`;
+    await c.env.R2.put(key, await file.arrayBuffer(), {
+      httpMetadata: { contentType: file.type },
+    });
+
+    const mediaBase = String(c.env.PUBLIC_MEDIA_URL || c.env.ADOM_BACKEND_ORIGIN || "").replace(/\/+$/, "");
+    const publicUrl = c.env.PUBLIC_MEDIA_URL
+      ? `${mediaBase}/${key}`
+      : `${mediaBase}/api/media/${key}`;
+
+    return c.json({ ok: true, key, publicUrl }, 201);
+  } catch (error) {
+    return errorResponse(c, error);
+  }
+});
+
 const ORDER_STATUSES = ["placed", "confirmed", "packed", "shipped", "delivered", "cancelled"];
 const PRODUCT_STATUSES = ["active", "draft"];
 const PRODUCT_ICONS = new Set(["bag", "smartphone", "sneakers", "cooker", "grocery", "headphones"]);
