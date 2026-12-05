@@ -362,7 +362,7 @@ function ClosingCta() {
         aria-hidden="true"
       >
         <p className="adom-outline-text whitespace-nowrap font-display text-[16vw] font-semibold leading-none tracking-[-0.06em]">
-          LAGOS Â· NAIROBI Â· ACCRA
+          LAGOS · NAIROBI · ACCRA
         </p>
       </div>
 
