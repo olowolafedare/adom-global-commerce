@@ -239,7 +239,7 @@ export function CartDrawer() {
                               <div className="min-w-0">
                                 <p className="truncate text-[15px] font-semibold">{product.name}</p>
                                 <p className="mt-0.5 truncate text-[14px] text-slate-500">
-                                  {product.seller} Â· {product.location}
+                                  {product.seller} · {product.location}
                                 </p>
                               </div>
                               <button
@@ -353,7 +353,7 @@ export function CartDrawer() {
                         <Loader2 className="size-4 animate-spin" />
                       ) : user ? (
                         <>
-                          Place order Â· {formatNaira(total)}
+                          Place order · {formatNaira(total)}
                           <ArrowRight className="size-4" />
                         </>
                       ) : (
@@ -364,7 +364,7 @@ export function CartDrawer() {
                       )}
                     </button>
                     <p className="text-center text-[13px] text-slate-500">
-                      Pay on delivery Â· Buyer protection on every order
+                      Pay on delivery · Buyer protection on every order
                     </p>
                   </form>
                 </footer>
