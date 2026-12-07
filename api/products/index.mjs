@@ -122,6 +122,7 @@ productRoutes.post("/seller/products", async (c) => {
     if (!CATEGORY_LIST.some((item) => item.id === category && item.id !== "all")) {
       return c.json({ error: "Choose a valid product category." }, 400);
     }
+    if (!imageUrls.length) return c.json({ error: "Upload at least one product photo before publishing." }, 400);
     if (imageUrls.some((url) => !/^https?:\/\//i.test(url))) {
       return c.json({ error: "Product photo links must be valid HTTP or HTTPS URLs." }, 400);
     }
