@@ -111,7 +111,7 @@ export const products = pgTable(
     buyerScope: text("buyer_scope").notNull().default("local"),
     priceType: text("price_type").notNull().default("fixed"),
     minimumOffer: numeric("minimum_offer", { precision: 12, scale: 2 }),
-    deliveryFee: numeric("delivery_fee", { precision: 12, scale: 2 }).notNull().default("0"),
+    deliveryFee: numeric("delivery_fee", { precision: 12, scale: 2 }),
     deliveryMode: text("delivery_mode").notNull().default("delivery"),
     deliveryTime: text("delivery_time"),
     warranty: text("warranty"),
