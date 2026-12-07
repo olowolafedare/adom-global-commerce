@@ -226,6 +226,19 @@ export const api = {
 
   logout: () => request<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
 
+  product: async (id: string) => request<Product>(`/api/products/${encodeURIComponent(id)}`),
+
+  uploadSellerProductImage: async (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    const response = await fetch(`${BASE}/api/seller/products/media`, { method: "POST", credentials: "include", body: form });
+    const payload = (await response.json().catch(() => null)) as { publicUrl?: string; error?: string } | null;
+    if (!response.ok || !payload?.publicUrl) throw new ApiError(response.status, payload?.error ?? "Could not upload this product photo.");
+    return { publicUrl: payload.publicUrl };
+  },
+
+  createSellerProduct: (body: { name: string; category: string; description: string; condition: string; brand: string; model: string; price: number; currency: string; priceType: string; minimumOffer: number | null; location: string; country: string; buyerScope: string; deliveryFee: number; deliveryMode: string; deliveryTime: string; quantity: number; imageUrls: string[]; warranty: string; returnPolicy: string }) => request<{ ok: boolean; product: Product }>("/api/seller/products", { method: "POST", body: JSON.stringify(body) }),
+
   products: async (params?: { category?: string; q?: string; express?: boolean }) => {
     const search = new URLSearchParams();
     if (params?.category && params.category !== "all") search.set("category", params.category);

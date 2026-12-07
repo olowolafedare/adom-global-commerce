@@ -8,6 +8,9 @@ import AccountOrders from "./pages/AccountOrders";
 import AccountAddresses from "./pages/AccountAddresses";
 import AdminPage from "./pages/AdminPage";
 import CartPage from "./pages/CartPage";
+import CategoryPage from "./pages/CategoryPage";
+import ProductDetailPage from "./pages/ProductDetailPage";
+import SellPage from "./pages/SellPage";
 import { AdomProvider } from "./context/adom";
 import "./index.css";
 
@@ -119,6 +122,9 @@ function App() {
       <AdomProvider>
         <BrowserRouter>
           <Routes>
+            <Route path="category/:categoryId" element={<RouteErrorBoundary route="category"><CategoryPage /></RouteErrorBoundary>} />
+            <Route path="product/:productId" element={<RouteErrorBoundary route="product"><ProductDetailPage /></RouteErrorBoundary>} />
+            <Route path="sell" element={<RouteErrorBoundary route="sell"><SellPage /></RouteErrorBoundary>} />
             <Route
               path="account"
               element={

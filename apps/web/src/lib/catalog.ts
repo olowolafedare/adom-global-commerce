@@ -17,6 +17,15 @@ export type Product = {
   express: boolean;
   blurb: string;
   specs: string[];
+  priceType?: "fixed" | "negotiable";
+  deliveryFee?: number | null;
+  buyerScope?: "local" | "international" | "both";
+  condition?: string;
+  deliveryMode?: string;
+  deliveryTime?: string | null;
+  country?: string;
+  warranty?: string | null;
+  returnPolicy?: string | null;
 };
 
 type CatalogueFile = {
