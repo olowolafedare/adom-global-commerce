@@ -124,6 +124,26 @@ function Catalogue() {
     return map;
   }, [products]);
 
+  const displayCategories = useMemo(() => {
+    const merged = new Map(
+      CATEGORY_LIST.filter((item) => item.id !== "all").map((item) => [item.id, item]),
+    );
+    for (const item of categories) {
+      if (item.id !== "all" && !merged.has(item.id)) merged.set(item.id, item);
+    }
+    return [{ id: "all", label: "All" }, ...merged.values()];
+  }, [categories]);
+
+  const weddingProducts = useMemo(
+    () => products.filter((product) =>
+      product.category === "fashion" &&
+      /wedding|bridal|bride|gown|dress|suit|tuxedo|aso.?ebi|veil/i.test(
+        `${product.name} ${product.blurb} ${product.specs.join(" ")}`,
+      ),
+    ),
+    [products],
+  );
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return products.filter((product) => {
@@ -168,32 +188,43 @@ function Catalogue() {
           </div>
         </Reveal>
 
-        {user ? (
-          <Reveal delay={0.04} className="mt-6">
-            <button
-              type="button"
-              onClick={() => setCategory("fashion")}
-              className="group flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl border border-[#047857]/15 bg-[#ECFDF5] px-4 py-3 text-left transition hover:border-[#047857]/35 hover:bg-[#E2F7EB] sm:px-5"
-              aria-label="Explore Adom Aura exclusive fashion collection"
-            >
-              <span className="min-w-0">
-                <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#047857]">Adom Aura · Exclusive collection</span>
-                <span className="mt-1 block font-display text-[18px] font-semibold tracking-[-0.02em] text-[#123D2B] sm:text-[20px]">Wedding gowns, suits & dresses</span>
-                <span className="mt-1 block text-[12.5px] text-[#426653]">Discover our dedicated fashion collection</span>
-                <span className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-[#047857]">Explore collection <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" /></span>
+        <Reveal delay={0.04} className="mt-6">
+          <section className="relative overflow-hidden rounded-[24px] border border-[#C9A66B]/30 bg-[linear-gradient(115deg,#17251E_0%,#234C39_58%,#C9A66B_150%)] p-5 text-white shadow-[0_22px_50px_-32px_rgba(0,0,0,0.8)] sm:p-7">
+            <div className="relative z-10 max-w-[620px]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#E8D6B5]/35 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#E8D6B5]">
+                <Sparkles className="size-3" /> Adom Aura · Wedding edit
               </span>
-              <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-[#D2EBDD] text-[#047857] sm:size-16">
-                <Shirt className="size-7" />
-              </span>
-            </button>
-          </Reveal>
-        ) : null}
+              <h2 className="mt-4 max-w-[18ch] font-display text-[clamp(1.65rem,4vw,2.65rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
+                Your day. Your forever look.
+              </h2>
+              <p className="mt-2 max-w-[44ch] text-[13px] leading-relaxed text-white/75">
+                Discover bridal gowns, wedding suits, bridesmaid dresses and finishing touches listed by Adom sellers.
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <button type="button" onClick={() => { setCategory("fashion"); setQuery("wedding"); }}
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-[#E8D6B5] px-4 text-[12px] font-bold text-[#18221D] transition hover:bg-white">
+                  Explore wedding listings <ArrowRight className="size-3.5" />
+                </button>
+                <span className="text-[11px] text-white/60">
+                  {weddingProducts.length} wedding {weddingProducts.length === 1 ? "listing" : "listings"} available
+                </span>
+              </div>
+            </div>
+            <div className="pointer-events-none absolute -right-8 -top-10 hidden size-64 rounded-full border border-white/10 sm:block" />
+            <div className="pointer-events-none absolute -right-1 -bottom-24 hidden size-72 rounded-full border border-[#E8D6B5]/20 sm:block" />
+          </section>
+          {weddingProducts.length > 0 && (
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {weddingProducts.slice(0, 3).map((product, index) => (
+                <ProductCard key={product.id} product={product} index={index} />
+              ))}
+            </div>
+          )}
+        </Reveal>
 
         <Reveal delay={0.08} className="mt-8">
           <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(104px,1fr))]">
-            {[{ id: "all", label: "All" }, ...categories].filter(
-              (item) => item.id === "all" || (counts.get(item.id) ?? 0) > 0,
-            ).map((item) => {
+            {displayCategories.map((item) => {
               const Icon = CATEGORY_ICONS[item.id] ?? LayoutGrid;
               const active = category === item.id;
               const count =
@@ -297,10 +328,12 @@ function Catalogue() {
             </h3>
             <p className="mt-1.5 max-w-[280px] text-[14.5px] text-slate-600">
               {catalogueState === "loading"
-                ? "The catalogue is loading Products will appear here when ready."
-                : catalogueState === "database" && products.length === 0
-                  ? "There are no published products yet Please check back soon."
-                  : "Try another search or clear the filters; the full catalogue is one tap away."}
+                ? "The catalogue is loading. Products will appear here when ready."
+                : category !== "all" && (counts.get(category) ?? 0) === 0
+                  ? "No listings in this category yet. The category will stay here while sellers add products."
+                  : catalogueState === "database" && products.length === 0
+                    ? "There are no published products yet. Please check back soon."
+                    : "Try another search or clear the filters; the full catalogue is one tap away."}
             </p>
             <button
               type="button"
