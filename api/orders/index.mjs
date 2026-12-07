@@ -271,7 +271,8 @@ orderRoutes.post("/orders", async (c) => {
         }
         const variants = await db.query(
           `select v.id as variant_id, v.sku, v.price, v.name as variant_name,
-                  p.name as product_name
+                  p.name as product_name, p.seller, p.seller_subject,
+                  p.delivery_fee, p.delivery_mode
            from product_variants v
            join products p on p.id = v.product_id
            where v.product_id = $1 and v.is_available = true
@@ -295,13 +296,21 @@ orderRoutes.post("/orders", async (c) => {
           quantity,
           unitPrice,
           lineTotal: unitPrice * quantity,
+          sellerKey: variant.seller_subject || variant.seller || productId,
+          sellerDeliveryFee: variant.delivery_fee == null ? null : Number(variant.delivery_fee),
+          deliveryMode: variant.delivery_mode || "delivery",
         });
       }
       if (!lines.length) return c.json({ error: "Your pack is empty." }, 400);
 
       const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
-      const deliveryFee =
-        subtotal >= catalogue.freeDeliveryFrom ? 0 : catalogue.deliveryFee;
+      const fallbackDeliveryFee = subtotal >= catalogue.freeDeliveryFrom ? 0 : catalogue.deliveryFee;
+      const deliveryBySeller = new Map();
+      for (const line of lines) {
+        const fee = line.deliveryMode === "pickup" ? 0 : line.sellerDeliveryFee ?? fallbackDeliveryFee;
+        deliveryBySeller.set(line.sellerKey, Math.max(deliveryBySeller.get(line.sellerKey) ?? 0, fee));
+      }
+      const deliveryFee = [...deliveryBySeller.values()].reduce((sum, fee) => sum + fee, 0);
       const total = subtotal + deliveryFee;
       const reference = `ADM-${Date.now().toString(36).toUpperCase()}`;
 
