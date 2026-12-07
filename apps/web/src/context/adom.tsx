@@ -291,7 +291,17 @@ export function AdomProvider({ children }: { children: ReactNode }) {
     [cartLines],
   );
 
-  const deliveryFee = subtotal === 0 || subtotal >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE;
+  const deliveryFee = (() => {
+    if (!cartLines.length) return 0;
+    const fallbackFee = subtotal >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE;
+    const bySeller = new Map<string, number>();
+    for (const line of cartLines) {
+      const key = line.product.seller || line.product.id;
+      const fee = line.product.deliveryMode === "pickup" ? 0 : line.product.deliveryFee ?? fallbackFee;
+      bySeller.set(key, Math.max(bySeller.get(key) ?? 0, fee));
+    }
+    return [...bySeller.values()].reduce((sum, fee) => sum + fee, 0);
+  })();
   const total = subtotal + deliveryFee;
 
   const placeOrder = useCallback(
