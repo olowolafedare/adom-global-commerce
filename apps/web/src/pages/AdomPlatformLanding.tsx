@@ -52,7 +52,7 @@ function Catalogue() {
     if (tab === "Home") { setCategory("all"); setQuery(""); window.scrollTo({ top: 0, behavior: "smooth" }); }
     else if (tab === "Categories") document.getElementById("adom-categories")?.scrollIntoView({ behavior: "smooth" });
     else if (tab === "Saved") { setCategory("all"); setQuery(""); document.getElementById("adom-products")?.scrollIntoView({ behavior: "smooth" }); }
-    else if (tab === "Messages") { if (!user) openAuth("signin"); else window.location.assign("/account?section=messages"); }
+    else if (tab === "Messages") { if (!user) openAuth("signin"); else window.location.assign("/account"); }
     else if (tab === "Profile") { if (!user) openAuth("signin"); else window.location.assign("/account"); }
   };
   const chooseCategory = (id: string) => { setActiveTab("Categories"); setCategory(id); setQuery(""); document.getElementById("adom-products")?.scrollIntoView({ behavior: "smooth" }); };
@@ -71,7 +71,7 @@ function Catalogue() {
       <section id="adom-categories" className="scroll-mt-4">
         <div className="mb-3 flex items-center justify-between"><h2 className="text-base font-bold text-[#183B27] sm:text-lg">Shop by category</h2><button onClick={() => { setCategory("all"); setActiveTab("Categories"); }} className="text-xs font-semibold text-[#17643B]">View all</button></div>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
-          {CATEGORIES.map((item) => { const Icon = item.icon; const active = category === item.id; return <button key={item.id} type="button" onClick={() => chooseCategory(item.id)} aria-pressed={active} className={"group relative flex min-h-[104px] flex-col items-center justify-end overflow-hidden rounded-xl border bg-white p-2 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:min-h-[132px] " + (active ? "border-[#17643B] ring-2 ring-[#17643B]/15" : "border-[#E5E9DF")}>
+          {CATEGORIES.map((item) => { const Icon = item.icon; const active = category === item.id; return <button key={item.id} type="button" onClick={() => chooseCategory(item.id)} aria-pressed={active} className={"group relative flex min-h-[104px] flex-col items-center justify-end overflow-hidden rounded-xl border bg-white p-2 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:min-h-[132px] " + (active ? "border-[#17643B] ring-2 ring-[#17643B]/15" : "border-[#E5E9DF]")}>
             <img src={"/images/adom-category-" + item.id + ".svg"} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
             <span className="relative z-10 w-full rounded-lg bg-white/90 px-1.5 py-1 text-[11px] font-bold leading-tight text-[#173B27] backdrop-blur-sm sm:text-sm">{item.label}</span><Icon className="absolute right-2 top-2 z-10 size-4 text-[#145B35]" />
           </button>; })}
