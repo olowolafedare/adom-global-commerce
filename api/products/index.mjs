@@ -74,6 +74,29 @@ productRoutes.get("/products/:id", async (c) => {
 });
 
 
+
+productRoutes.post("/seller/products/media", async (c) => {
+  try {
+    const auth = await requireCustomer(c);
+    if (!auth) return c.json({ error: "Sign in before uploading product photos." }, 401);
+    const form = await c.req.formData();
+    const file = form.get("file");
+    if (!(file instanceof File)) return c.json({ error: "Choose an image file." }, 400);
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
+    if (!allowedTypes.has(file.type)) return c.json({ error: "Use a JPEG, PNG, WebP, GIF or AVIF image." }, 400);
+    if (file.size > 10 * 1024 * 1024) return c.json({ error: "Each product photo must be 10 MB or smaller." }, 413);
+    if (!c.env.R2) return c.json({ error: "Seller photo storage is not configured yet." }, 503);
+    const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1].replace("jpeg", "jpg");
+    const key = "seller-product-media/" + auth.customer.id + "/" + crypto.randomUUID() + "." + extension;
+    await c.env.R2.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+    const base = String(c.env.PUBLIC_MEDIA_URL || c.env.ADOM_BACKEND_ORIGIN || "").replace(/\\/+$/, "");
+    const publicUrl = c.env.PUBLIC_MEDIA_URL ? base + "/" + key : base + "/api/media/" + key;
+    return c.json({ ok: true, key, publicUrl }, 201);
+  } catch (error) {
+    return errorResponse(c, error);
+  }
+});
+
 productRoutes.post("/seller/products", async (c) => {
   try {
     const auth = await requireCustomer(c);
