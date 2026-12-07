@@ -89,7 +89,7 @@ productRoutes.post("/seller/products/media", async (c) => {
     const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1].replace("jpeg", "jpg");
     const key = "seller-product-media/" + auth.customer.id + "/" + crypto.randomUUID() + "." + extension;
     await c.env.R2.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
-    const base = String(c.env.PUBLIC_MEDIA_URL || c.env.ADOM_BACKEND_ORIGIN || "").replace(/\\/+$/, "");
+    const base = String(c.env.PUBLIC_MEDIA_URL || c.env.ADOM_BACKEND_ORIGIN || "").replace(/\/+$/, "");
     const publicUrl = c.env.PUBLIC_MEDIA_URL ? base + "/" + key : base + "/api/media/" + key;
     return c.json({ ok: true, key, publicUrl }, 201);
   } catch (error) {
