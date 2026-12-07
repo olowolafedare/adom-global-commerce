@@ -21,6 +21,11 @@ export type Product = {
   deliveryFee?: number;
   buyerScope?: "local" | "international" | "both";
   condition?: string;
+  deliveryMode?: string;
+  deliveryTime?: string | null;
+  country?: string;
+  warranty?: string | null;
+  returnPolicy?: string | null;
 };
 
 type CatalogueFile = {
