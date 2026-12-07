@@ -37,10 +37,8 @@ import { ProductCard } from "@/components/adom/ProductCard";
 import { SiteHeader } from "@/components/adom/SiteHeader";
 import {
   AdomMark,
-  Counter,
   Eyebrow,
   GoogleMark,
-  Marquee,
   Reveal,
 } from "@/components/adom/primitives";
 import { cn } from "@/lib/utils";
@@ -56,19 +54,11 @@ const CATEGORY_ICONS: Record<string, typeof Store> = {
   vehicles: Car,
 };
 
-const STATS: { value: number; suffix: string; label: string; decimals?: number }[] = [
-  { value: 6000, suffix: "+", label: "Products listed" },
-  { value: 23, suffix: "", label: "Cities on the map" },
-  { value: 25, suffix: " min", label: "Average delivery" },
-  { value: 1.3, suffix: "M", label: "Orders delivered", decimals: 1 },
-];
-
 export default function AdomPlatformLanding() {
   return (
     <div className="min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#0F172A] antialiased">
       <SiteHeader />
       <Hero />
-      <StatsBand />
       <Catalogue />
       <HowItWorks />
       <ClosingCta />
@@ -94,34 +84,6 @@ export default function AdomPlatformLanding() {
   );
 }
 
-/* ------------------------------- stats band -------------------------------- */
-
-function StatsBand() {
-  return (
-    <section className="border-b border-[#047857]/10 bg-[#F8FAFC]">
-      <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-y-8 px-5 py-10 sm:grid-cols-4 sm:px-8">
-        {STATS.map((stat, index) => (
-          <div
-            key={stat.label}
-            className={cn(
-              "px-2 sm:px-6",
-              index > 0 && "sm:border-l sm:border-[#047857]/10",
-              index % 2 === 1 && "border-l border-[#047857]/10 sm:border-l",
-            )}
-          >
-            <p className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-medium leading-none tracking-[-0.04em]">
-              <Counter value={stat.value} suffix={stat.suffix} decimals={stat.decimals ?? 0} />
-            </p>
-            <p className="mt-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-              {stat.label}
-            </p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 /* -------------------------------- catalogue -------------------------------- */
 
 function Catalogue() {
@@ -131,6 +93,7 @@ function Catalogue() {
   const [query, setQuery] = useState("");
   const [expressOnly, setExpressOnly] = useState(false);
   const [catalogueState, setCatalogueState] = useState<"loading" | "database" | "preview" | "error">("loading");
+  const { user } = useAdom();
 
   useEffect(() => {
     let alive = true;
@@ -201,6 +164,27 @@ function Catalogue() {
             {products.length} products
           </div>
         </Reveal>
+
+        {user ? (
+          <Reveal delay={0.04} className="mt-6">
+            <button
+              type="button"
+              onClick={() => setCategory("fashion")}
+              className="group flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl border border-[#047857]/15 bg-[#ECFDF5] px-4 py-3 text-left transition hover:border-[#047857]/35 hover:bg-[#E2F7EB] sm:px-5"
+              aria-label="Explore Adom Aura exclusive fashion collection"
+            >
+              <span className="min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#047857]">Adom Aura · Exclusive collection</span>
+                <span className="mt-1 block font-display text-[18px] font-semibold tracking-[-0.02em] text-[#123D2B] sm:text-[20px]">Wedding gowns, suits & dresses</span>
+                <span className="mt-1 block text-[12.5px] text-[#426653]">Discover our dedicated fashion collection</span>
+                <span className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-[#047857]">Explore collection <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" /></span>
+              </span>
+              <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-[#D2EBDD] text-[#047857] sm:size-16">
+                <Shirt className="size-7" />
+              </span>
+            </button>
+          </Reveal>
+        ) : null}
 
         <Reveal delay={0.08} className="mt-8">
           <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(104px,1fr))]">
@@ -352,19 +336,8 @@ function ClosingCta() {
       id="closing-cta"
       className="relative overflow-hidden bg-[#047857] py-20 text-center text-[#F8FAFC] sm:py-28"
     >
-      <div className="adom-grain absolute inset-0" aria-hidden="true" />
-      <div
-        className="pointer-events-none absolute left-1/2 top-full h-[38rem] w-[80rem] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(circle,rgba(250,204,21,0.2),transparent_65%)] blur-2xl"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none opacity-[0.05]"
-        aria-hidden="true"
-      >
-        <p className="adom-outline-text whitespace-nowrap font-display text-[16vw] font-semibold leading-none tracking-[-0.06em]">
-          LAGOS · NAIROBI · ACCRA
-        </p>
-      </div>
+
+
 
       <div className="relative mx-auto max-w-[720px] px-6">
         <Reveal>
@@ -387,7 +360,7 @@ function ClosingCta() {
           <p className="mx-auto mt-5 max-w-[46ch] text-[16px] leading-relaxed text-[#F8FAFC]/70">
             {user
               ? `Signed in as ${user.email} Your pack and orders live under this one account.`
-              : "Create one Adom account to shop and track every delivery Google takes about four seconds."}
+              : "Create an Adom account to browse products, shop sellers and manage your orders."}
           </p>
 
           <div className="mt-8 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
@@ -441,18 +414,7 @@ function ClosingCta() {
             )}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12.5px] text-[#F8FAFC]/60">
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="size-3.5" /> Buyer protection
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Package className="size-3.5" /> Free returns in 7 days
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Store className="size-3.5" /> 6,000+ products
-            </span>
-          </div>
-        </Reveal>
+       </Reveal>
       </div>
     </section>
   );
@@ -527,12 +489,6 @@ function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-14 select-none border-t border-white/8 pt-6" aria-hidden="true">
-          <p className="adom-outline-text font-display text-[clamp(4rem,14vw,11rem)] font-semibold leading-[0.8] tracking-[-0.06em]">
-            adom
-          </p>
-        </div>
-
         <div className="mt-8 flex flex-col gap-4 border-t border-white/8 py-6 text-[12.5px] text-[#F8FAFC]/55 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Adom, a Xedruo company. Trail ready, worldwide.</p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
@@ -547,12 +503,7 @@ function SiteFooter() {
         </div>
       </div>
 
-      <Marquee
-        items={["Shop", "Pay", "Receive"]}
-        duration={40}
-        className="border-t border-white/8 py-3"
-        itemClassName="text-[11.5px] uppercase tracking-[0.3em] text-[#F8FAFC]/20"
-      />
+
     </footer>
   );
 }

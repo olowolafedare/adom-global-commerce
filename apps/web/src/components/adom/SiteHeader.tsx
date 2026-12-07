@@ -23,19 +23,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAdom } from "@/context/adom";
 import { cn } from "@/lib/utils";
-import { AdomMark, GoogleMark, Marquee, softEase } from "./primitives";
+import { AdomMark, GoogleMark, softEase } from "./primitives";
 
 const NAV = [
   { label: "Shop", href: "#catalogue" },
   { label: "How it works", href: "#how" },
-];
-
-const TICKER = [
-  "Free delivery over ₦150,000",
-  "Same-day delivery in 32 cities",
-  "Buyer protection on every order",
-  "Pay on delivery available",
-  "One account across the Xedruo ecosystem",
 ];
 
 function focusCatalogue() {
@@ -80,14 +72,7 @@ export function SiteHeader() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <div className="border-b border-white/10 bg-[#065F46] text-[#F8FAFC]/85">
-        <Marquee
-          items={TICKER}
-          duration={52}
-          className="h-8"
-          itemClassName="text-[12.5px] tracking-[0.06em] text-[#F8FAFC]/85"
-        />
-      </div>
+
 
       <div
         className={cn(
