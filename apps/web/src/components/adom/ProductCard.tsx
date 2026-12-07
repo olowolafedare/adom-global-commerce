@@ -34,7 +34,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
               "rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]",
               product.badge === "Verified"
                 ? "bg-[#047857] text-[#F8FAFC]"
-                : "bg-[#FDE047] text-white",
+                : "bg-[#FDE047] text-[#18221D]",
             )}
           >
             {product.badge}
@@ -75,17 +75,17 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           {product.name}
         </h3>
 
-        <p className="mt-1 truncate text-[13px] text-slate-500">
+        <p className="mt-1 truncate text-[13px] text-white/55">
           {product.seller} · {product.location}
         </p>
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">
           <div>
-            <p className="text-[18px] font-semibold tracking-[-0.02em] text-[#0F172A]">
+            <p className="text-[18px] font-semibold tracking-[-0.02em] text-white">
               {formatNaira(product.price)}
             </p>
             {product.oldPrice && (
-              <p className="text-[13px] text-slate-500 line-through">
+              <p className="text-[13px] text-white/45 line-through">
                 {formatNaira(product.oldPrice)}
               </p>
             )}
