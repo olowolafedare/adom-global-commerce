@@ -4,7 +4,9 @@ import {
   ArrowRight,
   Car,
   LayoutGrid,
-  Package,
+  Heart,
+  MessageCircle,
+  PlusSquare,
   Search,
   ShieldCheck,
   Shirt,
@@ -56,7 +58,7 @@ const CATEGORY_ICONS: Record<string, typeof Store> = {
 
 export default function AdomPlatformLanding() {
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#0F172A] antialiased">
+    <div className="min-h-screen overflow-x-clip bg-[#050706] pb-24 text-white antialiased">
       <SiteHeader />
       <Hero />
       <Catalogue />
@@ -93,7 +95,6 @@ function Catalogue() {
   const [query, setQuery] = useState("");
   const [expressOnly, setExpressOnly] = useState(false);
   const [catalogueState, setCatalogueState] = useState<"loading" | "database" | "preview" | "error">("loading");
-  const { user } = useAdom();
 
   useEffect(() => {
     let alive = true;
@@ -121,13 +122,33 @@ function Catalogue() {
     return map;
   }, [products]);
 
+  const displayCategories = useMemo(() => {
+    const merged = new Map(
+      CATEGORY_LIST.filter((item) => item.id !== "all").map((item) => [item.id, item]),
+    );
+    for (const item of categories) {
+      if (item.id !== "all" && !merged.has(item.id)) merged.set(item.id, item);
+    }
+    return [{ id: "all", label: "All" }, ...merged.values()];
+  }, [categories]);
+
+  const weddingProducts = useMemo(
+    () => products.filter((product) =>
+      product.category === "fashion" &&
+      /wedding|bridal|bride|gown|dress|suit|tuxedo|aso.?ebi|veil/i.test(
+        `${product.name} ${product.blurb} ${product.specs.join(" ")}`,
+      ),
+    ),
+    [products],
+  );
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return products.filter((product) => {
       if (category !== "all" && product.category !== category) return false;
       if (expressOnly && !product.express) return false;
       if (!needle) return true;
-      return `${product.name} ${product.seller} ${product.location} ${product.category}`
+      return `${product.name} ${product.seller} ${product.location} ${product.category} ${product.blurb} ${product.specs.join(" ")}`
         .toLowerCase()
         .includes(needle);
     });
@@ -140,57 +161,72 @@ function Catalogue() {
   };
 
   return (
-    <section id="catalogue" className="relative bg-[#F8FAFC] py-20 sm:py-24">
-      <div className="mx-auto max-w-[1240px] px-6 sm:px-10">
+    <section id="catalogue" className="relative bg-[#050706] pb-10 pt-5 sm:pb-16 sm:pt-8">
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-8">
         <Reveal className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Eyebrow tone="light">The catalogue</Eyebrow>
-            <h2 className="mt-4 max-w-[18ch] font-display text-[clamp(2.2rem,4.7vw,3.7rem)] font-normal leading-[1.02] tracking-[-0.032em]">
-              Shopping that feels local
+            <Eyebrow tone="light">Browse categories</Eyebrow>
+            <h2 className="mt-1 max-w-[18ch] font-display text-[clamp(1.7rem,4vw,2.8rem)] font-semibold leading-tight tracking-[-0.02em] text-white">
+              Shop the marketplace
             </h2>
           </div>
-          <div className="flex items-center gap-2 text-[13px] text-slate-600">
+          <div className="flex items-center gap-2 text-[12px] text-white/60">
             <span
               className={cn(
                 "size-1.5 rounded-full",
-                catalogueState === "database" ? "animate-pulse bg-emerald-500" : "bg-[#047857]/25",
+                catalogueState === "database" ? "animate-pulse bg-emerald-400" : "bg-white/30",
               )}
             />
             {catalogueState === "loading" && "Loading catalogue…"}
             {catalogueState === "database" && "Live catalogue · Neon"}
             {catalogueState === "preview" && "Catalogue preview · local sample"}
             {catalogueState === "error" && "Preview · catalogue service unavailable"}
-            <span className="mx-1 h-3 w-px bg-[#047857]/15" />
+            <span className="mx-1 h-3 w-px bg-white/15" />
             {products.length} products
           </div>
         </Reveal>
 
-        {user ? (
-          <Reveal delay={0.04} className="mt-6">
-            <button
-              type="button"
-              onClick={() => setCategory("fashion")}
-              className="group flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl border border-[#047857]/15 bg-[#ECFDF5] px-4 py-3 text-left transition hover:border-[#047857]/35 hover:bg-[#E2F7EB] sm:px-5"
-              aria-label="Explore Adom Aura exclusive fashion collection"
-            >
-              <span className="min-w-0">
-                <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#047857]">Adom Aura · Exclusive collection</span>
-                <span className="mt-1 block font-display text-[18px] font-semibold tracking-[-0.02em] text-[#123D2B] sm:text-[20px]">Wedding gowns, suits & dresses</span>
-                <span className="mt-1 block text-[12.5px] text-[#426653]">Discover our dedicated fashion collection</span>
-                <span className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-[#047857]">Explore collection <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" /></span>
+        <Reveal delay={0.04} className="mt-6">
+          <section className="relative overflow-hidden rounded-[24px] border border-[#C9A66B]/30 bg-[linear-gradient(115deg,#17251E_0%,#234C39_58%,#C9A66B_150%)] p-5 text-white shadow-[0_22px_50px_-32px_rgba(0,0,0,0.8)] sm:p-7">
+            <div className="relative z-10 max-w-[620px]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#E8D6B5]/35 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#E8D6B5]">
+                <Sparkles className="size-3" /> Adom Aura · Wedding edit
               </span>
-              <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-[#D2EBDD] text-[#047857] sm:size-16">
-                <Shirt className="size-7" />
-              </span>
-            </button>
-          </Reveal>
-        ) : null}
+              <h2 className="mt-4 max-w-[18ch] font-display text-[clamp(1.65rem,4vw,2.65rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
+                Your day. Your forever look.
+              </h2>
+              <p className="mt-2 max-w-[44ch] text-[13px] leading-relaxed text-white/75">
+                Discover bridal gowns, wedding suits, bridesmaid dresses and finishing touches listed by Adom sellers.
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <button type="button" onClick={() => { setCategory("fashion"); setQuery("wedding"); }}
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-[#E8D6B5] px-4 text-[12px] font-bold text-[#18221D] transition hover:bg-white">
+                  Explore wedding listings <ArrowRight className="size-3.5" />
+                </button>
+                <span className="text-[11px] text-white/60">
+                  {weddingProducts.length} wedding {weddingProducts.length === 1 ? "listing" : "listings"} available
+                </span>
+              </div>
+            </div>
+            <div className="pointer-events-none absolute -right-8 -top-10 hidden size-64 rounded-full border border-white/10 sm:block" />
+            <div className="pointer-events-none absolute -right-1 -bottom-24 hidden size-72 rounded-full border border-[#E8D6B5]/20 sm:block" />
+          </section>
+          {weddingProducts.length > 0 ? (
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {weddingProducts.slice(0, 3).map((product, index) => (
+                <ProductCard key={product.id} product={product} index={index} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-3 text-[11px] leading-relaxed text-white/55">
+              No wedding listings have been published yet. Real bridal products will appear here as Adom sellers list them.
+            </p>
+          )}
+        </Reveal>
 
         <Reveal delay={0.08} className="mt-8">
           <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(104px,1fr))]">
-            {[{ id: "all", label: "All" }, ...categories].filter(
-              (item) => item.id === "all" || (counts.get(item.id) ?? 0) > 0,
-            ).map((item) => {
+            {displayCategories.map((item) => {
               const Icon = CATEGORY_ICONS[item.id] ?? LayoutGrid;
               const active = category === item.id;
               const count =
@@ -202,16 +238,16 @@ function Catalogue() {
                   onClick={() => setCategory(item.id)}
                   aria-pressed={active}
                   className={cn(
-                    "group flex flex-col items-start gap-2 rounded-2xl border p-3 text-left transition duration-300",
+                    "group flex min-w-0 flex-col items-center gap-2 rounded-2xl border p-2.5 text-center transition duration-300",
                     active
-                      ? "border-[#047857] bg-[#047857] text-[#F8FAFC]"
-                      : "border-[#047857]/10 bg-white/55 text-[#0F172A] hover:-translate-y-0.5 hover:border-[#047857]/30 hover:bg-white",
+                      ? "border-emerald-400/60 bg-emerald-500/15 text-white"
+                      : "border-white/10 bg-[#151917] text-white/90 hover:border-emerald-400/40 hover:bg-[#1c2420]",
                   )}
                 >
                   <span
                     className={cn(
                       "grid size-8 place-items-center rounded-lg transition",
-                      active ? "bg-[#FDE047] text-[#0F172A]" : "bg-[#ECFDF5] text-[#047857]",
+                      active ? "bg-emerald-400 text-[#06110b]" : "bg-white/10 text-emerald-300",
                     )}
                   >
                     <Icon className="size-4" />
@@ -234,15 +270,15 @@ function Catalogue() {
         </Reveal>
 
         <Reveal delay={0.12} className="mt-6">
-          <div className="flex flex-col gap-3 rounded-2xl border border-[#047857]/10 bg-white/55 p-2.5 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#151917] p-2.5 sm:flex-row sm:items-center">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-white/45" />
               <input
                 id="catalogue-search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search products or categoriesâ€¦"
-                className="h-11 w-full rounded-xl border border-transparent bg-white pl-10 pr-9 text-[15px] outline-none transition placeholder:text-slate-500 focus:border-[#047857]/25 focus:ring-4 focus:ring-[#047857]/6"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#080b09] pl-10 pr-9 text-[15px] text-white outline-none transition placeholder:text-white/40 focus:border-emerald-400/50 focus:ring-4 focus:ring-emerald-400/10"
               />
               {query && (
                 <button
@@ -264,14 +300,14 @@ function Catalogue() {
                 className={cn(
                   "flex h-11 items-center gap-2 rounded-xl border px-3.5 text-[13.5px] font-semibold transition",
                   expressOnly
-                    ? "border-[#047857] bg-[#047857] text-[#FDE047]"
-                    : "border-[#047857]/12 bg-white text-slate-700 hover:border-[#047857]/30",
+                    ? "border-emerald-400 bg-emerald-500/15 text-emerald-300"
+                    : "border-white/10 bg-[#080b09] text-white/75 hover:border-emerald-400/40",
                 )}
               >
                 <Truck className="size-3.5" />
                 Express only
               </button>
-              <span className="hidden whitespace-nowrap px-1 text-[13px] text-slate-500 sm:block">
+              <span className="hidden whitespace-nowrap px-1 text-[13px] text-white/50 sm:block">
                 {filtered.length} showing
               </span>
             </div>
@@ -279,7 +315,7 @@ function Catalogue() {
         </Reveal>
 
         {filtered.length ? (
-          <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {filtered.map((product, index) => (
               <ProductCard key={product.id} product={product} index={index} />
             ))}
@@ -294,10 +330,12 @@ function Catalogue() {
             </h3>
             <p className="mt-1.5 max-w-[280px] text-[14.5px] text-slate-600">
               {catalogueState === "loading"
-                ? "The catalogue is loading Products will appear here when ready."
-                : catalogueState === "database" && products.length === 0
-                  ? "There are no published products yet Please check back soon."
-                  : "Try another search or clear the filters; the full catalogue is one tap away."}
+                ? "The catalogue is loading. Products will appear here when ready."
+                : category !== "all" && (counts.get(category) ?? 0) === 0
+                  ? "No listings in this category yet. The category will stay here while sellers add products."
+                  : catalogueState === "database" && products.length === 0
+                    ? "There are no published products yet. Please check back soon."
+                    : "Try another search or clear the filters; the full catalogue is one tap away."}
             </p>
             <button
               type="button"
@@ -310,7 +348,7 @@ function Catalogue() {
           </div>
         )}
 
-        <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-slate-500">
+        <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-white/50">
           <span className="flex items-center gap-1.5">
             <ShieldCheck className="size-3.5" /> Checks on every order
           </span>
@@ -511,38 +549,30 @@ function SiteFooter() {
 /* ------------------------------- mobile nav -------------------------------- */
 
 function MobileTabBar() {
-  const { cartCount, setCartOpen, user, openAuth } = useAdom();
+  const { user, openAuth } = useAdom();
+  const goHome = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const openAccount = () => user ? (window.location.href = "/account") : openAuth("signin");
+  const openMemberAction = () => user ? (window.location.href = "/account") : openAuth("signup");
 
-  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const items = [
+    { icon: Store, label: "Home", action: goHome, active: true },
+    { icon: Heart, label: "Saved", action: openMemberAction },
+    { icon: PlusSquare, label: "Sell", action: openMemberAction },
+    { icon: MessageCircle, label: "Messages", action: openAccount },
+    { icon: UserRound, label: "Profile", action: openAccount },
+  ];
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#064E3B]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
-      <div className="mx-auto flex h-14 max-w-md items-center justify-around px-3 text-[#F8FAFC]">
-        {[
-          { icon: Store, label: "Shop", action: () => scrollTo("catalogue") },
-          { icon: Package, label: "Pack", action: () => setCartOpen(true), badge: cartCount },
-          {
-            icon: Sparkles,
-            label: user ? "You" : "Join",
-            action: () => (user ? (window.location.href = "/account") : openAuth("signup")),
-          },
-        ].map((item) => (
-          <button
-            key={item.label}
-            type="button"
-            onClick={item.action}
-            className="relative flex min-w-[68px] flex-col items-center gap-1 rounded-xl py-1.5 text-[11.5px] font-medium text-[#F8FAFC]/85 transition active:text-[#FDE047]"
-          >
-            <item.icon className="size-[18px]" />
-            {item.label}
-            {Boolean(item.badge) && (
-              <span className="absolute right-3 top-0.5 grid size-4 place-items-center rounded-full bg-[#FDE047] text-[10.5px] font-bold text-[#0F172A]">
-                {item.badge}
-              </span>
-            )}
+    <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#090d0b]/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(0,0,0,0.35)] backdrop-blur-xl md:hidden">
+      <div className="mx-auto flex h-[68px] max-w-lg items-center justify-around px-1 text-white">
+        {items.map((item) => (
+          <button key={item.label} type="button" onClick={item.action} aria-label={item.label}
+            className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1.5 py-2 text-[10.5px] font-medium text-white/65 transition hover:text-emerald-300 active:scale-95">
+            <item.icon className={item.active ? "size-[21px] text-emerald-400" : "size-[21px]"} strokeWidth={2} />
+            <span>{item.label}</span>
           </button>
         ))}
       </div>
-    </div>
+    </nav>
   );
 }

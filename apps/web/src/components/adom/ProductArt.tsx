@@ -72,11 +72,16 @@ export function ProductArt({
       )}
     >
       <span className="adom-icon-grid absolute inset-0" aria-hidden="true" />
-      <Icon
-        className={cn("relative size-10", iconClassName)}
-        strokeWidth={1.35}
-        aria-hidden="true"
-      />
+      <div className="relative flex flex-col items-center gap-2">
+        <Icon
+          className={cn("size-10", iconClassName)}
+          strokeWidth={1.35}
+          aria-hidden="true"
+        />
+        <span className="rounded-full bg-black/5 px-2.5 py-1 text-[10px] font-semibold text-current/70">
+          Seller photo pending
+        </span>
+      </div>
     </div>
   );
 }

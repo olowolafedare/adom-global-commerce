@@ -19,9 +19,9 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.55, ease: softEase, delay: Math.min(index * 0.06, 0.3) }}
-      className="group relative flex flex-col overflow-hidden rounded-[22px] border border-[#047857]/10 bg-white transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-[#047857]/20 hover:shadow-[0_26px_50px_-32px_rgba(6,23,16,0.45)]"
+      className="group relative flex flex-col overflow-hidden rounded-[20px] border border-white/10 bg-[#151917] text-white transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-emerald-400/30 hover:shadow-[0_20px_45px_-30px_rgba(0,0,0,0.8)]"
     >
-      <div className="relative aspect-[1/1] overflow-hidden bg-emerald-50">
+      <div className="relative aspect-[1/1] overflow-hidden bg-[#202a24]">
         <ProductArt
           product={product}
           className="size-full"
@@ -34,7 +34,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
               "rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]",
               product.badge === "Verified"
                 ? "bg-[#047857] text-[#F8FAFC]"
-                : "bg-[#FDE047] text-[#0F172A]",
+                : "bg-[#FDE047] text-[#18221D]",
             )}
           >
             {product.badge}
@@ -65,27 +65,27 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
 
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[11.5px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+          <span className="truncate text-[11.5px] font-semibold uppercase tracking-[0.16em] text-white/45">
             {categoryLabel(product.category)}
           </span>
           <StarRating rating={product.rating} reviews={product.reviews} />
         </div>
 
-        <h3 className="mt-2 text-[16.5px] font-semibold leading-snug tracking-[-0.01em] text-[#0F172A]">
+        <h3 className="mt-2 text-[16.5px] font-semibold leading-snug tracking-[-0.01em] text-white">
           {product.name}
         </h3>
 
-        <p className="mt-1 truncate text-[13px] text-slate-500">
+        <p className="mt-1 truncate text-[13px] text-white/55">
           {product.seller} · {product.location}
         </p>
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">
           <div>
-            <p className="text-[18px] font-semibold tracking-[-0.02em] text-[#0F172A]">
+            <p className="text-[18px] font-semibold tracking-[-0.02em] text-white">
               {formatNaira(product.price)}
             </p>
             {product.oldPrice && (
-              <p className="text-[13px] text-slate-500 line-through">
+              <p className="text-[13px] text-white/45 line-through">
                 {formatNaira(product.oldPrice)}
               </p>
             )}
@@ -93,7 +93,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           <button
             type="button"
             onClick={() => addToCart(product)}
-            className="group/btn flex h-9 items-center gap-1.5 rounded-full border border-[#047857]/15 px-3 text-[13px] font-semibold text-[#047857] transition hover:border-[#047857] hover:bg-[#047857] hover:text-[#F8FAFC]"
+            className="group/btn flex h-9 items-center gap-1.5 rounded-full border border-white/15 px-3 text-[13px] font-semibold text-emerald-300 transition hover:border-emerald-400 hover:bg-emerald-500 hover:text-[#06110b]"
           >
             Add
             <ArrowUpRight className="size-3 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
