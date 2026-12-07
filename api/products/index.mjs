@@ -110,6 +110,7 @@ productRoutes.post("/seller/products", async (c) => {
     const price = Number(body.price);
     const quantity = Math.floor(Number(body.quantity));
     const priceType = body.priceType === "negotiable" ? "negotiable" : "fixed";
+    const condition = ["new", "used", "refurbished"].includes(body.condition) ? body.condition : "new";
     const buyerScope = ["local", "international", "both"].includes(body.buyerScope) ? body.buyerScope : "local";
     const deliveryMode = ["delivery", "pickup", "both"].includes(body.deliveryMode) ? body.deliveryMode : "delivery";
     const deliveryFee = Math.max(0, Number(body.deliveryFee) || 0);
@@ -139,7 +140,7 @@ productRoutes.post("/seller/products", async (c) => {
           "insert into products (id, category_slug, name, seller, location, badge, icon, blurb, specs, status, seller_subject, condition, brand, model, country, buyer_scope, price_type, minimum_offer, delivery_fee, delivery_mode, delivery_time, warranty, return_policy) values ($1,$2,$3,$4,$5,'New','bag',$6,$7::jsonb,'active',$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)",
           [productId, category, name, seller, location, description,
             JSON.stringify([body.brand, body.model].filter(Boolean).map(String)),
-            auth.customer.auth_subject, String(body.condition || "new"),
+            auth.customer.auth_subject, condition,
             String(body.brand || "").slice(0,100), String(body.model || "").slice(0,100),
             country, buyerScope, priceType, minimumOffer, deliveryFee, deliveryMode,
             String(body.deliveryTime || "").slice(0,120), String(body.warranty || "").slice(0,300),
@@ -156,7 +157,7 @@ productRoutes.post("/seller/products", async (c) => {
           badge: "New", icon: "bag", image: imageUrls[0] || null, rating: 0, reviews: 0,
           stock: quantity, express: false, blurb: description,
           specs: [body.brand, body.model].filter(Boolean).map(String),
-          condition: String(body.condition || "new"), country, buyerScope, priceType,
+          condition, country, buyerScope, priceType,
           minimumOffer, deliveryFee, deliveryMode, deliveryTime: body.deliveryTime || null,
           warranty: body.warranty || null, returnPolicy: body.returnPolicy || null };
       });
