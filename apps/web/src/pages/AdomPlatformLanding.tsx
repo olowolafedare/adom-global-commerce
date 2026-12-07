@@ -39,7 +39,6 @@ import {
   AdomMark,
   Eyebrow,
   GoogleMark,
-  Marquee,
   Reveal,
 } from "@/components/adom/primitives";
 import { cn } from "@/lib/utils";
@@ -54,13 +53,6 @@ const CATEGORY_ICONS: Record<string, typeof Store> = {
   services: Wrench,
   vehicles: Car,
 };
-
-const STATS: { value: number; suffix: string; label: string; decimals?: number }[] = [
-  { value: 6000, suffix: "+", label: "Products listed" },
-  { value: 23, suffix: "", label: "Cities on the map" },
-  { value: 25, suffix: " min", label: "Average delivery" },
-  { value: 1.3, suffix: "M", label: "Orders delivered", decimals: 1 },
-];
 
 export default function AdomPlatformLanding() {
   return (
@@ -433,18 +425,7 @@ function ClosingCta() {
             )}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12.5px] text-[#F8FAFC]/60">
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="size-3.5" /> Buyer protection
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Package className="size-3.5" /> Free returns in 7 days
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Store className="size-3.5" /> 6,000+ products
-            </span>
-          </div>
-        </Reveal>
+       </Reveal>
       </div>
     </section>
   );
@@ -519,12 +500,6 @@ function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-14 select-none border-t border-white/8 pt-6" aria-hidden="true">
-          <p className="adom-outline-text font-display text-[clamp(4rem,14vw,11rem)] font-semibold leading-[0.8] tracking-[-0.06em]">
-            adom
-          </p>
-        </div>
-
         <div className="mt-8 flex flex-col gap-4 border-t border-white/8 py-6 text-[12.5px] text-[#F8FAFC]/55 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Adom, a Xedruo company. Trail ready, worldwide.</p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
@@ -539,12 +514,7 @@ function SiteFooter() {
         </div>
       </div>
 
-      <Marquee
-        items={["Shop", "Pay", "Receive"]}
-        duration={40}
-        className="border-t border-white/8 py-3"
-        itemClassName="text-[11.5px] uppercase tracking-[0.3em] text-[#F8FAFC]/20"
-      />
+
     </footer>
   );
 }
