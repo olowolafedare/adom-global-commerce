@@ -7,7 +7,7 @@ ALTER TABLE products
   ADD COLUMN IF NOT EXISTS buyer_scope text NOT NULL DEFAULT 'local',
   ADD COLUMN IF NOT EXISTS price_type text NOT NULL DEFAULT 'fixed',
   ADD COLUMN IF NOT EXISTS minimum_offer numeric(12,2),
-  ADD COLUMN IF NOT EXISTS delivery_fee numeric(12,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS delivery_fee numeric(12,2),
   ADD COLUMN IF NOT EXISTS delivery_mode text NOT NULL DEFAULT 'delivery',
   ADD COLUMN IF NOT EXISTS delivery_time text,
   ADD COLUMN IF NOT EXISTS warranty text,
