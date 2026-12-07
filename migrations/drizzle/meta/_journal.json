@@ -15,6 +15,13 @@
       "when": 1795854684666,
       "tag": "0001_pink_lizard",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796670000000,
+      "tag": "0004_adom_marketplace_categories",
+      "breakpoints": true
     }
   ]
 }
