@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { Toaster } from "sonner";
-import { ArrowRight, Car, Grid2X2, Heart, Search, Shirt, ShoppingBasket, Smartphone, Sofa, Sparkles, Store, UserRound, Wrench, Utensils, MapPin } from "lucide-react";
+import { ArrowRight, Car, Grid2X2, Heart, Search, Shirt, ShoppingBasket, Smartphone, Sofa, Sparkles, Store, Tag, UserRound, Wrench, Utensils, MapPin } from "lucide-react";
 import { useAdom } from "@/context/adom";
 import { api } from "@/lib/api";
 import { PRODUCT_CATALOGUE, type Product } from "@/lib/catalog";
@@ -96,6 +96,6 @@ function Catalogue() {
   </>;
 }
 function MobileTabBar({activeTab,onNavigate}:{activeTab:string;onNavigate:(tab:string)=>void}){
- const items=[{label:"Home",icon:Store},{label:"Categories",icon:Grid2X2},{label:"Sell",icon:Store},{label:"Saved",icon:Heart},{label:"Profile",icon:UserRound}];
+ const items=[{label:"Home",icon:Store},{label:"Categories",icon:Grid2X2},{label:"Sell",icon:Tag},{label:"Saved",icon:Heart},{label:"Profile",icon:UserRound}];
  return <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-[#DDE5DA] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-5px_20px_rgba(12,47,27,0.12)] backdrop-blur-xl"><div className="mx-auto flex h-[66px] max-w-lg items-center justify-around px-1 text-[#53665A]">{items.map(({label,icon:Icon})=><button key={label} type="button" onClick={()=>onNavigate(label)} aria-label={label} aria-current={activeTab===label?"page":undefined} className={"flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold transition active:scale-95 "+(activeTab===label?"text-[#047857]":"text-[#708075] hover:text-[#047857]")}><Icon className="size-[21px]" strokeWidth={activeTab===label?2.5:1.9}/><span>{label}</span></button>)}</div></nav>;
 }
