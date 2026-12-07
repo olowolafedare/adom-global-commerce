@@ -18,7 +18,7 @@ export type Product = {
   blurb: string;
   specs: string[];
   priceType?: "fixed" | "negotiable";
-  deliveryFee?: number;
+  deliveryFee?: number | null;
   buyerScope?: "local" | "international" | "both";
   condition?: string;
   deliveryMode?: string;
