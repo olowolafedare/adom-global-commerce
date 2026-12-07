@@ -107,7 +107,7 @@ export const products = pgTable(
     condition: text("condition"),
     brand: text("brand"),
     model: text("model"),
-    country: text("country"),
+    country: text("country").notNull().default("Nigeria"),
     buyerScope: text("buyer_scope").notNull().default("local"),
     priceType: text("price_type").notNull().default("fixed"),
     minimumOffer: numeric("minimum_offer", { precision: 12, scale: 2 }),
