@@ -226,6 +226,10 @@ export const api = {
 
   logout: () => request<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
 
+  product: async (id: string) => request<Product>(`/api/products/${encodeURIComponent(id)}`),
+
+  createSellerProduct: (body: { name: string; category: string; description: string; condition: string; brand: string; model: string; price: number; currency: string; priceType: string; minimumOffer: number | null; location: string; country: string; buyerScope: string; deliveryFee: number; deliveryMode: string; deliveryTime: string; quantity: number; imageUrls: string[]; warranty: string; returnPolicy: string }) => request<{ ok: boolean; product: Product }>("/api/seller/products", { method: "POST", body: JSON.stringify(body) }),
+
   products: async (params?: { category?: string; q?: string; express?: boolean }) => {
     const search = new URLSearchParams();
     if (params?.category && params.category !== "all") search.set("category", params.category);
