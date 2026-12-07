@@ -3,14 +3,42 @@
   "deliveryFee": 1500,
   "freeDeliveryFrom": 150000,
   "categories": [
-    { "id": "all", "label": "All" },
-    { "id": "electronics", "label": "Phones & Electronics" },
-    { "id": "fashion", "label": "Fashion" },
-    { "id": "home", "label": "Home & Living" },
-    { "id": "groceries", "label": "Food & Groceries" },
-    { "id": "beauty", "label": "Beauty" },
-    { "id": "services", "label": "Services" },
-    { "id": "vehicles", "label": "Vehicles" }
+    {
+      "id": "all",
+      "label": "All"
+    },
+    {
+      "id": "electronics",
+      "label": "Phones & Electronics"
+    },
+    {
+      "id": "fashion",
+      "label": "Fashion"
+    },
+    {
+      "id": "home",
+      "label": "Home & Living"
+    },
+    {
+      "id": "food",
+      "label": "Food & Meals"
+    },
+    {
+      "id": "groceries",
+      "label": "Supermarket & Groceries"
+    },
+    {
+      "id": "beauty",
+      "label": "Beauty"
+    },
+    {
+      "id": "vehicles",
+      "label": "Vehicles"
+    },
+    {
+      "id": "services",
+      "label": "Services"
+    }
   ],
   "sellers": [
     "Adom Tech Store",
@@ -38,7 +66,11 @@
       "stock": 18,
       "express": true,
       "blurb": "A 6.7-inch OLED flagship with a 50MP camera, all-day battery and dual SIM for crossing borders.",
-      "specs": ["8GB RAM / 256GB", "Dual SIM + eSIM", "2-year warranty"]
+      "specs": [
+        "8GB RAM / 256GB",
+        "Dual SIM + eSIM",
+        "2-year warranty"
+      ]
     },
     {
       "id": "premium-sneakers",
@@ -55,7 +87,11 @@
       "stock": 42,
       "express": true,
       "blurb": "Full-grain leather uppers on a cushioned trail sole Broken in from the first walk.",
-      "specs": ["Sizes 38â€“46", "Leather upper", "Rubber grip sole"]
+      "specs": [
+        "Sizes 38â€“46",
+        "Leather upper",
+        "Rubber grip sole"
+      ]
     },
     {
       "id": "gas-cooker",
@@ -72,7 +108,11 @@
       "stock": 9,
       "express": false,
       "blurb": "Stainless steel body, auto-ignition burners and a tempered glass lid that survives a busy kitchen.",
-      "specs": ["4 auto-ignition burners", "Tempered glass lid", "1-year warranty"]
+      "specs": [
+        "4 auto-ignition burners",
+        "Tempered glass lid",
+        "1-year warranty"
+      ]
     },
     {
       "id": "grocery-box",
@@ -89,7 +129,11 @@
       "stock": 120,
       "express": true,
       "blurb": "Farm-fresh tomatoes, peppers, greens and fruit picked the same morning your rider sets off.",
-      "specs": ["Feeds a family of 4", "Harvested within 24h", "Plastic-free packing"]
+      "specs": [
+        "Feeds a family of 4",
+        "Harvested within 24h",
+        "Plastic-free packing"
+      ]
     },
     {
       "id": "headphones-anc",
@@ -106,7 +150,11 @@
       "stock": 33,
       "express": true,
       "blurb": "Hybrid noise cancelling, 40 hours of battery and a folding hinge that survives real commutes.",
-      "specs": ["Bluetooth 5.3", "USB-C fast charge", "40h playtime"]
+      "specs": [
+        "Bluetooth 5.3",
+        "USB-C fast charge",
+        "40h playtime"
+      ]
     },
     {
       "id": "designer-handbag",
@@ -123,7 +171,11 @@
       "stock": 14,
       "express": false,
       "blurb": "Structured forest-green leather with brushed gold hardware and room for a 13-inch laptop.",
-      "specs": ["Full-grain leather", "Cotton-lined interior", "Detachable strap"]
+      "specs": [
+        "Full-grain leather",
+        "Cotton-lined interior",
+        "Detachable strap"
+      ]
     }
   ]
 }
