@@ -143,7 +143,7 @@ export function mapProduct(row) {
     buyerScope: row.buyer_scope ?? "local",
     priceType: row.price_type ?? "fixed",
     minimumOffer: row.minimum_offer == null ? null : Number(row.minimum_offer),
-    deliveryFee: Number(row.delivery_fee ?? 0),
+    deliveryFee: row.delivery_fee == null ? null : Number(row.delivery_fee),
     deliveryMode: row.delivery_mode ?? "delivery",
     deliveryTime: row.delivery_time ?? null,
     warranty: row.warranty ?? null,
