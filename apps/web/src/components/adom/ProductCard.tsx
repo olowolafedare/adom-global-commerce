@@ -21,7 +21,7 @@ export function ProductCard({ product, index = 0, saved = false, onToggleSaved }
       transition={{ duration: 0.55, ease: softEase, delay: Math.min(index * 0.06, 0.3) }}
       className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#E2E8DF] bg-white text-[#183B27] shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-[#065F46]/30 hover:shadow-md"
     >
-      <div className="relative aspect-[1/1] overflow-hidden bg-[#202a24]">
+      <div className="relative aspect-[1/1] overflow-hidden bg-[#EEF2EA]">
         <ProductArt
           product={product}
           className="size-full"
@@ -82,11 +82,11 @@ export function ProductCard({ product, index = 0, saved = false, onToggleSaved }
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">
           <div>
-            <p className="text-[18px] font-semibold tracking-[-0.02em] text-white">
+            <p className="text-[18px] font-semibold tracking-[-0.02em] text-[#07552F]">
               {formatNaira(product.price)}
             </p>
             {product.oldPrice && (
-              <p className="text-[13px] text-white/45 line-through">
+              <p className="text-[13px] text-[#91A096] line-through">
                 {formatNaira(product.oldPrice)}
               </p>
             )}
