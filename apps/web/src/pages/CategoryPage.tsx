@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router";
 import { ArrowLeft, MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { ProductCard } from "@/components/adom/ProductCard";
 import { api } from "@/lib/api";
-import { CATEGORY_LIST, PRODUCT_CATALOGUE, type Product, formatNaira } from "@/lib/catalog";
+import { CATEGORY_LIST, PRODUCT_CATALOGUE, type Product } from "@/lib/catalog";
 
 export default function CategoryPage() {
   const { categoryId = "all" } = useParams();
@@ -27,9 +27,9 @@ export default function CategoryPage() {
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const rows = products.filter((p) => p.category === categoryId &&
+    const rows = products.filter((p) => (categoryId === "all" || p.category === categoryId) &&
       (!needle || [p.name, p.seller, p.location, p.blurb].join(" ").toLowerCase().includes(needle)) &&
-      (!location || p.location.toLowerCase().includes(location.toLowerCase())) &&
+      (!location || (p.location || "").toLowerCase().includes(location.toLowerCase())) &&
       (!minPrice || p.price >= Number(minPrice)) &&
       (!maxPrice || p.price <= Number(maxPrice)) &&
       (priceType === "all" || (priceType === "negotiable" ? p.priceType === "negotiable" : p.priceType !== "negotiable")));
