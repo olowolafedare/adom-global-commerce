@@ -336,19 +336,8 @@ function ClosingCta() {
       id="closing-cta"
       className="relative overflow-hidden bg-[#047857] py-20 text-center text-[#F8FAFC] sm:py-28"
     >
-      <div className="adom-grain absolute inset-0" aria-hidden="true" />
-      <div
-        className="pointer-events-none absolute left-1/2 top-full h-[38rem] w-[80rem] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(circle,rgba(250,204,21,0.2),transparent_65%)] blur-2xl"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none opacity-[0.05]"
-        aria-hidden="true"
-      >
-        <p className="adom-outline-text whitespace-nowrap font-display text-[16vw] font-semibold leading-none tracking-[-0.06em]">
-          LAGOS · NAIROBI · ACCRA
-        </p>
-      </div>
+
+
 
       <div className="relative mx-auto max-w-[720px] px-6">
         <Reveal>
@@ -371,7 +360,7 @@ function ClosingCta() {
           <p className="mx-auto mt-5 max-w-[46ch] text-[16px] leading-relaxed text-[#F8FAFC]/70">
             {user
               ? `Signed in as ${user.email} Your pack and orders live under this one account.`
-              : "Create one Adom account to shop and track every delivery Google takes about four seconds."}
+              : "Create an Adom account to browse products, shop sellers and manage your orders."}
           </p>
 
           <div className="mt-8 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
