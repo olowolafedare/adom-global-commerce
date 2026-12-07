@@ -34,7 +34,7 @@ export function ProductCard({ product, index = 0, saved = false, onToggleSaved }
           iconClassName="size-16 transition-transform duration-500 group-hover:scale-[1.06]"
         />
 
-        {onToggleSaved && <button type="button" onClick={(event) => { event.stopPropagation(); onToggleSaved(); }} aria-label={saved ? `Remove ${product.name} from saved items` : `Save ${product.name}`} aria-pressed={saved} className="absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-white/95 text-[#065F46] shadow-sm"><Heart className={saved ? "size-4 fill-current" : "size-4"} /></button>}
+        {onToggleSaved && <button type="button" onClick={(event) => { event.stopPropagation(); onToggleSaved?.(); }} aria-label={saved ? `Remove ${product.name} from saved items` : `Save ${product.name}`} aria-pressed={saved} className="absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-white/95 text-[#065F46] shadow-sm"><Heart className={saved ? "size-4 fill-current" : "size-4"} /></button>}
         <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
           <span
             className={cn(
@@ -99,7 +99,7 @@ export function ProductCard({ product, index = 0, saved = false, onToggleSaved }
           </div>
           <button
             type="button"
-            onClick={() => addToCart(product)}
+            onClick={(event) => { event.stopPropagation(); addToCart(product); }}
             className="group/btn flex h-9 items-center gap-1.5 rounded-full border border-[#DCE4D9] px-3 text-[13px] font-semibold text-[#065F46] transition hover:border-[#065F46] hover:bg-[#EAF2E8] hover:text-[#047857]"
           >
             Add
