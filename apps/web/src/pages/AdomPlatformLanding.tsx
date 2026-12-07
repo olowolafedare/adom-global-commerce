@@ -96,7 +96,6 @@ function Catalogue() {
   const [query, setQuery] = useState("");
   const [expressOnly, setExpressOnly] = useState(false);
   const [catalogueState, setCatalogueState] = useState<"loading" | "database" | "preview" | "error">("loading");
-  const { user } = useAdom();
 
   useEffect(() => {
     let alive = true;
@@ -150,7 +149,7 @@ function Catalogue() {
       if (category !== "all" && product.category !== category) return false;
       if (expressOnly && !product.express) return false;
       if (!needle) return true;
-      return `${product.name} ${product.seller} ${product.location} ${product.category}`
+      return `${product.name} ${product.seller} ${product.location} ${product.category} ${product.blurb} ${product.specs.join(" ")}`
         .toLowerCase()
         .includes(needle);
     });
@@ -213,12 +212,16 @@ function Catalogue() {
             <div className="pointer-events-none absolute -right-8 -top-10 hidden size-64 rounded-full border border-white/10 sm:block" />
             <div className="pointer-events-none absolute -right-1 -bottom-24 hidden size-72 rounded-full border border-[#E8D6B5]/20 sm:block" />
           </section>
-          {weddingProducts.length > 0 && (
+          {weddingProducts.length > 0 ? (
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {weddingProducts.slice(0, 3).map((product, index) => (
                 <ProductCard key={product.id} product={product} index={index} />
               ))}
             </div>
+          ) : (
+            <p className="mt-3 text-[11px] leading-relaxed text-white/55">
+              No wedding listings have been published yet. Real bridal products will appear here as Adom sellers list them.
+            </p>
           )}
         </Reveal>
 
