@@ -7,7 +7,6 @@ import {
   Heart,
   MessageCircle,
   PlusSquare,
-  Package,
   Search,
   ShieldCheck,
   Shirt,
@@ -550,7 +549,7 @@ function SiteFooter() {
 /* ------------------------------- mobile nav -------------------------------- */
 
 function MobileTabBar() {
-  const { setCartOpen, user, openAuth } = useAdom();
+  const { user, openAuth } = useAdom();
   const goHome = () => window.scrollTo({ top: 0, behavior: "smooth" });
   const openAccount = () => user ? (window.location.href = "/account") : openAuth("signin");
   const openMemberAction = () => user ? (window.location.href = "/account") : openAuth("signup");
