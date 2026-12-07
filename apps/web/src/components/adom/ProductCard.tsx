@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { useNavigate } from "react-router";
 import { ArrowUpRight, Heart, Plus, Truck } from "lucide-react";
 
 import { useAdom } from "@/context/adom";
@@ -9,6 +10,7 @@ import { ProductArt } from "./ProductArt";
 
 export function ProductCard({ product, index = 0, saved = false, onToggleSaved }: { product: Product; index?: number; saved?: boolean; onToggleSaved?: () => void }) {
   const { addToCart } = useAdom();
+  const navigate = useNavigate();
   const reduce = useReducedMotion();
   const discount = discountPercent(product);
 
@@ -19,7 +21,11 @@ export function ProductCard({ product, index = 0, saved = false, onToggleSaved }
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.55, ease: softEase, delay: Math.min(index * 0.06, 0.3) }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#E2E8DF] bg-white text-[#183B27] shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-[#065F46]/30 hover:shadow-md"
+      role="link"
+      tabIndex={0}
+      onClick={() => navigate(`/product/${encodeURIComponent(product.id)}`)}
+      onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate(`/product/${encodeURIComponent(product.id)}`); } }}
+      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-[#E2E8DF] bg-white text-[#183B27] shadow-sm transition-[box-shadow,border-color] duration-200 hover:border-[#065F46]/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#047857]"
     >
       <div className="relative aspect-[1/1] overflow-hidden bg-[#EEF2EA]">
         <ProductArt
@@ -28,7 +34,7 @@ export function ProductCard({ product, index = 0, saved = false, onToggleSaved }
           iconClassName="size-16 transition-transform duration-500 group-hover:scale-[1.06]"
         />
 
-        {onToggleSaved && <button type="button" onClick={onToggleSaved} aria-label={saved ? `Remove ${product.name} from saved items` : `Save ${product.name}`} aria-pressed={saved} className="absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-white/95 text-[#065F46] shadow-sm"><Heart className={saved ? "size-4 fill-current" : "size-4"} /></button>}
+        {onToggleSaved && <button type="button" onClick={(event) => { event.stopPropagation(); onToggleSaved(); }} aria-label={saved ? `Remove ${product.name} from saved items` : `Save ${product.name}`} aria-pressed={saved} className="absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-white/95 text-[#065F46] shadow-sm"><Heart className={saved ? "size-4 fill-current" : "size-4"} /></button>}
         <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
           <span
             className={cn(
@@ -56,7 +62,7 @@ export function ProductCard({ product, index = 0, saved = false, onToggleSaved }
 
         <button
           type="button"
-          onClick={() => addToCart(product)}
+          onClick={(event) => { event.stopPropagation(); addToCart(product); }}
           className="absolute bottom-3 right-3 grid size-10 translate-y-0 place-items-center rounded-full bg-[#047857] text-[#F8FAFC] transition duration-300 hover:bg-[#065F46] active:scale-95 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
           aria-label={`Add ${product.name} to cart`}
         >
