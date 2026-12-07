@@ -37,7 +37,6 @@ import { ProductCard } from "@/components/adom/ProductCard";
 import { SiteHeader } from "@/components/adom/SiteHeader";
 import {
   AdomMark,
-  Counter,
   Eyebrow,
   GoogleMark,
   Marquee,
@@ -68,7 +67,6 @@ export default function AdomPlatformLanding() {
     <div className="min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#0F172A] antialiased">
       <SiteHeader />
       <Hero />
-      <StatsBand />
       <Catalogue />
       <HowItWorks />
       <ClosingCta />
@@ -94,34 +92,6 @@ export default function AdomPlatformLanding() {
   );
 }
 
-/* ------------------------------- stats band -------------------------------- */
-
-function StatsBand() {
-  return (
-    <section className="border-b border-[#047857]/10 bg-[#F8FAFC]">
-      <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-y-8 px-5 py-10 sm:grid-cols-4 sm:px-8">
-        {STATS.map((stat, index) => (
-          <div
-            key={stat.label}
-            className={cn(
-              "px-2 sm:px-6",
-              index > 0 && "sm:border-l sm:border-[#047857]/10",
-              index % 2 === 1 && "border-l border-[#047857]/10 sm:border-l",
-            )}
-          >
-            <p className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-medium leading-none tracking-[-0.04em]">
-              <Counter value={stat.value} suffix={stat.suffix} decimals={stat.decimals ?? 0} />
-            </p>
-            <p className="mt-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-              {stat.label}
-            </p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 /* -------------------------------- catalogue -------------------------------- */
 
 function Catalogue() {
@@ -131,6 +101,7 @@ function Catalogue() {
   const [query, setQuery] = useState("");
   const [expressOnly, setExpressOnly] = useState(false);
   const [catalogueState, setCatalogueState] = useState<"loading" | "database" | "preview" | "error">("loading");
+  const { user } = useAdom();
 
   useEffect(() => {
     let alive = true;
@@ -201,6 +172,27 @@ function Catalogue() {
             {products.length} products
           </div>
         </Reveal>
+
+        {user ? (
+          <Reveal delay={0.04} className="mt-6">
+            <button
+              type="button"
+              onClick={() => setCategory("fashion")}
+              className="group flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl border border-[#047857]/15 bg-[#ECFDF5] px-4 py-3 text-left transition hover:border-[#047857]/35 hover:bg-[#E2F7EB] sm:px-5"
+              aria-label="Explore Adom Aura exclusive fashion collection"
+            >
+              <span className="min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#047857]">Adom Aura · Exclusive collection</span>
+                <span className="mt-1 block font-display text-[18px] font-semibold tracking-[-0.02em] text-[#123D2B] sm:text-[20px]">Wedding gowns, suits & dresses</span>
+                <span className="mt-1 block text-[12.5px] text-[#426653]">Discover our dedicated fashion collection</span>
+                <span className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-[#047857]">Explore collection <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" /></span>
+              </span>
+              <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-[#D2EBDD] text-[#047857] sm:size-16">
+                <Shirt className="size-7" />
+              </span>
+            </button>
+          </Reveal>
+        ) : null}
 
         <Reveal delay={0.08} className="mt-8">
           <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(104px,1fr))]">
