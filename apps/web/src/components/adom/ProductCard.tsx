@@ -71,7 +71,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           <StarRating rating={product.rating} reviews={product.reviews} />
         </div>
 
-        <h3 className="mt-2 text-[16.5px] font-semibold leading-snug tracking-[-0.01em] text-[#0F172A]">
+        <h3 className="mt-2 text-[16.5px] font-semibold leading-snug tracking-[-0.01em] text-white">
           {product.name}
         </h3>
 
