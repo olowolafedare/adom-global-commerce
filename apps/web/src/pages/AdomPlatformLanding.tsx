@@ -42,7 +42,7 @@ function Catalogue() {
   const [catalogueReady,setCatalogueReady]=useState(false);
   const {user,openAuth}=useAdom();
   useEffect(()=>{let alive=true;api.products().then(({products:live})=>{if(alive&&live.length)setProducts(live);}).catch(()=>{}).finally(()=>{if(alive)setCatalogueReady(true);});return()=>{alive=false;};},[]);
-  useEffect(()=>{try{localStorage.setItem(SAVED_KEY,JSON.stringify(savedIds));}catch{}},[savedIds]);
+  useEffect(()=>{try{localStorage.setItem(SAVED_KEY,JSON.stringify(savedIds));}catch{/* storage unavailable (private mode/quota): saved items stay in memory for this session */}},[savedIds]);
   const toggleSaved=(product:Product)=>setSavedIds(current=>current.includes(product.id)?current.filter(id=>id!==product.id):[...current,product.id]);
   const filtered=useMemo(()=>{
     const needle=query.trim().toLowerCase();

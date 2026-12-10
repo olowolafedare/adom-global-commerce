@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   CookingPot,
   Footprints,
@@ -45,18 +45,16 @@ export function ProductArt({
   iconClassName?: string;
 }) {
   const Icon = ICONS[product.icon] ?? ShoppingBag;
-  const [imageFailed, setImageFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-  useEffect(() => setImageFailed(false), [product.image]);
-
-  if (product.image && !imageFailed) {
+  if (product.image && product.image !== failedSrc) {
     return (
       <div className={cn("relative overflow-hidden bg-emerald-50", className)}>
         <img
           src={product.image}
           alt={product.name}
           loading="lazy"
-          onError={() => setImageFailed(true)}
+          onError={() => setFailedSrc(product.image ?? null)}
           className="size-full object-cover"
         />
       </div>
