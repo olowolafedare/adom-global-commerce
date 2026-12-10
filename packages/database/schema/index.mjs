@@ -105,6 +105,7 @@ export const products = pgTable(
     name: text("name").notNull(),
     seller: text("seller").notNull(),
     location: text("location"),
+    sellerId: uuid("seller_id").references(() => sellerProfiles.id, { onDelete: "set null" }),
     sellerSubject: text("seller_subject"),
     condition: text("condition"),
     brand: text("brand"),
@@ -636,3 +637,45 @@ export const disputes = pgTable(
   },
   (table) => [index("disputes_order_idx").on(table.orderId, table.status)],
 );
+
+export const sellerDocuments = pgTable(
+  "seller_documents",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sellerId: uuid("seller_id")
+      .notNull()
+      .references(() => sellerProfiles.id, { onDelete: "cascade" }),
+    uploadedBy: uuid("uploaded_by").references(() => users.id, { onDelete: "set null" }),
+    kind: text("kind").notNull(), // business_registration | id | tax | other
+    storageKey: text("storage_key").notNull().unique(),
+    contentType: text("content_type"),
+    sizeBytes: integer("size_bytes"),
+    status: text("status").notNull().default("submitted"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("seller_documents_seller_idx").on(table.sellerId, table.createdAt)],
+);
+
+export const payoutEvents = pgTable(
+  "payout_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    payoutId: uuid("payout_id")
+      .notNull()
+      .references(() => sellerPayouts.id),
+    type: text("type").notNull(), // requested | approved | processed | failed | rejected
+    providerReference: text("provider_reference"),
+    actor: text("actor"),
+    metadata: jsonb("metadata").notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("payout_events_payout_idx").on(table.payoutId, table.createdAt)],
+);
+
+export const notificationPreferences = pgTable("notification_preferences", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  preferences: jsonb("preferences").notNull().default({}),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
