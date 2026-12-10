@@ -11,6 +11,8 @@ import {
   bigint,
   index,
   primaryKey,
+  unique,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -389,4 +391,248 @@ export const auditLogs = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index("audit_entity_idx").on(table.entityType, table.entityId, table.createdAt)],
+);
+
+// ---------------------------------------------------------------------------
+// Multi-vendor marketplace foundation (additive; migration 0006).
+// These tables extend — never replace — the commerce tables above.
+// ---------------------------------------------------------------------------
+
+export const sellerProfiles = pgTable(
+  "seller_profiles",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    // The Adom user who owns this seller account (one owner per seller).
+    ownerUserId: uuid("owner_user_id")
+      .notNull()
+      .references(() => users.id),
+    sellerType: text("seller_type").notNull(), // "individual" | "business"
+    legalName: text("legal_name").notNull(),
+    storeName: text("store_name").notNull(),
+    storeDescription: text("store_description"),
+    contactEmail: text("contact_email"),
+    contactPhone: text("contact_phone"),
+    businessRegistrationNumber: text("business_registration_number"),
+    authorizedRepresentative: text("authorized_representative"),
+    addressLine1: text("address_line1"),
+    city: text("city"),
+    stateRegion: text("state_region"),
+    country: text("country").notNull().default("Nigeria"),
+    // automatic activation per business decision; administrators may suspend.
+    status: text("status").notNull().default("active"), // active | suspended
+    payoutsRestricted: boolean("payouts_restricted").notNull().default(false),
+    payoutBeneficiaryName: text("payout_beneficiary_name"),
+    payoutAccountNumber: text("payout_account_number"),
+    payoutBankName: text("payout_bank_name"),
+    termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("seller_profiles_owner_idx").on(table.ownerUserId),
+    index("seller_profiles_status_idx").on(table.status),
+  ],
+);
+
+export const sellerMembers = pgTable(
+  "seller_members",
+  {
+    sellerId: uuid("seller_id")
+      .notNull()
+      .references(() => sellerProfiles.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: text("role").notNull().default("owner"), // owner | manager | ...
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sellerId, table.userId] }),
+    index("seller_members_user_idx").on(table.userId),
+  ],
+);
+
+export const sellerOrders = pgTable(
+  "seller_orders",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    sellerId: uuid("seller_id")
+      .notNull()
+      .references(() => sellerProfiles.id),
+    sellerSubject: text("seller_subject"),
+    status: text("status").notNull().default("awaiting_processing"),
+    subtotal: numeric("subtotal", { precision: 12, scale: 2 }).notNull(),
+    deliveryFee: numeric("delivery_fee", { precision: 12, scale: 2 }).notNull().default("0"),
+    commissionRateBps: integer("commission_rate_bps").notNull().default(0),
+    commissionSource: text("commission_source").notNull().default("default"),
+    commissionAmount: numeric("commission_amount", { precision: 12, scale: 2 }).notNull().default("0"),
+    entitlementAmount: numeric("entitlement_amount", { precision: 12, scale: 2 }).notNull().default("0"),
+    courierName: text("courier_name"),
+    trackingReference: text("tracking_reference"),
+    dispatchedAt: timestamp("dispatched_at", { withTimezone: true }),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    customerConfirmedAt: timestamp("customer_confirmed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("seller_orders_order_seller_idx").on(table.orderId, table.sellerId),
+    index("seller_orders_seller_status_idx").on(table.sellerId, table.status),
+  ],
+);
+
+export const productModerationHistory = pgTable(
+  "product_moderation_history",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    actorSubject: text("actor_subject"),
+    action: text("action").notNull(), // submitted | approved | rejected | suspended | restored
+    fromStatus: text("from_status"),
+    toStatus: text("to_status").notNull(),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("product_moderation_history_product_idx").on(table.productId, table.createdAt)],
+);
+
+export const productReviews = pgTable(
+  "product_reviews",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    customerId: uuid("customer_id").references(() => customers.id, { onDelete: "set null" }),
+    authorName: text("author_name"),
+    rating: integer("rating").notNull(),
+    comment: text("comment"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("product_reviews_product_idx").on(table.productId, table.createdAt)],
+);
+
+export const platformCommissions = pgTable(
+  "platform_commissions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    scope: text("scope").notNull(), // "default" | "category"
+    categorySlug: text("category_slug"),
+    rateBps: integer("rate_bps").notNull(),
+    isEnabled: boolean("is_enabled").notNull().default(true),
+    updatedBy: text("updated_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("platform_commissions_scope_category_idx").on(table.scope, table.categorySlug),
+  ],
+);
+
+export const sellerLedgerEntries = pgTable(
+  "seller_ledger_entries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sellerId: uuid("seller_id").references(() => sellerProfiles.id),
+    orderId: uuid("order_id").references(() => orders.id),
+    sellerOrderId: uuid("seller_order_id").references(() => sellerOrders.id),
+    paymentId: uuid("payment_id").references(() => payments.id),
+    type: text("type").notNull(),
+    direction: text("direction").notNull(), // credit | debit
+    amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+    currency: char("currency", { length: 3 }).notNull().default("NGN"),
+    status: text("status").notNull().default("posted"), // pending | posted | held
+    idempotencyKey: text("idempotency_key").notNull().unique(),
+    actor: text("actor").notNull().default("system"),
+    metadata: jsonb("metadata").notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("seller_ledger_seller_created_idx").on(table.sellerId, table.createdAt),
+    index("seller_ledger_order_idx").on(table.orderId),
+  ],
+);
+
+export const sellerPayouts = pgTable(
+  "seller_payouts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sellerId: uuid("seller_id")
+      .notNull()
+      .references(() => sellerProfiles.id),
+    amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+    currency: char("currency", { length: 3 }).notNull().default("NGN"),
+    status: text("status").notNull().default("requested"), // requested | approved | processed | failed | rejected
+    providerReference: text("provider_reference"),
+    requestedBy: text("requested_by"),
+    processedBy: text("processed_by"),
+    processedAt: timestamp("processed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("seller_payouts_seller_status_idx").on(table.sellerId, table.status)],
+);
+
+export const wishlists = pgTable("wishlists", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  customerId: uuid("customer_id")
+    .notNull()
+    .unique()
+    .references(() => customers.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const wishlistItems = pgTable(
+  "wishlist_items",
+  {
+    wishlistId: uuid("wishlist_id")
+      .notNull()
+      .references(() => wishlists.id, { onDelete: "cascade" }),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.wishlistId, table.productId] })],
+);
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    sellerId: uuid("seller_id").references(() => sellerProfiles.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    metadata: jsonb("metadata").notNull().default({}),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("notifications_user_created_idx").on(table.userId, table.createdAt)],
+);
+
+export const disputes = pgTable(
+  "disputes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id),
+    sellerOrderId: uuid("seller_order_id").references(() => sellerOrders.id),
+    openedBy: text("opened_by"),
+    reason: text("reason"),
+    status: text("status").notNull().default("open"), // open | resolved | rejected
+    resolution: text("resolution"),
+    resolvedBy: text("resolved_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("disputes_order_idx").on(table.orderId, table.status)],
 );
