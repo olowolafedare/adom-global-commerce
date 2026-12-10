@@ -275,7 +275,7 @@ orderRoutes.post("/orders", async (c) => {
                   p.delivery_fee, p.delivery_mode
            from product_variants v
            join products p on p.id = v.product_id
-           where v.product_id = $1 and v.is_available = true
+           where v.product_id = $1 and v.is_available = true and p.status in ('active', 'approved')
            order by v.is_default desc, v.created_at asc
            limit 1`,
           [productId],
@@ -314,43 +314,67 @@ orderRoutes.post("/orders", async (c) => {
       const total = subtotal + deliveryFee;
       const reference = `ADM-${Date.now().toString(36).toUpperCase()}`;
 
-      const order = await db.transaction(async ({ query }) => {
-        const orderRows = await query(
-          `insert into orders (ref, customer_id, address, city, phone, subtotal, delivery_fee, total, currency, status)
-           values ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'placed')
-           returning id, ref, status, subtotal, delivery_fee, total, currency, created_at`,
-          [
-            reference,
-            customer.customer.id,
-            address,
-            city,
-            phone,
-            subtotal,
-            deliveryFee,
-            total,
-            catalogue.currency ?? "NGN",
-          ],
-        );
-        const created = orderRows[0];
-        for (const line of lines) {
-          await query(
-            `insert into order_items (order_id, product_id, variant_id, sku, product_name, image_url, quantity, unit_price, line_total)
-             values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      let order;
+      try {
+        order = await db.transaction(async ({ query }) => {
+          const orderRows = await query(
+            `insert into orders (ref, customer_id, address, city, phone, subtotal, delivery_fee, total, currency, status)
+             values ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'placed')
+             returning id, ref, status, subtotal, delivery_fee, total, currency, created_at`,
             [
-              created.id,
-              line.productId,
-              line.variantId,
-              line.sku,
-              line.productName,
-              null,
-              line.quantity,
-              line.unitPrice,
-              line.lineTotal,
+              reference,
+              customer.customer.id,
+              address,
+              city,
+              phone,
+              subtotal,
+              deliveryFee,
+              total,
+              catalogue.currency ?? "NGN",
             ],
           );
+          const created = orderRows[0];
+          for (const line of lines) {
+            await query(
+              `insert into order_items (order_id, product_id, variant_id, sku, product_name, image_url, quantity, unit_price, line_total)
+               values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+              [
+                created.id,
+                line.productId,
+                line.variantId,
+                line.sku,
+                line.productName,
+                null,
+                line.quantity,
+                line.unitPrice,
+                line.lineTotal,
+              ],
+            );
+            // Atomic inventory decrement: never oversell. Rolling back the whole
+            // transaction (including the order) when stock is insufficient.
+            const decremented = await query(
+              `update inventory set quantity = quantity - $2, updated_at = now()
+                where variant_id = $1 and quantity >= $2
+                returning variant_id`,
+              [line.variantId, line.quantity],
+            );
+            if (!decremented[0]) {
+              throw new Error("INSUFFICIENT_STOCK");
+            }
+            await query(
+              `insert into inventory_movements (variant_id, quantity_change, reason, reference)
+               values ($1, $2, 'order', $3)`,
+              [line.variantId, -line.quantity, created.ref],
+            );
+          }
+          return created;
+        });
+      } catch (error) {
+        if (error?.message === "INSUFFICIENT_STOCK") {
+          return c.json({ error: "One of the items no longer has enough stock." }, 400);
         }
-        return created;
-      });
+        throw error;
+      }
 
       return c.json(
         {
