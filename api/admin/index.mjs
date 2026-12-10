@@ -427,9 +427,7 @@ adminRoutes.post("/admin/products/:id/moderate", async (c) => {
         const existing = rows[0];
         if (!existing) return null;
         if (!canTransitionProduct(existing.status, target)) {
-          const err = new Error(`Cannot move a product from ${existing.status} to ${target}.`);
-          err.status = 409;
-          throw err;
+          return { invalidTransition: true, from: existing.status, to: target };
         }
         await query(`update products set status = $1, updated_at = now() where id = $2`, [target, productId]);
         // History table arrives with migration 0006; tolerate its absence so
@@ -456,6 +454,12 @@ adminRoutes.post("/admin/products/:id/moderate", async (c) => {
       });
 
       if (!updated) return c.json({ error: "Product not found." }, 404);
+      if (updated.invalidTransition) {
+        return c.json(
+          { error: `Cannot move a product from ${updated.from} to ${updated.to}.` },
+          409,
+        );
+      }
       return c.json({
         ok: true,
         product: { id: updated.id, name: updated.name, status: updated.status },
