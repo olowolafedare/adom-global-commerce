@@ -18,10 +18,18 @@ test("SiteHeader does not show Sign In while auth is still loading", () => {
   );
 });
 
-test("callback defaults to the account page when no destination is set", () => {
+test("callback returns to the intended destination or storefront, never forced to the profile dashboard", () => {
   assert.ok(
-    callbackSource.includes('getSafeAuthReturnTo(returnToCookie ?? "/account", "/account")'),
-    "post-login redirect must default to /account",
+    callbackSource.includes('getSafeAuthReturnTo(returnToCookie, "/")'),
+    "post-login redirect must default to / when no destination was intended",
+  );
+  assert.ok(
+    callbackSource.includes('getSafeAuthReturnTo(registration.returnTo, "/")'),
+    "post-registration redirect must honour the intended destination or /",
+  );
+  assert.ok(
+    !callbackSource.includes('origin + "/account",'),
+    "successful auth must not force a redirect to /account",
   );
 });
 
