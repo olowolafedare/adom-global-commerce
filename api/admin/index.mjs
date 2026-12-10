@@ -396,6 +396,78 @@ adminRoutes.patch("/admin/products/:id/status", async (c) => {
   }
 });
 
+/**
+ * Moderation workflow (directive Part 9): approve / reject / suspend a product.
+ * Seller submissions enter `pending_review` and only become publicly visible
+ * after an administrator approves them here. Every decision is recorded in
+ * product_moderation_history and audit_logs with the administrator identity.
+ */
+adminRoutes.post("/admin/products/:id/moderate", async (c) => {
+  try {
+    const auth = await requireAdmin(c);
+    if (auth.response) return auth.response;
+    const { customer } = auth;
+
+    const body = await c.req.json().catch(() => ({}));
+    const action = String(body.action ?? "").trim().toLowerCase();
+    const target = moderationTargetStatus(action);
+    if (!target || !isProductStatus(target)) {
+      return c.json({ error: "Choose a moderation action: approve, reject, suspend, restore or archive." }, 400);
+    }
+    const reason = String(body.reason ?? "").trim().slice(0, 1000) || null;
+    if (action === "reject" && !reason) {
+      return c.json({ error: "A rejection reason is required so the seller can correct the listing." }, 400);
+    }
+
+    const productId = c.req.param("id");
+    const db = sql(customer.env);
+    try {
+      const updated = await db.transaction(async ({ query }) => {
+        const rows = await query(`select id, name, status from products where id = $1 limit 1 for update`, [productId]);
+        const existing = rows[0];
+        if (!existing) return null;
+        if (!canTransitionProduct(existing.status, target)) {
+          const err = new Error(`Cannot move a product from ${existing.status} to ${target}.`);
+          err.status = 409;
+          throw err;
+        }
+        await query(`update products set status = $1, updated_at = now() where id = $2`, [target, productId]);
+        // History table arrives with migration 0006; tolerate its absence so
+        // moderation still works before the migration is applied.
+        try {
+          await query(
+            `insert into product_moderation_history (product_id, actor_subject, action, from_status, to_status, reason) values ($1, $2, $3, $4, $5, $6)`,
+            [productId, customer.customer.auth_subject, action, existing.status, target, reason],
+          );
+        } catch {
+          // product_moderation_history not migrated yet; audit trail below still applies.
+        }
+        await query(
+          `insert into audit_logs (actor_subject, action, entity_type, entity_id, metadata) values ($1, $2, $3, $4, $5)`,
+          [
+            customer.customer.auth_subject,
+            `product.moderation.${action}`,
+            "product",
+            productId,
+            JSON.stringify({ from: existing.status, to: target, reason }),
+          ],
+        );
+        return { ...existing, status: target };
+      });
+
+      if (!updated) return c.json({ error: "Product not found." }, 404);
+      return c.json({
+        ok: true,
+        product: { id: updated.id, name: updated.name, status: updated.status },
+      });
+    } finally {
+      await db.close();
+    }
+  } catch (error) {
+    return errorResponse(c, error);
+  }
+});
+
 adminRoutes.get("/admin/categories", async (c) => {
   try {
     const auth = await requireAdmin(c);
