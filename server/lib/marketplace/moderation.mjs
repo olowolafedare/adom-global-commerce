@@ -14,8 +14,10 @@ export const PUBLIC_PRODUCT_STATUSES = Object.freeze(["active", "approved"]);
 const TRANSITIONS = Object.freeze({
   draft: ["pending_review", "archived"],
   pending_review: ["approved", "rejected", "draft"],
-  approved: ["suspended", "archived"],
-  active: ["suspended", "archived"],
+  // approved/active -> pending_review is the seller-edit resubmission path:
+  // significant edits to a live product re-enter moderation (directive 9.4).
+  approved: ["pending_review", "suspended", "archived"],
+  active: ["pending_review", "suspended", "archived"],
   rejected: ["pending_review", "draft", "archived"],
   suspended: ["approved", "active", "archived"],
   archived: ["draft"],
