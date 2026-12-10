@@ -1,5 +1,5 @@
-import { toMinorUnits } from "./money.mjs";
-import { commissionSnapshot } from "./commissions.mjs";
+import { computeCommission, toMinorUnits } from "./money.mjs";
+import { commissionSnapshot, DEFAULT_COMMISSION_BPS } from "./commissions.mjs";
 
 /**
  * Split a validated checkout's lines into a parent order plus one seller
@@ -53,12 +53,44 @@ export function splitLinesBySeller(lines, { fallbackDeliveryFeeMinor = 0, commis
   }
 
   const sellerOrders = [...groups.values()].map((group) => {
-    const snapshot = commissionSnapshot({
-      eligibleMinorUnits: group.subtotalMinorUnits,
-      defaultRateBps: commissionConfig.defaultRateBps,
-      categoryRateBps: commissionConfig.categoryRateBps,
-      overrideEnabled: commissionConfig.overrideEnabled,
-    });
+    const categoryRates = commissionConfig.categoryRates;
+    let snapshot;
+    if (categoryRates && typeof categoryRates === "object") {
+      // Hybrid model per item (directive Part 13): each line uses its
+      // category override when enabled, otherwise the platform default.
+      // The seller-order snapshot aggregates the per-item results.
+      const defaultRateBps = Number.isInteger(commissionConfig.defaultRateBps)
+        ? commissionConfig.defaultRateBps
+        : DEFAULT_COMMISSION_BPS;
+      let commissionMinorUnits = 0;
+      let entitlementMinorUnits = 0;
+      let usedCategoryOverride = false;
+      for (const item of group.items) {
+        const override = item.categorySlug ? categoryRates[item.categorySlug] : undefined;
+        const rateBps = Number.isInteger(override) && override >= 0 ? override : defaultRateBps;
+        if (rateBps !== defaultRateBps) usedCategoryOverride = true;
+        const result = computeCommission(item.lineTotalMinorUnits, rateBps);
+        commissionMinorUnits += result.commissionMinor;
+        entitlementMinorUnits += result.entitlementMinor;
+      }
+      snapshot = {
+        eligibleMinorUnits: group.subtotalMinorUnits,
+        rateBps:
+          group.subtotalMinorUnits > 0
+            ? Math.round((commissionMinorUnits * 10000) / group.subtotalMinorUnits)
+            : defaultRateBps,
+        source: usedCategoryOverride ? "category" : "default",
+        commissionMinorUnits,
+        entitlementMinorUnits,
+      };
+    } else {
+      snapshot = commissionSnapshot({
+        eligibleMinorUnits: group.subtotalMinorUnits,
+        defaultRateBps: commissionConfig.defaultRateBps,
+        categoryRateBps: commissionConfig.categoryRateBps,
+        overrideEnabled: commissionConfig.overrideEnabled,
+      });
+    }
     return {
       ...group,
       commission: snapshot,
