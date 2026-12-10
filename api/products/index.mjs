@@ -39,7 +39,7 @@ productRoutes.get("/products", async (c) => {
     const db = sql(env);
     try {
       const rows = await db.query(
-        `${PRODUCT_SELECT} where p.status = 'active' order by p.created_at asc limit 240`,
+        `${PRODUCT_SELECT} where p.status in ('active', 'approved') order by p.created_at asc limit 240`,
       );
       return c.json({ source: "database", products: rows.map(mapProduct) });
     } finally {
@@ -60,7 +60,7 @@ productRoutes.get("/products/:id", async (c) => {
     const db = sql(env);
     try {
       const rows = await db.query(
-        `${PRODUCT_SELECT} where p.id = $1 and p.status = 'active' limit 1`,
+        `${PRODUCT_SELECT} where p.id = $1 and p.status in ('active', 'approved') limit 1`,
         [c.req.param("id")],
       );
       if (!rows[0]) return c.json({ error: "Product not found." }, 404);
@@ -138,7 +138,7 @@ productRoutes.post("/seller/products", async (c) => {
         const categoryLabel = CATEGORY_LIST.find((item) => item.id === category)?.label || category;
         await query("insert into categories (slug, name) values ($1, $2) on conflict (slug) do nothing", [category, categoryLabel]);
         await query(
-          "insert into products (id, category_slug, name, seller, location, badge, icon, blurb, specs, status, seller_subject, condition, brand, model, country, buyer_scope, price_type, minimum_offer, delivery_fee, delivery_mode, delivery_time, warranty, return_policy) values ($1,$2,$3,$4,$5,'New','bag',$6,$7::jsonb,'active',$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)",
+          "insert into products (id, category_slug, name, seller, location, badge, icon, blurb, specs, status, seller_subject, condition, brand, model, country, buyer_scope, price_type, minimum_offer, delivery_fee, delivery_mode, delivery_time, warranty, return_policy) values ($1,$2,$3,$4,$5,'New','bag',$6,$7::jsonb,'pending_review',$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)",
           [productId, category, name, seller, location, description,
             JSON.stringify([body.brand, body.model].filter(Boolean).map(String)),
             auth.customer.auth_subject, condition,
