@@ -3,6 +3,11 @@ import { Hono } from "hono";
 import { sql } from "../../packages/database/client/index.mjs";
 import { CATEGORY_LIST } from "../../packages/shared/catalog.mjs";
 import { errorResponse, requireAdmin } from "../../server/http.mjs";
+import {
+  canTransitionProduct,
+  isProductStatus,
+  moderationTargetStatus,
+} from "../../server/lib/marketplace/moderation.mjs";
 
 export const adminRoutes = new Hono();
 
@@ -47,7 +52,7 @@ adminRoutes.post("/admin/products/media", async (c) => {
 });
 
 const ORDER_STATUSES = ["placed", "confirmed", "packed", "shipped", "delivered", "cancelled"];
-const PRODUCT_STATUSES = ["active", "draft"];
+const PRODUCT_STATUSES = ["active", "approved", "draft", "pending_review", "rejected", "suspended", "archived"];
 const PRODUCT_ICONS = new Set(["bag", "smartphone", "sneakers", "cooker", "grocery", "headphones"]);
 
 const ORDER_SELECT = `
