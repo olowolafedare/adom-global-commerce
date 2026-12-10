@@ -6,6 +6,7 @@ import { setting } from "./central-auth.mjs";
 import { authRoutes } from "../api/auth/index.mjs";
 import { customerRoutes } from "../api/customers/index.mjs";
 import { adminRoutes } from "../api/admin/index.mjs";
+import { sellerRoutes } from "../api/seller/index.mjs";
 import { orderRoutes } from "../api/orders/index.mjs";
 import { productRoutes } from "../api/products/index.mjs";
 
@@ -15,6 +16,7 @@ app.route("/api/auth", authRoutes);
 app.route("/api", productRoutes);
 app.route("/api", orderRoutes);
 app.route("/api", customerRoutes);
+app.route("/api", sellerRoutes);
 app.route("/api", adminRoutes);
 
 app.get("/api/config", (c) => {
