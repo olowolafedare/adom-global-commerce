@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../packages/storage/r2.mjs"],"sourcesContent":["export function createR2MediaService(env) {\n  if (!env?.R2) throw new Error(\"R2 public-media binding is not configured.\");\n\n  return {\n    async putPublic(key, body, contentType) {\n      await env.R2.put(key, body, { httpMetadata: { contentType } });\n      const publicUrl = env.PUBLIC_MEDIA_URL\n        ? `${env.PUBLIC_MEDIA_URL.replace(/\\/$/, \"\")}/${key}`\n        : `/api/media/${key}`;\n      return { key, publicUrl };\n    },\n    async getPublic(key) {\n      return env.R2.get(key);\n    },\n    async putPrivate(key, body, contentType) {\n      if (!env.PRIVATE_DOCUMENTS) {\n        throw new Error(\"Private-document R2 binding is not configured.\");\n      }\n      await env.PRIVATE_DOCUMENTS.put(key, body, { httpMetadata: { contentType } });\n      return { key };\n    },\n    async getPrivate(key) {\n      if (!env.PRIVATE_DOCUMENTS) {\n        throw new Error(\"Private-document R2 binding is not configured.\");\n      }\n      return env.PRIVATE_DOCUMENTS.get(key);\n    },\n  };\n}\n"],"names":["createR2MediaService","env","R2","Error","putPublic","key","body","contentType","put","httpMetadata","publicUrl","PUBLIC_MEDIA_URL","replace","getPublic","get","putPrivate","PRIVATE_DOCUMENTS","getPrivate"],"mappings":""}},
+    {"offset": {"line": 0, "column": 47}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
+}
