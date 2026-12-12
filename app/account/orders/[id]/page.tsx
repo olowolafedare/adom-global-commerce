@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { formatPrice } from "../lib/catalog";
-import { requireUser } from "../lib/auth";
-import { getOrderDetail } from "../lib/account";
-import { SiteHeader } from "../components/SiteHeader";
-import { listCategories } from "../lib/catalog";
-import { query } from "../lib/db";
+import { formatPrice } from "@/lib/catalog";
+import { requireUser } from "@/lib/auth";
+import { getOrderDetail } from "@/lib/account";
+import { SiteHeader } from "@/components/SiteHeader";
+import { listCategories } from "@/lib/catalog";
+import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -189,14 +189,15 @@ async function OrderContent({ order, user }: { order: Awaited<ReturnType<typeof 
         </section>
 
         <section className="space-y-6">
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <h3 className="font-semibold text-slate-900">Delivery address</h3>
-            <address className="mt-2 not-italic text-sm text-slate-700">
-              {order.address}<br />
-              {order.city}
-              {order.phone ? <br />{order.phone} : null}
-            </address>
-          </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <h3 className="font-semibold text-slate-900">Delivery address</h3>
+              <address className="mt-2 not-italic text-sm text-slate-700">
+                {order.address}
+                <br />
+                {order.city}
+                {order.phone && <> <br /> {order.phone} </>}
+              </address>
+            </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-4">
             <h3 className="font-semibold text-slate-900">Timeline</h3>
