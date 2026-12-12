@@ -735,3 +735,137 @@ adminRoutes.delete("/admin/products/:id", async (c) => {
     return errorResponse(c, error);
   }
 });
+
+adminRoutes.get("/admin/commissions", async (c) => {
+  try {
+    const auth = await requireAdmin(c);
+    if (auth.response) return auth.response;
+    const { customer } = auth;
+
+    const db = sql(customer.env);
+    try {
+      const rows = await db.query(
+        `select id, scope, category_slug, rate_bps, is_enabled, updated_by, created_at, updated_at
+           from platform_commissions order by scope, category_slug`,
+      );
+      return c.json({ commissions: rows });
+    } finally {
+      await db.close();
+    }
+  } catch (error) {
+    return errorResponse(c, error);
+  }
+});
+
+adminRoutes.post("/admin/commissions", async (c) => {
+  try {
+    const auth = await requireAdmin(c);
+    if (auth.response) return auth.response;
+    const { customer } = auth;
+
+    const body = await c.req.json().catch(() => ({}));
+    const scope = body.scope === "category" ? "category" : "default";
+    const categorySlug = scope === "category" ? String(body.categorySlug ?? "").trim().toLowerCase() : null;
+    const rateBps = Math.max(0, Math.floor(Number(body.rateBps) || 0));
+    const isEnabled = body.isEnabled !== false;
+
+    if (scope === "category" && !categorySlug) {
+      return c.json({ error: "Category slug is required for category commission." }, 400);
+    }
+    if (rateBps > 50000) return c.json({ error: "Rate cannot exceed 50000 bps (500%)." }, 400);
+
+    const db = sql(customer.env);
+    try {
+      const rows = await db.query(
+        `insert into platform_commissions (scope, category_slug, rate_bps, is_enabled, updated_by)
+         values ($1, $2, $3, $4, $5)
+         on conflict (scope, category_slug) do update set rate_bps = $3, is_enabled = $4, updated_by = $5, updated_at = now()
+         returning id`,
+        [scope, categorySlug, rateBps, isEnabled, customer.customer.auth_subject],
+      );
+      await db.query(
+        `insert into audit_logs (actor_subject, action, entity_type, entity_id, metadata) values ($1, $2, $3, $4, $5)`,
+        [customer.customer.auth_subject, "commission.upsert", "commission", rows[0].id, JSON.stringify({ scope, categorySlug, rateBps, isEnabled })],
+      );
+      return c.json({ ok: true, id: rows[0].id }, 201);
+    } finally {
+      await db.close();
+    }
+  } catch (error) {
+    return errorResponse(c, error);
+  }
+});
+
+adminRoutes.patch("/admin/commissions/:id", async (c) => {
+  try {
+    const auth = await requireAdmin(c);
+    if (auth.response) return auth.response;
+    const { customer } = auth;
+
+    const body = await c.req.json().catch(() => ({}));
+    const id = c.req.param("id");
+    const db = sql(customer.env);
+    try {
+      const updates = [];
+      const values = [];
+      let idx = 1;
+      if (body.rateBps !== undefined) {
+        const rateBps = Math.max(0, Math.floor(Number(body.rateBps) || 0));
+        if (rateBps > 50000) return c.json({ error: "Rate cannot exceed 50000 bps (500%)." }, 400);
+        updates.push(`rate_bps = $${idx++}`);
+        values.push(rateBps);
+      }
+      if (body.isEnabled !== undefined) {
+        updates.push(`is_enabled = $${idx++}`);
+        values.push(Boolean(body.isEnabled));
+      }
+      if (!updates.length) return c.json({ error: "No valid fields to update." }, 400);
+      updates.push(`updated_by = $${idx++}`);
+      updates.push(`updated_at = now()`);
+      values.push(customer.customer.auth_subject);
+      values.push(id);
+      await db.query(`update platform_commissions set ${updates.join(", ")} where id = $${idx}`, values);
+      await db.query(
+        `insert into audit_logs (actor_subject, action, entity_type, entity_id, metadata) values ($1, $2, $3, $4, $5)`,
+        [customer.customer.auth_subject, "commission.updated", "commission", id, JSON.stringify(body)],
+      );
+      return c.json({ ok: true });
+    } finally {
+      await db.close();
+    }
+  } catch (error) {
+    return errorResponse(c, error);
+  }
+});
+
+adminRoutes.delete("/admin/commissions/:id", async (c) => {
+  try {
+    const auth = await requireAdmin(c);
+    if (auth.response) return auth.response;
+    const { customer } = auth;
+
+    const id = c.req.param("id");
+    const db = sql(customer.env);
+    try {
+      const rows = await db.query(
+        `delete from platform_commissions where id = $1 returning scope, category_slug`,
+        [id],
+      );
+      if (!rows[0]) return c.json({ error: "Commission not found." }, 404);
+      if (rows[0].scope === "default" && !rows[0].category_slug) {
+        return c.json({ error: "Default commission cannot be deleted." }, 400);
+      }
+      await db.query(
+        `insert into audit_logs (actor_subject, action, entity_type, entity_id, metadata) values ($1, $2, $3, $4, $5)`,
+        [customer.customer.auth_subject, "commission.deleted", "commission", id, JSON.stringify(rows[0])],
+      );
+      return c.json({ ok: true });
+    } finally {
+      await db.close();
+    }
+  } catch (error) {
+    return errorResponse(c, error);
+  }
+});
+
+export default adminRoutes;
