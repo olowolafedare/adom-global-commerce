@@ -131,6 +131,3 @@ export default async function AccountPage() {
     </>
   );
 }
-
-// Need to import query for the isSeller check
-import { query } from "../lib/db";
