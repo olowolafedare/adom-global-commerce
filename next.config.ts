@@ -1,9 +1,5 @@
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
-// Enables `getCloudflareContext()` during `next dev`. Skipped in production
-// builds (OpenNext provides bindings at runtime on Workers) and skipped
-// locally when Hyperdrive emulation is not configured — serverEnv() then
-// falls back to process.env, which is how local development runs.
 if (process.env.NODE_ENV === "development") {
   try {
     initOpenNextCloudflareForDev();
@@ -14,4 +10,18 @@ if (process.env.NODE_ENV === "development") {
 
 export default {
   reactStrictMode: true,
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        net: false,
+        tls: false,
+        dns: false,
+        child_process: false,
+        "pg-native": false,
+      };
+    }
+    return config;
+  },
 };
