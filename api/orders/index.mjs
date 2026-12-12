@@ -312,14 +312,37 @@ orderRoutes.post("/orders", async (c) => {
 
       const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
       const fallbackDeliveryFee = subtotal >= catalogue.freeDeliveryFrom ? 0 : catalogue.deliveryFee;
-      const deliveryBySeller = new Map();
+
+      // Enrich lines with categorySlug for per-item commission (hybrid model)
+      const enrichedLines = [];
       for (const line of lines) {
-        const fee = line.deliveryMode === "pickup" ? 0 : line.sellerDeliveryFee ?? fallbackDeliveryFee;
-        deliveryBySeller.set(line.sellerKey, Math.max(deliveryBySeller.get(line.sellerKey) ?? 0, fee));
+        const catRows = await db.query(
+          `select category_slug from products where id = $1 limit 1`,
+          [line.productId],
+        );
+        enrichedLines.push({
+          ...line,
+          categorySlug: catRows[0]?.category_slug ?? null,
+          sellerId: line.sellerKey, // seller_subject for now; will resolve to seller_id below
+        });
       }
-      const deliveryFee = [...deliveryBySeller.values()].reduce((sum, fee) => sum + fee, 0);
-      const total = subtotal + deliveryFee;
+
       const reference = `ADM-${Date.now().toString(36).toUpperCase()}`;
+
+      // Fetch category commission rates for hybrid calculation
+      const catRateRows = await db.query(
+        `select category_slug, rate_bps from platform_commissions where is_enabled = true and category_slug is not null`,
+      );
+      const categoryRates = Object.fromEntries(catRateRows.map(r => [r.category_slug, Number(r.rate_bps)]));
+
+      const fallbackDeliveryFeeMinor = Math.round(fallbackDeliveryFee * 100);
+      const split = splitLinesBySeller(enrichedLines, {
+        fallbackDeliveryFeeMinor,
+        commissionConfig: {
+          defaultRateBps: 1000,
+          categoryRates,
+        },
+      });
 
       let order;
       try {
@@ -334,13 +357,48 @@ orderRoutes.post("/orders", async (c) => {
               address,
               city,
               phone,
-              subtotal,
-              deliveryFee,
-              total,
+              split.parentSubtotalMinorUnits / 100,
+              split.parentDeliveryFeeMinorUnits / 100,
+              split.parentTotalMinorUnits / 100,
               catalogue.currency ?? "NGN",
             ],
           );
           const created = orderRows[0];
+
+          // Resolve sellerId (uuid) for each sellerKey (seller_subject)
+          const sellerKeys = [...new Set(split.sellerOrders.map(s => s.sellerKey))];
+          const sellerIdMap = new Map();
+          for (const key of sellerKeys) {
+            const sp = await query(
+              `select id from seller_profiles where owner_user_id in (select id from users where auth_subject = $1) limit 1`,
+              [key],
+            );
+            if (sp[0]) sellerIdMap.set(key, sp[0].id);
+          }
+
+          const sellerOrderRows = [];
+          for (const so of split.sellerOrders) {
+            const sellerId = sellerIdMap.get(so.sellerKey) ?? null;
+            const soRows = await query(
+              `insert into seller_orders (order_id, seller_id, seller_subject, status, subtotal, delivery_fee,
+                                         commission_rate_bps, commission_source, commission_amount, entitlement_amount)
+               values ($1, $2, $3, 'awaiting_processing', $4, $5, $6, $7, $8, $9)
+               returning id`,
+              [
+                created.id,
+                sellerId,
+                so.sellerKey,
+                so.subtotalMinorUnits / 100,
+                so.deliveryFeeMinorUnits / 100,
+                so.commission.rateBps,
+                so.commission.source,
+                so.commission.commissionMinorUnits / 100,
+                so.commission.entitlementMinorUnits / 100,
+              ],
+            );
+            sellerOrderRows.push({ sellerOrderId: soRows[0].id, ...so, sellerId });
+          }
+
           for (const line of lines) {
             await query(
               `insert into order_items (order_id, product_id, variant_id, sku, product_name, image_url, quantity, unit_price, line_total)
@@ -357,12 +415,10 @@ orderRoutes.post("/orders", async (c) => {
                 line.lineTotal,
               ],
             );
-            // Atomic inventory decrement: never oversell. Rolling back the whole
-            // transaction (including the order) when stock is insufficient.
             const decremented = await query(
               `update inventory set quantity = quantity - $2, updated_at = now()
-                where variant_id = $1 and quantity >= $2
-                returning variant_id`,
+               where variant_id = $1 and quantity >= $2
+               returning variant_id`,
               [line.variantId, line.quantity],
             );
             if (!decremented[0]) {
@@ -374,7 +430,44 @@ orderRoutes.post("/orders", async (c) => {
               [line.variantId, -line.quantity, created.ref],
             );
           }
-          return created;
+
+          // Ledger entries for commission + pending entitlement (idempotent)
+          const ledgerEntries = buildOrderConfirmedEntries({
+            orderId: created.id,
+            paymentId: null, // will be linked when payment webhook verifies
+            currency: catalogue.currency ?? "NGN",
+            sellerOrders: sellerOrderRows.map(s => ({
+              sellerOrderId: s.sellerOrderId,
+              sellerId: s.sellerId,
+              grossMinorUnits: s.subtotalMinorUnits,
+              commissionMinorUnits: s.commission.commissionMinorUnits,
+              entitlementMinorUnits: s.commission.entitlementMinorUnits,
+            })),
+            actor: "checkout",
+          });
+          for (const entry of ledgerEntries) {
+            await query(
+              `insert into seller_ledger_entries (seller_id, order_id, seller_order_id, payment_id, type, direction,
+                                                  amount, currency, status, idempotency_key, actor, metadata)
+               values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb)`,
+              [
+                entry.sellerId,
+                entry.orderId,
+                entry.sellerOrderId,
+                entry.paymentId,
+                entry.type,
+                entry.direction,
+                entry.amountMinorUnits / 100,
+                entry.currency,
+                entry.status,
+                entry.idempotencyKey,
+                entry.actor,
+                JSON.stringify(entry.metadata ?? {}),
+              ],
+            );
+          }
+
+          return { created, sellerOrderRows };
         });
       } catch (error) {
         if (error?.message === "INSUFFICIENT_STOCK") {
@@ -386,8 +479,15 @@ orderRoutes.post("/orders", async (c) => {
       return c.json(
         {
           order: {
-            id: order.id,
-            ref: order.ref,
+            id: order.created.id,
+            ref: order.created.ref,
+            sellerOrders: order.sellerOrderRows.map(s => ({
+              id: s.sellerOrderId,
+              status: "awaiting_processing",
+              subtotal: s.subtotalMinorUnits / 100,
+              deliveryFee: s.deliveryFeeMinorUnits / 100,
+              commission: s.commission,
+            })),
             items: lines.map((line) => ({
               id: line.productId,
               name: line.productName,
@@ -396,12 +496,12 @@ orderRoutes.post("/orders", async (c) => {
               price: line.unitPrice,
               lineTotal: line.lineTotal,
             })),
-            subtotal: Number(order.subtotal),
-            deliveryFee: Number(order.delivery_fee),
-            total: Number(order.total),
-            currency: order.currency,
-            status: order.status,
-            createdAt: order.created_at,
+            subtotal: Number(order.created.subtotal),
+            deliveryFee: Number(order.created.delivery_fee),
+            total: Number(order.created.total),
+            currency: order.created.currency,
+            status: order.created.status,
+            createdAt: order.created.created_at,
           },
         },
         201,
