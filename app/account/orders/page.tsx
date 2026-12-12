@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { formatPrice } from "../lib/catalog";
-import { requireUser } from "../lib/auth";
-import { getCustomerOrders } from "../lib/account";
-import { SiteHeader } from "../components/SiteHeader";
-import { listCategories } from "../lib/catalog";
-import { query } from "../lib/db";
+import { formatPrice } from "@/lib/catalog";
+import { requireUser } from "@/lib/auth";
+import { getCustomerOrders } from "@/lib/account";
+import { SiteHeader } from "@/components/SiteHeader";
+import { listCategories } from "@/lib/catalog";
+import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 

@@ -1,58 +1,44 @@
-"use client";
-
-import { useState, FormEvent } from "react";
 import { requireUser } from "@/lib/auth";
 import { SiteHeader } from "@/components/SiteHeader";
 import { listCategories } from "@/lib/catalog";
 import { query } from "@/lib/db";
+import { getCustomerAddresses, upsertCustomerAddress, deleteCustomerAddress } from "@/lib/account";
 
-export default function AddressesPageClient() {
-  // This is a client component for form interactions
-  return null;
-}
+export const dynamic = "force-dynamic";
 
-// Server component wrapper
 export default async function AddressesPage() {
   const user = await requireUser("/account/addresses");
-  const [isSeller, categories] = await Promise.all([
+  const [isSeller, categories, addresses] = await Promise.all([
     query(`select 1 as one from seller_members where user_id = $1 and is_active = true limit 1`, [user.id]).then(r => r.length > 0).catch(() => false),
     listCategories().catch(() => []),
+    getCustomerAddresses(user.id),
   ]);
 
   return (
     <>
       <SiteHeader user={{ name: user.name, email: user.email, role: user.role }} isSeller={isSeller} categories={categories} />
       <main className="flex-1">
-        <AddressesContent userId={user.id} />
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+          <div className="flex items-center justify-between mb-6">
+            <h1 className="text-2xl font-bold text-slate-900">My Addresses</h1>
+            <AddAddressForm userId={user.id} />
+          </div>
+
+          {addresses.length ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              {addresses.map((address) => (
+                <AddressCard key={address.id} address={address} userId={user.id} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-12 text-center">
+              <p className="text-slate-500">No saved addresses.</p>
+              <p className="mt-2 text-sm text-slate-400">Add an address to speed up checkout.</p>
+            </div>
+          )}
+        </div>
       </main>
     </>
-  );
-}
-
-async function AddressesContent({ userId }: { userId: string }) {
-  const { getCustomerAddresses, upsertCustomerAddress, deleteCustomerAddress } = await import("@/lib/account");
-  const addresses = await getCustomerAddresses(userId);
-
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">My Addresses</h1>
-        <AddAddressForm userId={userId} />
-      </div>
-
-      {addresses.length ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {addresses.map((address) => (
-            <AddressCard key={address.id} address={address} userId={userId} />
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-12 text-center">
-          <p className="text-slate-500">No saved addresses.</p>
-          <p className="mt-2 text-sm text-slate-400">Add an address to speed up checkout.</p>
-        </div>
-      )}
-    </div>
   );
 }
 
