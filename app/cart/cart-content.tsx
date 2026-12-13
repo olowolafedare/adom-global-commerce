@@ -4,11 +4,20 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Trash2, Plus, Minus, ShoppingBag, Truck } from "lucide-react";
 
-import { readCart, writeCart, CART_EVENT, syncCartToServer } from "@/lib/cart";
+import { readCart, writeCart, CART_EVENT, syncCartToServer, type CartLine } from "@/lib/cart";
 import { formatPrice } from "@/lib/catalog";
 
+interface CartProduct {
+  id: string;
+  name: string;
+  price: number;
+  seller: string | null;
+  image: string | null;
+  stock: number;
+}
+
 interface CartContentProps {
-  cart: { id: string; name: string; price: number; qty: number; seller?: string }[];
+  cart: (CartLine & { name: string; price: number; seller?: string; stock: number; image: string | null })[];
   subtotal: number;
   estimatedDelivery: number;
   total: number;
@@ -19,14 +28,22 @@ export function CartContent({ cart, subtotal, estimatedDelivery, total }: CartCo
   const [isServerSynced, setIsServerSynced] = useState(false);
 
   useEffect(() => {
-    const handleChange = () => setLines(readCart());
+    const handleChange = () => {
+      const localCart = readCart();
+      // Merge local cart quantities with server-enriched product data
+      const merged = localCart.map((localLine) => {
+        const serverLine = lines.find((l) => l.id === localLine.id);
+        return serverLine ? { ...serverLine, qty: localLine.qty } : localLine;
+      });
+      setLines(merged);
+    };
     window.addEventListener(CART_EVENT, handleChange);
     window.addEventListener("storage", handleChange);
     return () => {
       window.removeEventListener(CART_EVENT, handleChange);
       window.removeEventListener("storage", handleChange);
     };
-  }, []);
+  }, [lines]);
 
   useEffect(() => {
     if (!isServerSynced) {
