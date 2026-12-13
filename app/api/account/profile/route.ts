@@ -15,8 +15,7 @@ export async function POST(req: NextRequest) {
       if (value !== null) updates[field] = String(value).trim();
     }
 
-    const { serverEnv } = await import("@/lib/env");
-    const dbHandle = db(serverEnv());
+    const dbHandle = db();
 
     try {
       // Update customers table
