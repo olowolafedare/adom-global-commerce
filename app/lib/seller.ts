@@ -230,6 +230,9 @@ export async function getSellerOrderDetail(sellerId: string, orderId: string) {
     phone: string | null;
     currency: string;
     order_created: string;
+    parent_subtotal: number;
+    parent_delivery_fee: number;
+    parent_total: number;
     items: {
       id: string;
       product_name: string;
@@ -239,6 +242,7 @@ export async function getSellerOrderDetail(sellerId: string, orderId: string) {
     }[];
   }>(
     `select so.*, o.ref as order_ref, o.address, o.city, o.phone, o.currency, o.created_at as order_created,
+            o.subtotal as parent_subtotal, o.delivery_fee as parent_delivery_fee, o.total as parent_total,
             (select jsonb_agg(jsonb_build_object('id', oi.id, 'product_name', oi.product_name, 'quantity', oi.quantity, 'unit_price', oi.unit_price, 'line_total', oi.line_total))
                from order_items oi where oi.order_id = o.id) as items
        from seller_orders so
