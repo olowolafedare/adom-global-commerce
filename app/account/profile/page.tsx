@@ -125,7 +125,7 @@ export default async function ProfilePage() {
                 <div>
                   <label htmlFor="countryCode" className="block text-sm font-medium text-slate-700">Country</label>
                   <select id="countryCode" name="countryCode" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                    <option value="NG" defaultSelected>Nigeria</option>
+                    <option value="NG" selected>Nigeria</option>
                     <option value="GH">Ghana</option>
                     <option value="KE">Kenya</option>
                     <option value="ZA">South Africa</option>
