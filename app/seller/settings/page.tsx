@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { currentUser } from "../../lib/auth";
 import { getSellerProfile, getSellerDocuments } from "../../lib/seller";
 import { SiteHeader } from "../../components/SiteHeader";
