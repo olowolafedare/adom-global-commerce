@@ -87,7 +87,7 @@ export default async function SellerProductsPage(searchParams: Promise<{ page?: 
                 <select
                   id="status"
                   name="status"
-                  onChange={(e) => e.currentTarget.form.submit()}
+                  onChange={(e) => { e.currentTarget.form?.submit(); }}
                   className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
                 >
                   {statusOptions.map((opt) => (
@@ -96,6 +96,7 @@ export default async function SellerProductsPage(searchParams: Promise<{ page?: 
                     </option>
                   ))}
                 </select>
+                <button type="submit" className="sr-only">Filter</button>
               </form>
             </div>
 
