@@ -92,10 +92,10 @@ export default async function AdminDisputesPage(searchParams: Promise<{ status?:
                       <tr>
                         <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Date</th>
                         <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Order</th>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Type</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Opened by</th>
                         <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Description</th>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Resolved</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Reason</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Updated</th>
                         <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
@@ -111,13 +111,13 @@ export default async function AdminDisputesPage(searchParams: Promise<{ status?:
                               {dispute.order_ref}
                             </Link>
                           </td>
-                          <td className="px-6 py-4 text-sm text-slate-700">{typeLabels[dispute.type] ?? dispute.type}</td>
+                          <td className="px-6 py-4 text-sm text-slate-700">{dispute.opened_by ?? "—"}</td>
                           <td className="px-6 py-4">
                             <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColors[dispute.status] ?? "bg-slate-100 text-slate-800"}`}>
                               {dispute.status.replace("_", " ")}
                             </span>
                           </td>
-                          <td className="px-6 py-4 text-sm text-slate-700 max-w-xs truncate">{dispute.description ?? "—"}</td>
+                          <td className="px-6 py-4 text-sm text-slate-700 max-w-xs truncate">{dispute.reason ?? "—"}</td>
                           <td className="px-6 py-4 text-sm text-slate-700">
                             {dispute.resolved_at ? new Date(dispute.resolved_at).toLocaleDateString() : "—"}
                           </td>

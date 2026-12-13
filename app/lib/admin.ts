@@ -435,15 +435,17 @@ export async function getAdminDisputes(searchParams: { status?: string; page?: s
       id: string;
       order_id: string;
       seller_order_id: string | null;
-      type: string;
+      opened_by: string | null;
+      reason: string | null;
       status: string;
-      description: string | null;
+      resolution: string | null;
+      resolved_by: string | null;
       created_at: string;
       resolved_at: string | null;
       order_ref: string;
       customer_id: string;
     }>(
-      `select d.id, d.order_id, d.seller_order_id, d.type, d.status, d.description, d.created_at, d.resolved_at,
+      `select d.id, d.order_id, d.seller_order_id, d.opened_by, d.reason, d.status, d.resolution, d.resolved_by, d.created_at, d.updated_at as resolved_at,
               o.ref as order_ref, o.customer_id
          from disputes d
          join orders o on o.id = d.order_id
