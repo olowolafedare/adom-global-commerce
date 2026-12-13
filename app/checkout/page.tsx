@@ -1,12 +1,12 @@
 import { formatPrice } from "@/lib/catalog";
 import { readCart } from "@/lib/cart";
+import { getCartProducts } from "@/lib/cart-products";
 import { CheckoutForm } from "./checkout-form";
 import { CheckoutSummary } from "./checkout-summary";
-import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export default async function CheckoutPage() {
+export default function CheckoutPage() {
   const cart = readCart();
 
   if (!cart.length) {
@@ -20,7 +20,22 @@ export default async function CheckoutPage() {
     );
   }
 
-  const subtotal = cart.reduce((sum, l) => sum + l.qty * l.price, 0);
+  const productIds = cart.map((l) => l.id);
+  const products = await getCartProducts(productIds);
+  const productMap = new Map(products.map((p) => [p.id, p]));
+
+  const lines = cart.map((l) => {
+    const product = productMap.get(l.id);
+    return {
+      id: l.id,
+      qty: l.qty,
+      name: product?.name ?? `Product ${l.id}`,
+      price: product?.price ?? 0,
+      seller: product?.seller ?? "Unknown seller",
+    };
+  });
+
+  const subtotal = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
   const estimatedDelivery = subtotal >= 150000 ? 0 : 3500;
   const total = subtotal + estimatedDelivery;
 
@@ -31,11 +46,11 @@ export default async function CheckoutPage() {
 
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           <section className="lg:col-span-2 space-y-6">
-            <CheckoutForm cart={cart} subtotal={subtotal} estimatedDelivery={estimatedDelivery} total={total} />
+            <CheckoutForm cart={lines} subtotal={subtotal} estimatedDelivery={estimatedDelivery} total={total} />
           </section>
 
           <aside className="space-y-4">
-            <CheckoutSummary cart={cart} subtotal={subtotal} estimatedDelivery={estimatedDelivery} total={total} />
+            <CheckoutSummary cart={lines} subtotal={subtotal} estimatedDelivery={estimatedDelivery} total={total} />
           </aside>
         </div>
       </div>
