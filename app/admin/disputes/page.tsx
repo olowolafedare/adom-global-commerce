@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAdminDisputes } from "../../lib/admin";
+import { DisputesFilter } from "./DisputesFilter";
 
 export const metadata: Metadata = {
   title: "Disputes",
@@ -24,14 +25,6 @@ const typeLabels: Record<string, string> = {
 export default async function AdminDisputesPage(searchParams: Promise<{ status?: string; page?: string }>) {
   const { status, page } = await searchParams;
   const { disputes, total, totalPages } = await getAdminDisputes({ status, page });
-
-  const statusOptions = [
-    { value: "", label: "All statuses" },
-    { value: "open", label: "Open" },
-    { value: "under_review", label: "Under review" },
-    { value: "resolved", label: "Resolved" },
-    { value: "closed", label: "Closed" },
-  ];
 
   const pageNum = Math.max(1, parseInt(page ?? "1", 10));
 
@@ -65,19 +58,7 @@ export default async function AdminDisputesPage(searchParams: Promise<{ status?:
             </div>
 
             <div className="mb-6 flex flex-wrap gap-3">
-              <form method="get" className="flex items-center gap-2">
-                <select
-                  name="status"
-                  value={status ?? ""}
-                  onChange={(e) => { e.currentTarget.form?.submit(); }}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
-                >
-                  {statusOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-                <button type="submit" className="sr-only">Filter</button>
-              </form>
+              <DisputesFilter status={status ?? ""} />
             </div>
 
             {disputes.length === 0 ? (
