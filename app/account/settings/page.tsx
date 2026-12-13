@@ -57,20 +57,18 @@ export default async function SettingsPage() {
               <h2 className="text-lg font-semibold text-slate-900">Privacy</h2>
               <p className="mt-2 text-slate-600">Request a copy of your data or request deletion.</p>
               <div className="mt-4 flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => requestPrivacy("export")}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Request data export
-                </button>
-                <button
-                  type="button"
-                  onClick={() => requestPrivacy("delete")}
-                  className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-100"
-                >
-                  Request account deletion
-                </button>
+                <form action="/api/account/privacy" method="POST">
+                  <input type="hidden" name="type" value="export" />
+                  <button type="submit" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                    Request data export
+                  </button>
+                </form>
+                <form action="/api/account/privacy" method="POST">
+                  <input type="hidden" name="type" value="delete" />
+                  <button type="submit" className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-100">
+                    Request account deletion
+                  </button>
+                </form>
               </div>
             </div>
 
@@ -88,9 +86,4 @@ export default async function SettingsPage() {
       </main>
     </>
   );
-}
-
-function requestPrivacy(type: "export" | "delete") {
-  // This would call the privacy API - implemented as a server action
-  console.log(`Privacy ${type} requested`);
 }

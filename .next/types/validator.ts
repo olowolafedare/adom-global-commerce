@@ -120,6 +120,7 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/account/profile/page.tsx
 {
   type __IsExpected<Specific extends AppPageConfig<"/account/profile">> = Specific
   const handler = {} as typeof import("../../app/account/profile/page.js")
@@ -191,6 +192,16 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/[...path]">> = Specific
   const handler = {} as typeof import("../../app/api/[...path]/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/api/account/privacy/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/account/privacy">> = Specific
+  const handler = {} as typeof import("../../app/api/account/privacy/route.js")
   type __Check = __IsExpected<typeof handler>
   
   // @ts-ignore
