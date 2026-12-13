@@ -102,9 +102,9 @@ export default function AdminOrdersPage() {
             </div>
 
             <div className="mb-6 flex flex-wrap gap-3">
-              <form onSubmit={(e) => { e.preventDefault(); handleFilter(status, qInput.current?.value); }} className="flex items-center gap-2">
+              <form onSubmit={(e) => { e.preventDefault(); handleFilter(status, qInputRef[0]?.value); }} className="flex items-center gap-2">
                 <input
-                  ref={qInput}
+                  ref={qInputRef[1]}
                   type="search"
                   defaultValue={q}
                   placeholder="Search orders, customers..."
@@ -112,7 +112,7 @@ export default function AdminOrdersPage() {
                 />
                 <select
                   value={status}
-                  onChange={(e) => handleFilter(e.target.value, qInput.current?.value)}
+                  onChange={(e) => handleFilter(e.target.value, qInputRef[0]?.value)}
                   className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
                 >
                   {statusOptions.map((opt) => (
@@ -197,5 +197,3 @@ export default function AdminOrdersPage() {
     </html>
   );
 }
-
-const qInput = { current: null as HTMLInputElement | null };
