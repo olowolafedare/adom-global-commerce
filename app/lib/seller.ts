@@ -184,10 +184,12 @@ export async function getSellerOrders(sellerId: string, page = 1, limit = 20, st
       customer_confirmed_at: string | null;
       order_ref: string;
       order_created: string;
+      address: string;
+      city: string;
     }>(
       `select so.id, so.status, so.subtotal, so.delivery_fee, so.commission_amount, so.entitlement_amount,
               so.courier_name, so.tracking_reference, so.dispatched_at, so.delivered_at, so.customer_confirmed_at,
-              o.ref as order_ref, o.created_at as order_created
+              o.ref as order_ref, o.created_at as order_created, o.address, o.city
          from seller_orders so
          join orders o on o.id = so.order_id
         where ${where.join(" and ")}
