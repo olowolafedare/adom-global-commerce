@@ -10,8 +10,7 @@ export async function POST(req: NextRequest) {
     if (type !== "export" && type !== "delete") {
       return NextResponse.json({ error: "Invalid type" }, { status: 400 });
     }
-    const { serverEnv } = await import("@/lib/env");
-    const dbHandle = db(serverEnv());
+    const dbHandle = db();
     try {
       await dbHandle.query(
         `insert into privacy_requests (customer_id, type, status)
