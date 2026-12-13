@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAdminOrders, getAdminOrderDetail } from "\.\./\.\./lib/admin";
+import { getAdminOrders, getAdminOrderDetail } from "../../lib/admin";
 
 export const metadata: Metadata = {
   title: "Orders",

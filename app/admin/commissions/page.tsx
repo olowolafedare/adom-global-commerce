@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getAdminCommissions } from "\.\./\.\./lib/admin";
+import { getAdminCommissions } from "../../lib/admin";
 
 export const metadata: Metadata = {
   title: "Commissions",
