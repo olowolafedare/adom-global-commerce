@@ -6,7 +6,7 @@ import { CheckoutSummary } from "./checkout-summary";
 
 export const dynamic = "force-dynamic";
 
-export default function CheckoutPage() {
+export default async function CheckoutPage() {
   const cart = readCart();
 
   if (!cart.length) {
