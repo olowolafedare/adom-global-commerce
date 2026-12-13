@@ -283,7 +283,7 @@ export async function getAdminCustomers(searchParams: { q?: string; page?: strin
   const limit = 20;
   const offset = (page - 1) * limit;
 
-  const where = ["($1 = '' or c.name ilike $2 or c.email ilike $2 or c.phone ilike $2)"];
+  const where = ["($1 = '' or name ilike $2 or email ilike $2 or phone ilike $2)"];
   const values = [searchQuery, pattern];
 
   const [rows, countRows] = await Promise.all([
