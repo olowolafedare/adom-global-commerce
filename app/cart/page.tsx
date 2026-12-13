@@ -1,5 +1,6 @@
 import { formatPrice } from "@/lib/catalog";
 import { readCart } from "@/lib/cart";
+import { getCartProducts } from "@/lib/cart-products";
 import { CartContent } from "./cart-content";
 
 export const dynamic = "force-dynamic";
@@ -20,13 +21,30 @@ export default function CartPage() {
     );
   }
 
-  const subtotal = cart.reduce((sum, l) => sum + l.qty * l.price, 0);
+  const productIds = cart.map((l) => l.id);
+  const products = await getCartProducts(productIds);
+  const productMap = new Map(products.map((p) => [p.id, p]));
+
+  const lines = cart.map((l) => {
+    const product = productMap.get(l.id);
+    return {
+      id: l.id,
+      qty: l.qty,
+      name: product?.name ?? `Product ${l.id}`,
+      price: product?.price ?? 0,
+      seller: product?.seller ?? "Unknown seller",
+      stock: product?.stock ?? 0,
+      image: product?.image ?? null,
+    };
+  });
+
+  const subtotal = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
   const estimatedDelivery = subtotal >= 150000 ? 0 : 3500;
   const total = subtotal + estimatedDelivery;
 
   return (
     <main className="flex-1">
-      <CartContent cart={cart} subtotal={subtotal} estimatedDelivery={estimatedDelivery} total={total} />
+      <CartContent cart={lines} subtotal={subtotal} estimatedDelivery={estimatedDelivery} total={total} />
     </main>
   );
 }
