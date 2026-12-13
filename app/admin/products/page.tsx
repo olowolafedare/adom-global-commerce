@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAdminProducts } from "../lib/admin";
+import { getAdminProducts } from "\.\./\.\./lib/admin";
 
 export const metadata: Metadata = {
   title: "Products",
@@ -167,3 +167,5 @@ export default async function AdminProductsPage(searchParams: Promise<{ status?:
     </html>
   );
 }
+
+

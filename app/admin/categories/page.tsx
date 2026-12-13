@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getAdminCategories } from "../lib/admin";
+import { getAdminCategories } from "\.\./\.\./lib/admin";
 
 export const metadata: Metadata = {
   title: "Categories",
@@ -116,3 +116,5 @@ export default async function AdminCategoriesPage() {
     </html>
   );
 }
+
+
