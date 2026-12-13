@@ -74,14 +74,14 @@ export async function getAdminOrders(searchParams: { status?: string; q?: string
   const status = searchParams.status && ["placed", "confirmed", "packed", "shipped", "delivered", "cancelled"].includes(searchParams.status)
     ? searchParams.status
     : "all";
-  const query = searchParams.q ?? "";
-  const pattern = query ? `%${query}%` : "";
+  const searchQuery = searchParams.q ?? "";
+  const pattern = searchQuery ? `%${searchQuery}%` : "";
   const page = Math.max(1, parseInt(searchParams.page ?? "1", 10));
   const limit = 20;
   const offset = (page - 1) * limit;
 
   const where = ["($1 = 'all' or o.status = $1)", "($2 = '' or o.ref ilike $3 or c.name ilike $3 or c.email ilike $3)"];
-  const values = [status, query, pattern];
+  const values = [status, searchQuery, pattern];
   let idx = 4;
 
   const [rows, countRows] = await Promise.all([
