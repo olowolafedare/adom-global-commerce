@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
-import { query } from "@/lib/db";
+import { db } from "@/lib/db";
 import { upsertCustomerAddress } from "@/lib/account";
 
 export async function POST(req: NextRequest) {
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { serverEnv } = await import("@/lib/env");
-    const dbHandle = query(serverEnv());
+    const dbHandle = db(serverEnv());
 
     try {
       // Update customers table
