@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
     const form = await req.formData();
     const type = form.get("type");
     if (type !== "export" && type !== "delete") {
-      return NextResponse.json({ error: "Invalid type" }, 400);
+      return NextResponse.json({ error: "Invalid type" }, { status: 400 });
     }
     const { serverEnv } = await import("@/lib/env");
     const db = query(serverEnv());
@@ -23,6 +23,6 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.redirect(new URL("/account/settings?requested=" + type, req.url));
   } catch (error) {
-    return NextResponse.json({ error: "Failed to submit request" }, 500);
+    return NextResponse.json({ error: "Failed to submit request" }, { status: 500 });
   }
 }
