@@ -146,14 +146,14 @@ export async function getAdminProducts(searchParams: { status?: string; q?: stri
   const status = searchParams.status && ["active", "approved", "draft", "pending_review", "rejected", "suspended", "archived"].includes(searchParams.status)
     ? searchParams.status
     : "all";
-  const query = searchParams.q ?? "";
-  const pattern = query ? `%${query}%` : "";
+  const searchQuery = searchParams.q ?? "";
+  const pattern = searchQuery ? `%${searchQuery}%` : "";
   const page = Math.max(1, parseInt(searchParams.page ?? "1", 10));
   const limit = 20;
   const offset = (page - 1) * limit;
 
   const where = ["($1 = '' or p.name ilike $2 or p.seller ilike $2 or p.category_slug ilike $2)", "($3 = 'all' or p.status = $3)"];
-  const values = [query, pattern, status];
+  const values = [searchQuery, pattern, status];
 
   const [rows, countRows] = await Promise.all([
     query<{
