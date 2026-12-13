@@ -33,6 +33,7 @@ export default function AdminOrdersPage() {
   const [status, setStatus] = useState(searchParams.get("status") ?? "all");
   const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [pageNum, setPageNum] = useState(Math.max(1, parseInt(searchParams.get("page") ?? "1", 10)));
+  const qInputRef = useState<HTMLInputElement | null>(null);
 
   const fetchOrders = async () => {
     setLoading(true);
