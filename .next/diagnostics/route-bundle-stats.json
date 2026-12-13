@@ -1,11 +1,11 @@
 [
   {
     "route": "/cart",
-    "firstLoadUncompressedJsBytes": 1050241,
+    "firstLoadUncompressedJsBytes": 1050074,
     "firstLoadChunkPaths": [
       ".next/static/chunks/3wabeov0ujej5.js",
       ".next/static/chunks/0frsu_bnwovuv.js",
-      ".next/static/chunks/2n8z0d-xlapih.js",
+      ".next/static/chunks/3_vnp-vbqwbxw.js",
       ".next/static/chunks/1l7gplcfb_bs3.js",
       ".next/static/chunks/1ojf3dddnzs4-.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
