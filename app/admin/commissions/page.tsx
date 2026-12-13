@@ -1,10 +1,8 @@
-import type { Metadata } from "next";
-import { getAdminCommissions } from "../../lib/admin";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Commissions",
-  description: "Manage commission rates",
-};
+import { useState } from "react";
+import Link from "next/link";
+import { getAdminCommissions } from "../../lib/admin";
 
 export default async function AdminCommissionsPage() {
   const commissions = await getAdminCommissions();
@@ -16,17 +14,17 @@ export default async function AdminCommissionsPage() {
           <nav className="border-b border-slate-200 bg-white" aria-label="Admin navigation">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
-                <li role="presentation"><a href="/admin" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Overview</a></li>
-                <li role="presentation"><a href="/admin/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Products</a></li>
-                <li role="presentation"><a href="/admin/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Orders</a></li>
-                <li role="presentation"><a href="/admin/sellers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Sellers</a></li>
-                <li role="presentation"><a href="/admin/customers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Customers</a></li>
-                <li role="presentation"><a href="/admin/commissions" className="whitespace-nowrap rounded-lg bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Commissions</a></li>
-                <li role="presentation"><a href="/admin/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Payouts</a></li>
-                <li role="presentation"><a href="/admin/refunds" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Refunds</a></li>
-                <li role="presentation"><a href="/admin/disputes" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Disputes</a></li>
-                <li role="presentation"><a href="/admin/categories" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Categories</a></li>
-                <li role="presentation"><a href="/admin/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Settings</a></li>
+                <li role="presentation"><Link href="/admin" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Overview</Link></li>
+                <li role="presentation"><Link href="/admin/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Products</Link></li>
+                <li role="presentation"><Link href="/admin/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Orders</Link></li>
+                <li role="presentation"><Link href="/admin/sellers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Sellers</Link></li>
+                <li role="presentation"><Link href="/admin/customers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Customers</Link></li>
+                <li role="presentation"><Link href="/admin/commissions" className="whitespace-nowrap rounded-lg bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Commissions</Link></li>
+                <li role="presentation"><Link href="/admin/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Payouts</Link></li>
+                <li role="presentation"><Link href="/admin/refunds" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Refunds</Link></li>
+                <li role="presentation"><Link href="/admin/disputes" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Disputes</Link></li>
+                <li role="presentation"><Link href="/admin/categories" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Categories</Link></li>
+                <li role="presentation"><Link href="/admin/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Settings</Link></li>
               </ul>
             </div>
           </nav>
@@ -48,35 +46,7 @@ export default async function AdminCommissionsPage() {
               </ul>
             </div>
 
-            <form action="/api/admin/commissions" method="post" className="mb-8 rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-lg font-semibold text-slate-900">Add / Update commission</h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-4">
-                <div>
-                  <label htmlFor="scope" className="block text-sm font-medium text-slate-700">Scope</label>
-                  <select id="scope" name="scope" className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
-                    <option value="default">Default (all categories)</option>
-                    <option value="category">Category override</option>
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="categorySlug" className="block text-sm font-medium text-slate-700">Category slug</label>
-                  <input type="text" id="categorySlug" name="categorySlug" placeholder="e.g., electronics" className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" />
-                </div>
-                <div>
-                  <label htmlFor="rateBps" className="block text-sm font-medium text-slate-700">Rate (bps)</label>
-                  <input type="number" id="rateBps" name="rateBps" min="0" max="50000" value="1000" required className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" />
-                </div>
-                <div className="flex items-end">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" name="isEnabled" checked className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-                    <span className="text-sm font-medium text-slate-700">Enabled</span>
-                  </label>
-                </div>
-              </div>
-              <div className="mt-4">
-                <button type="submit" className="rounded-xl bg-emerald-700 px-6 py-3 text-base font-bold text-white hover:bg-emerald-800">Save commission</button>
-              </div>
-            </form>
+            <CommissionForm />
 
             <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
               <table className="w-full" role="table">
@@ -105,13 +75,7 @@ export default async function AdminCommissionsPage() {
                       </td>
                       <td className="px-6 py-4 text-sm text-slate-700">{comm.updated_by ?? "—"}</td>
                       <td className="px-6 py-4 text-right">
-                        {comm.scope !== "default" && (
-                          <form action="/api/admin/commissions" method="post" className="inline" onSubmit={(e) => { if (!confirm("Delete this commission override?")) e.preventDefault(); }}>
-                            <input type="hidden" name="commissionId" value={comm.id} />
-                            <input type="hidden" name="action" value="delete" />
-                            <button type="submit" className="text-sm font-medium text-red-600 hover:underline">Delete</button>
-                          </form>
-                        )}
+                        <CommissionDelete comm={comm} />
                       </td>
                     </tr>
                   ))}
@@ -125,4 +89,63 @@ export default async function AdminCommissionsPage() {
   );
 }
 
+function CommissionForm() {
+  return (
+    <form action="/api/admin/commissions" method="post" className="mb-8 rounded-xl border border-slate-200 bg-white p-6">
+      <h2 className="text-lg font-semibold text-slate-900">Add / Update commission</h2>
+      <div className="mt-4 grid gap-4 sm:grid-cols-4">
+        <div>
+          <label htmlFor="scope" className="block text-sm font-medium text-slate-700">Scope</label>
+          <select id="scope" name="scope" className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
+            <option value="default">Default (all categories)</option>
+            <option value="category">Category override</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="categorySlug" className="block text-sm font-medium text-slate-700">Category slug</label>
+          <input type="text" id="categorySlug" name="categorySlug" placeholder="e.g., electronics" className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" />
+        </div>
+        <div>
+          <label htmlFor="rateBps" className="block text-sm font-medium text-slate-700">Rate (bps)</label>
+          <input type="number" id="rateBps" name="rateBps" min="0" max="50000" value="1000" required className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" />
+        </div>
+        <div className="flex items-end">
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" name="isEnabled" defaultChecked className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span className="text-sm font-medium text-slate-700">Enabled</span>
+          </label>
+        </div>
+      </div>
+      <div className="mt-4">
+        <button type="submit" className="rounded-xl bg-emerald-700 px-6 py-3 text-base font-bold text-white hover:bg-emerald-800">Save commission</button>
+      </div>
+    </form>
+  );
+}
 
+function CommissionDelete({ comm }: { comm: { id: string; scope: string } }) {
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  if (comm.scope === "default") return null;
+
+  return (
+    <div>
+      {showConfirm ? (
+        <form action="/api/admin/commissions" method="post" className="inline flex items-center gap-2">
+          <input type="hidden" name="commissionId" value={comm.id} />
+          <input type="hidden" name="action" value="delete" />
+          <button type="button" onClick={() => setShowConfirm(false)} className="text-sm font-medium text-slate-500 hover:underline">Cancel</button>
+          <button type="submit" className="text-sm font-medium text-red-600 hover:underline">Confirm delete</button>
+        </form>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setShowConfirm(true)}
+          className="text-sm font-medium text-red-600 hover:underline"
+        >
+          Delete
+        </button>
+      )}
+    </div>
+  );
+}

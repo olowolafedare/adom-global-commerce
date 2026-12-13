@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
-import { getAdminCategories } from "../../lib/admin";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Categories",
-  description: "Manage product categories",
-};
+import { useState } from "react";
+import Link from "next/link";
+import { CategoryForm } from "./CategoryForm";
+import { getAdminCategories } from "../../lib/admin";
 
 export default async function AdminCategoriesPage() {
   const categories = await getAdminCategories();
@@ -16,17 +15,17 @@ export default async function AdminCategoriesPage() {
           <nav className="border-b border-slate-200 bg-white" aria-label="Admin navigation">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
-                <li role="presentation"><a href="/admin" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Overview</a></li>
-                <li role="presentation"><a href="/admin/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Products</a></li>
-                <li role="presentation"><a href="/admin/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Orders</a></li>
-                <li role="presentation"><a href="/admin/sellers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Sellers</a></li>
-                <li role="presentation"><a href="/admin/customers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Customers</a></li>
-                <li role="presentation"><a href="/admin/commissions" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Commissions</a></li>
-                <li role="presentation"><a href="/admin/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Payouts</a></li>
-                <li role="presentation"><a href="/admin/refunds" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Refunds</a></li>
-                <li role="presentation"><a href="/admin/disputes" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Disputes</a></li>
-                <li role="presentation"><a href="/admin/categories" className="whitespace-nowrap rounded-lg bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Categories</a></li>
-                <li role="presentation"><a href="/admin/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Settings</a></li>
+                <li role="presentation"><Link href="/admin" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Overview</Link></li>
+                <li role="presentation"><Link href="/admin/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Products</Link></li>
+                <li role="presentation"><Link href="/admin/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Orders</Link></li>
+                <li role="presentation"><Link href="/admin/sellers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Sellers</Link></li>
+                <li role="presentation"><Link href="/admin/customers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Customers</Link></li>
+                <li role="presentation"><Link href="/admin/commissions" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Commissions</Link></li>
+                <li role="presentation"><Link href="/admin/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Payouts</Link></li>
+                <li role="presentation"><Link href="/admin/refunds" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Refunds</Link></li>
+                <li role="presentation"><Link href="/admin/disputes" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Disputes</Link></li>
+                <li role="presentation"><Link href="/admin/categories" className="whitespace-nowrap rounded-lg bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Categories</Link></li>
+                <li role="presentation"><Link href="/admin/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Settings</Link></li>
               </ul>
             </div>
           </nav>
@@ -38,32 +37,7 @@ export default async function AdminCategoriesPage() {
               </div>
             </div>
 
-            <form action="/api/admin/categories" method="post" className="mb-8 rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-lg font-semibold text-slate-900">Add category</h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-4">
-                <div>
-                  <label htmlFor="slug" className="block text-sm font-medium text-slate-700">Slug</label>
-                  <input type="text" id="slug" name="slug" required placeholder="e.g., electronics" className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" />
-                </div>
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-slate-700">Name</label>
-                  <input type="text" id="name" name="name" required placeholder="e.g., Electronics" className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" />
-                </div>
-                <div>
-                  <label htmlFor="icon" className="block text-sm font-medium text-slate-700">Icon</label>
-                  <input type="text" id="icon" name="icon" placeholder="e.g., smartphone" className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" />
-                </div>
-                <div className="flex items-end">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" name="isActive" checked className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-                    <span className="text-sm font-medium text-slate-700">Active</span>
-                  </label>
-                </div>
-              </div>
-              <div className="mt-4">
-                <button type="submit" className="rounded-xl bg-emerald-700 px-6 py-3 text-base font-bold text-white hover:bg-emerald-800">Add category</button>
-              </div>
-            </form>
+            <CategoryForm />
 
             <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
               <table className="w-full" role="table">
@@ -92,18 +66,7 @@ export default async function AdminCategoriesPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <form action="/api/admin/categories" method="post" className="inline mr-2">
-                          <input type="hidden" name="slug" value={category.slug} />
-                          <input type="hidden" name="action" value={category.is_active ? "deactivate" : "activate"} />
-                          <button type="submit" className="text-sm font-medium text-emerald-700 hover:underline">
-                            {category.is_active ? "Deactivate" : "Activate"}
-                          </button>
-                        </form>
-                        <form action="/api/admin/categories" method="post" className="inline" onSubmit={(e) => { if (!confirm("Delete this category?")) e.preventDefault(); }}>
-                          <input type="hidden" name="slug" value={category.slug} />
-                          <input type="hidden" name="action" value="delete" />
-                          <button type="submit" className="text-sm font-medium text-red-600 hover:underline">Delete</button>
-                        </form>
+                        <CategoryActions category={category} />
                       </td>
                     </tr>
                   ))}
@@ -117,4 +80,34 @@ export default async function AdminCategoriesPage() {
   );
 }
 
+function CategoryActions({ category }: { category: { slug: string; is_active: boolean } }) {
+  const [showConfirm, setShowConfirm] = useState(false);
 
+  return (
+    <div className="flex items-center justify-end gap-2">
+      <form action="/api/admin/categories" method="post" className="inline">
+        <input type="hidden" name="slug" value={category.slug} />
+        <input type="hidden" name="action" value={category.is_active ? "deactivate" : "activate"} />
+        <button type="submit" className="text-sm font-medium text-emerald-700 hover:underline">
+          {category.is_active ? "Deactivate" : "Activate"}
+        </button>
+      </form>
+      {showConfirm ? (
+        <form action="/api/admin/categories" method="post" className="inline flex items-center gap-2">
+          <input type="hidden" name="slug" value={category.slug} />
+          <input type="hidden" name="action" value="delete" />
+          <button type="button" onClick={() => setShowConfirm(false)} className="text-sm font-medium text-slate-500 hover:underline">Cancel</button>
+          <button type="submit" className="text-sm font-medium text-red-600 hover:underline">Confirm delete</button>
+        </form>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setShowConfirm(true)}
+          className="text-sm font-medium text-red-600 hover:underline"
+        >
+          Delete
+        </button>
+      )}
+    </div>
+  );
+}
