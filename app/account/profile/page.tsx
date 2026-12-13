@@ -21,7 +21,7 @@ export default async function ProfilePage() {
 
   return (
     <>
-      <SiteHeader user={{ name: user.name, email: user.email, role: user.role }} isSeller={isSeller} categories={categories} />
+      <SiteHeader user={{ id: user.id, name: user.name, email: user.email, role: user.role }} isSeller={isSeller} categories={categories} />
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
           <div className="flex items-center justify-between mb-6">
