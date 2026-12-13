@@ -1,0 +1,135 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getAdminSellers, getAdminSellerDetail } from "../lib/admin";
+
+export const metadata: Metadata = {
+  title: "Sellers",
+  description: "Manage sellers",
+};
+
+const statusColors: Record<string, string> = {
+  active: "bg-emerald-100 text-emerald-800",
+  suspended: "bg-red-100 text-red-800",
+  pending: "bg-amber-100 text-amber-800",
+};
+
+export default async function AdminSellersPage(searchParams: Promise<{ q?: string; page?: string }>) {
+  const { q, page } = await searchParams;
+  const { sellers, total, totalPages } = await getAdminSellers({ q, page });
+
+  const pageNum = Math.max(1, parseInt(page ?? "1", 10));
+
+  return (
+    <html lang="en">
+      <body className="flex min-h-screen flex-col">
+        <main className="flex-1">
+          <nav className="border-b border-slate-200 bg-white" aria-label="Admin navigation">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
+                <li role="presentation"><Link href="/admin" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Overview</Link></li>
+                <li role="presentation"><Link href="/admin/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Products</Link></li>
+                <li role="presentation"><Link href="/admin/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Orders</Link></li>
+                <li role="presentation"><Link href="/admin/sellers" className="whitespace-nowrap rounded-lg bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Sellers</Link></li>
+                <li role="presentation"><Link href="/admin/customers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Customers</Link></li>
+                <li role="presentation"><Link href="/admin/commissions" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Commissions</Link></li>
+                <li role="presentation"><Link href="/admin/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Payouts</Link></li>
+                <li role="presentation"><Link href="/admin/refunds" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Refunds</Link></li>
+                <li role="presentation"><Link href="/admin/disputes" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Disputes</Link></li>
+                <li role="presentation"><Link href="/admin/categories" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Categories</Link></li>
+                <li role="presentation"><Link href="/admin/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Settings</Link></li>
+              </ul>
+            </div>
+          </nav>
+          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <h1 className="text-2xl font-bold text-slate-900">Sellers</h1>
+                <p className="mt-1 text-slate-500">Manage seller accounts</p>
+              </div>
+            </div>
+
+            <div className="mb-6 flex flex-wrap gap-3">
+              <form method="get" className="flex items-center gap-2">
+                <input
+                  type="search"
+                  name="q"
+                  value={q ?? ""}
+                  placeholder="Search store name, legal name, email..."
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 w-64"
+                />
+                <button type="submit" className="sr-only">Filter</button>
+              </form>
+            </div>
+
+            {sellers.length === 0 ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-12 text-center">
+                <p className="text-slate-500">No sellers found.</p>
+              </div>
+            ) : (
+              <>
+                <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+                  <table className="w-full" role="table">
+                    <thead className="bg-slate-50">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Store</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Type</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Legal name</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Contact</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Payouts</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Joined</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {sellers.map((seller) => (
+                        <tr key={seller.id} className="hover:bg-slate-50">
+                          <td className="px-6 py-4">
+                            <Link href={`/admin/sellers/${seller.id}`} className="font-medium text-emerald-700 hover:underline">
+                              {seller.store_name}
+                            </Link>
+                            <p className="text-xs text-slate-500">#{seller.id.slice(0, 8)}</p>
+                          </td>
+                          <td className="px-6 py-4 text-sm text-slate-700 capitalize">{seller.seller_type}</td>
+                          <td className="px-6 py-4 text-sm text-slate-700">{seller.legal_name ?? "—"}</td>
+                          <td className="px-6 py-4 text-sm text-slate-700">
+                            {seller.contact_email ?? "—"}
+                            {seller.contact_phone && <p className="text-xs text-slate-500">{seller.contact_phone}</p>}
+                          </td>
+                          <td className="px-6 py-4">
+                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColors[seller.status] ?? "bg-slate-100 text-slate-800"}`}>
+                              {seller.status}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-sm text-slate-700">
+                            {seller.payouts_restricted ? "Restricted" : "Enabled"}
+                          </td>
+                          <td className="px-6 py-4 text-sm text-slate-700">{new Date(seller.created_at).toLocaleDateString()}</td>
+                          <td className="px-6 py-4 text-right">
+                            <Link href={`/admin/sellers/${seller.id}`} className="text-sm font-medium text-emerald-700 hover:underline">View</Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {totalPages > 1 && (
+                  <nav className="mt-6 flex items-center justify-center gap-2" aria-label="Pagination">
+                    {pageNum > 1 && (
+                      <Link href={`/admin/sellers?page=${pageNum - 1}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Previous</Link>
+                    )}
+                    <span className="px-3 py-2 text-sm text-slate-700">Page {pageNum} of {totalPages}</span>
+                    {pageNum < totalPages && (
+                      <Link href={`/admin/sellers?page=${pageNum + 1}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Next</Link>
+                    )}
+                  </nav>
+                )}
+              </>
+            )}
+          </div>
+        </main>
+      </body>
+    </html>
+  );
+}
