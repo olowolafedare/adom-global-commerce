@@ -223,14 +223,14 @@ export async function getAdminProducts(searchParams: { status?: string; q?: stri
 }
 
 export async function getAdminSellers(searchParams: { q?: string; page?: string }) {
-  const query = searchParams.q ?? "";
-  const pattern = query ? `%${query}%` : "";
+  const searchQuery = searchParams.q ?? "";
+  const pattern = searchQuery ? `%${searchQuery}%` : "";
   const page = Math.max(1, parseInt(searchParams.page ?? "1", 10));
   const limit = 20;
   const offset = (page - 1) * limit;
 
   const where = ["($1 = '' or sp.store_name ilike $2 or sp.legal_name ilike $2 or sp.contact_email ilike $2)"];
-  const values = [query, pattern];
+  const values = [searchQuery, pattern];
 
   const [rows, countRows] = await Promise.all([
     query<{
@@ -277,14 +277,14 @@ export async function getAdminSellers(searchParams: { q?: string; page?: string 
 }
 
 export async function getAdminCustomers(searchParams: { q?: string; page?: string }) {
-  const query = searchParams.q ?? "";
-  const pattern = query ? `%${query}%` : "";
+  const searchQuery = searchParams.q ?? "";
+  const pattern = searchQuery ? `%${searchQuery}%` : "";
   const page = Math.max(1, parseInt(searchParams.page ?? "1", 10));
   const limit = 20;
   const offset = (page - 1) * limit;
 
   const where = ["($1 = '' or c.name ilike $2 or c.email ilike $2 or c.phone ilike $2)"];
-  const values = [query, pattern];
+  const values = [searchQuery, pattern];
 
   const [rows, countRows] = await Promise.all([
     query<{
