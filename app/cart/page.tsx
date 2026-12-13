@@ -5,7 +5,7 @@ import { CartContent } from "./cart-content";
 
 export const dynamic = "force-dynamic";
 
-export default function CartPage() {
+export default async function CartPage() {
   const cart = readCart();
 
   if (!cart.length) {

@@ -33,7 +33,10 @@ export function CartContent({ cart, subtotal, estimatedDelivery, total }: CartCo
       // Merge local cart quantities with server-enriched product data
       const merged = localCart.map((localLine) => {
         const serverLine = lines.find((l) => l.id === localLine.id);
-        return serverLine ? { ...serverLine, qty: localLine.qty } : localLine;
+        if (serverLine) {
+          return { ...serverLine, qty: localLine.qty };
+        }
+        return { ...localLine, name: "", price: 0, seller: "", stock: 0, image: null };
       });
       setLines(merged);
     };
@@ -51,19 +54,6 @@ export function CartContent({ cart, subtotal, estimatedDelivery, total }: CartCo
     }
   }, [lines, isServerSynced]);
 
-  async function updateQty(id: string, qty: number) {
-    const newQty = Math.max(1, Math.min(20, qty));
-    const updated = lines.map((l) => (l.id === id ? { ...l, qty: newQty } : l));
-    setLines(updated);
-    writeCart(updated);
-  }
-
-  async function removeItem(id: string) {
-    const updated = lines.filter((l) => l.id !== id);
-    setLines(updated);
-    writeCart(updated);
-  }
-
   if (!lines.length) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
@@ -80,6 +70,19 @@ export function CartContent({ cart, subtotal, estimatedDelivery, total }: CartCo
     );
   }
 
+  async function updateQty(id: string, qty: number) {
+    const newQty = Math.max(1, Math.min(20, qty));
+    const updated = lines.map((l) => (l.id === id ? { ...l, qty: newQty } : l));
+    setLines(updated);
+    writeCart(updated.map(({ id, qty }) => ({ id, qty })));
+  }
+
+  async function removeItem(id: string) {
+    const updated = lines.filter((l) => l.id !== id);
+    setLines(updated);
+    writeCart(updated.map(({ id, qty }) => ({ id, qty })));
+  }
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-bold text-slate-900">Your Cart</h1>
@@ -90,9 +93,13 @@ export function CartContent({ cart, subtotal, estimatedDelivery, total }: CartCo
             {lines.map((line) => (
               <li key={line.id} className="flex gap-4 rounded-xl border border-slate-200 bg-white p-4">
                 <div className="flex-shrink-0 size-20 overflow-hidden rounded-lg bg-slate-50">
-                  <div className="size-full flex items-center justify-center text-slate-400">
-                    <ShoppingBag className="size-8" aria-hidden="true" />
-                  </div>
+                  {line.image ? (
+                    <img src={line.image} alt={line.name} className="size-full object-cover" loading="lazy" />
+                  ) : (
+                    <div className="size-full flex items-center justify-center text-slate-400">
+                      <ShoppingBag className="size-8" aria-hidden="true" />
+                    </div>
+                  )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <Link
