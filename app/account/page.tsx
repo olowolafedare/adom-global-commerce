@@ -124,7 +124,7 @@ export default async function AccountPage() {
 
   return (
     <>
-      <SiteHeader user={{ name: user.name, email: user.email, role: user.role }} isSeller={isSeller} categories={categories} />
+      <SiteHeader user={{ id: user.id, name: user.name, email: user.email, role: user.role }} isSeller={isSeller} categories={categories} />
       <main className="flex-1">
         <AccountContent user={user} />
       </main>
