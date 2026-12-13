@@ -1,11 +1,8 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { getAdminOrders, getAdminOrderDetail } from "../../lib/admin";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Orders",
-  description: "Manage orders",
-};
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
 
 const statusColors: Record<string, string> = {
   placed: "bg-slate-100 text-slate-800",
@@ -16,21 +13,63 @@ const statusColors: Record<string, string> = {
   cancelled: "bg-red-100 text-red-800",
 };
 
-export default async function AdminOrdersPage(searchParams: Promise<{ status?: string; q?: string; page?: string }>) {
-  const { status, q, page } = await searchParams;
-  const { orders, total, totalPages } = await getAdminOrders({ status, q, page });
+const statusOptions = [
+  { value: "all", label: "All statuses" },
+  { value: "placed", label: "Placed" },
+  { value: "confirmed", label: "Confirmed" },
+  { value: "packed", label: "Packed" },
+  { value: "shipped", label: "Shipped" },
+  { value: "delivered", label: "Delivered" },
+  { value: "cancelled", label: "Cancelled" },
+];
 
-  const statusOptions = [
-    { value: "all", label: "All statuses" },
-    { value: "placed", label: "Placed" },
-    { value: "confirmed", label: "Confirmed" },
-    { value: "packed", label: "Packed" },
-    { value: "shipped", label: "Shipped" },
-    { value: "delivered", label: "Delivered" },
-    { value: "cancelled", label: "Cancelled" },
-  ];
+export default function AdminOrdersPage() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const [orders, setOrders] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState(searchParams.get("status") ?? "all");
+  const [q, setQ] = useState(searchParams.get("q") ?? "");
+  const [pageNum, setPageNum] = useState(Math.max(1, parseInt(searchParams.get("page") ?? "1", 10)));
 
-  const pageNum = Math.max(1, parseInt(page ?? "1", 10));
+  const fetchOrders = async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (status !== "all") params.set("status", status);
+      if (q) params.set("q", q);
+      params.set("page", pageNum.toString());
+      const res = await fetch(`/api/admin/orders?${params.toString()}`);
+      const data = await res.json();
+      setOrders(data.orders || []);
+      setTotal(data.total || 0);
+      setTotalPages(data.totalPages || 1);
+    } catch (error) {
+      console.error("Failed to fetch orders:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchOrders();
+  }, [status, q, pageNum]);
+
+  const handleFilter = (newStatus?: string, newQ?: string, newPage?: number) => {
+    const params = new URLSearchParams(searchParams);
+    if (newStatus !== undefined) {
+      if (newStatus === "all") params.delete("status");
+      else params.set("status", newStatus);
+    }
+    if (newQ !== undefined) {
+      if (newQ) params.set("q", newQ);
+      else params.delete("q");
+    }
+    if (newPage !== undefined) params.set("page", newPage.toString());
+    router.push(`/admin/orders?${params.toString()}`);
+  };
 
   return (
     <html lang="en">
@@ -62,18 +101,17 @@ export default async function AdminOrdersPage(searchParams: Promise<{ status?: s
             </div>
 
             <div className="mb-6 flex flex-wrap gap-3">
-              <form method="get" className="flex items-center gap-2">
+              <form onSubmit={(e) => { e.preventDefault(); handleFilter(status, qInput.current?.value); }} className="flex items-center gap-2">
                 <input
+                  ref={qInput}
                   type="search"
-                  name="q"
-                  value={q ?? ""}
+                  defaultValue={q}
                   placeholder="Search orders, customers..."
                   className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 w-64"
                 />
                 <select
-                  name="status"
-                  value={status ?? "all"}
-                  onChange={(e) => { e.currentTarget.form?.submit(); }}
+                  value={status}
+                  onChange={(e) => handleFilter(e.target.value, qInput.current?.value)}
                   className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
                 >
                   {statusOptions.map((opt) => (
@@ -84,7 +122,11 @@ export default async function AdminOrdersPage(searchParams: Promise<{ status?: s
               </form>
             </div>
 
-            {orders.length === 0 ? (
+            {loading ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-12 text-center">
+                <p className="text-slate-500">Loading...</p>
+              </div>
+            ) : orders.length === 0 ? (
               <div className="rounded-xl border border-slate-200 bg-white p-12 text-center">
                 <p className="text-slate-500">No orders found.</p>
               </div>
@@ -104,7 +146,7 @@ export default async function AdminOrdersPage(searchParams: Promise<{ status?: s
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
-                      {orders.map((order) => (
+                      {orders.map((order: any) => (
                         <tr key={order.id} className="hover:bg-slate-50">
                           <td className="px-6 py-4">
                             <Link href={`/admin/orders/${order.id}`} className="font-medium text-emerald-700 hover:underline">
@@ -138,11 +180,11 @@ export default async function AdminOrdersPage(searchParams: Promise<{ status?: s
                 {totalPages > 1 && (
                   <nav className="mt-6 flex items-center justify-center gap-2" aria-label="Pagination">
                     {pageNum > 1 && (
-                      <Link href={`/admin/orders?page=${pageNum - 1}${status ? `&status=${status}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Previous</Link>
+                      <button onClick={() => handleFilter(undefined, undefined, pageNum - 1)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Previous</button>
                     )}
                     <span className="px-3 py-2 text-sm text-slate-700">Page {pageNum} of {totalPages}</span>
                     {pageNum < totalPages && (
-                      <Link href={`/admin/orders?page=${pageNum + 1}${status ? `&status=${status}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Next</Link>
+                      <button onClick={() => handleFilter(undefined, undefined, pageNum + 1)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Next</button>
                     )}
                   </nav>
                 )}
@@ -155,4 +197,4 @@ export default async function AdminOrdersPage(searchParams: Promise<{ status?: s
   );
 }
 
-
+const qInput = { current: null as HTMLInputElement | null };
