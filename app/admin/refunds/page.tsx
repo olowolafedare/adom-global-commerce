@@ -59,19 +59,7 @@ export default async function AdminRefundsPage(searchParams: Promise<{ status?: 
             </div>
 
             <div className="mb-6 flex flex-wrap gap-3">
-              <form method="get" className="flex items-center gap-2">
-                <select
-                  name="status"
-                  value={status ?? ""}
-                  onChange={(e) => { e.currentTarget.form?.submit(); }}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
-                >
-                  {statusOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-                <button type="submit" className="sr-only">Filter</button>
-              </form>
+              <RefundsFilter status={status ?? ""} />
             </div>
 
             {refunds.length === 0 ? (
