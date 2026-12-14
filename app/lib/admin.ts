@@ -388,20 +388,14 @@ export async function getAdminRefunds(searchParams: { status?: string; page?: st
   const [rows, countRows] = await Promise.all([
     query<{
       id: string;
-      order_id: string;
+      payment_id: string;
+      refund_ref: string;
       amount: number;
-      currency: string;
       status: string;
-      reason: string | null;
-      requested_at: string;
-      processed_at: string | null;
       created_at: string;
-      order_ref: string;
     }>(
-      `select r.id, r.order_id, r.amount, r.currency, r.status, r.reason, r.requested_at, r.processed_at, r.created_at,
-              o.ref as order_ref
+      `select r.id, r.payment_id, r.refund_ref, r.amount, r.status, r.created_at
          from refunds r
-         join orders o on o.id = r.order_id
         ${where.length ? `where ${where.join(" and ")}` : ""}
         order by r.created_at desc
         limit $${values.length + 1} offset $${values.length + 2}`,
