@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAdminPayouts } from "../../lib/admin";
+import { PayoutsFilter } from "./PayoutsFilter";
 
 export const metadata: Metadata = {
   title: "Payouts",
@@ -17,14 +18,6 @@ const statusColors: Record<string, string> = {
 export default async function AdminPayoutsPage(searchParams: Promise<{ status?: string; page?: string }>) {
   const { status, page } = await searchParams;
   const { payouts, total, totalPages } = await getAdminPayouts({ status, page });
-
-  const statusOptions = [
-    { value: "", label: "All statuses" },
-    { value: "requested", label: "Requested" },
-    { value: "approved", label: "Approved" },
-    { value: "processed", label: "Processed" },
-    { value: "failed", label: "Failed" },
-  ];
 
   const pageNum = Math.max(1, parseInt(page ?? "1", 10));
 
@@ -58,19 +51,7 @@ export default async function AdminPayoutsPage(searchParams: Promise<{ status?: 
             </div>
 
             <div className="mb-6 flex flex-wrap gap-3">
-              <form method="get" className="flex items-center gap-2">
-                <select
-                  name="status"
-                  value={status ?? ""}
-                  onChange={(e) => { e.currentTarget.form?.submit(); }}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
-                >
-                  {statusOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-                <button type="submit" className="sr-only">Filter</button>
-              </form>
+              <PayoutsFilter status={status ?? ""} />
             </div>
 
             {payouts.length === 0 ? (
