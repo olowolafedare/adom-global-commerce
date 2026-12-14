@@ -229,7 +229,7 @@ export async function getAdminSellers(searchParams: { q?: string; page?: string 
   const limit = 20;
   const offset = (page - 1) * limit;
 
-  const where = ["($1 = '' or sp.store_name ilike $2 or sp.legal_name ilike $2 or sp.contact_email ilike $2)"];
+  const where = ["($1 = '' or store_name ilike $2 or legal_name ilike $2 or contact_email ilike $2)"];
   const values = [searchQuery, pattern];
 
   const [rows, countRows] = await Promise.all([
