@@ -126,6 +126,32 @@
     ]
   },
   {
+    "route": "/admin/products",
+    "firstLoadUncompressedJsBytes": 475403,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/3wabeov0ujej5.js",
+      ".next/static/chunks/2sel1wjpezaxa.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/2s8n7ph2vtv8v.js",
+      ".next/static/chunks/2mkmsuygc2m-f.js",
+      ".next/static/chunks/turbopack-27u243h3tbor7.js"
+    ]
+  },
+  {
+    "route": "/admin/disputes",
+    "firstLoadUncompressedJsBytes": 474775,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/3wabeov0ujej5.js",
+      ".next/static/chunks/036jiz0xodmhm.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/2s8n7ph2vtv8v.js",
+      ".next/static/chunks/2mkmsuygc2m-f.js",
+      ".next/static/chunks/turbopack-27u243h3tbor7.js"
+    ]
+  },
+  {
     "route": "/seller/register",
     "firstLoadUncompressedJsBytes": 474531,
     "firstLoadChunkPaths": [
@@ -259,18 +285,6 @@
     ]
   },
   {
-    "route": "/admin/disputes",
-    "firstLoadUncompressedJsBytes": 473840,
-    "firstLoadChunkPaths": [
-      ".next/static/chunks/3wabeov0ujej5.js",
-      ".next/static/chunks/3b2e2hlmp0878.js",
-      ".next/static/chunks/2mq-pu4_mzyzw.js",
-      ".next/static/chunks/2s8n7ph2vtv8v.js",
-      ".next/static/chunks/2mkmsuygc2m-f.js",
-      ".next/static/chunks/turbopack-27u243h3tbor7.js"
-    ]
-  },
-  {
     "route": "/admin/orders/[id]",
     "firstLoadUncompressedJsBytes": 473840,
     "firstLoadChunkPaths": [
@@ -284,18 +298,6 @@
   },
   {
     "route": "/admin/payouts",
-    "firstLoadUncompressedJsBytes": 473840,
-    "firstLoadChunkPaths": [
-      ".next/static/chunks/3wabeov0ujej5.js",
-      ".next/static/chunks/3b2e2hlmp0878.js",
-      ".next/static/chunks/2mq-pu4_mzyzw.js",
-      ".next/static/chunks/2s8n7ph2vtv8v.js",
-      ".next/static/chunks/2mkmsuygc2m-f.js",
-      ".next/static/chunks/turbopack-27u243h3tbor7.js"
-    ]
-  },
-  {
-    "route": "/admin/products",
     "firstLoadUncompressedJsBytes": 473840,
     "firstLoadChunkPaths": [
       ".next/static/chunks/3wabeov0ujej5.js",

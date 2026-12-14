@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAdminProducts } from "../../lib/admin";
+import { ProductsFilter } from "./ProductsFilter";
 
 export const metadata: Metadata = {
   title: "Products",
@@ -20,17 +21,6 @@ const statusColors: Record<string, string> = {
 export default async function AdminProductsPage(searchParams: Promise<{ status?: string; q?: string; page?: string }>) {
   const { status, q, page } = await searchParams;
   const { products, total, totalPages } = await getAdminProducts({ status, q, page });
-
-  const statusOptions = [
-    { value: "all", label: "All statuses" },
-    { value: "active", label: "Active" },
-    { value: "approved", label: "Approved" },
-    { value: "draft", label: "Draft" },
-    { value: "pending_review", label: "Pending review" },
-    { value: "rejected", label: "Rejected" },
-    { value: "suspended", label: "Suspended" },
-    { value: "archived", label: "Archived" },
-  ];
 
   const pageNum = Math.max(1, parseInt(page ?? "1", 10));
 
@@ -64,26 +54,7 @@ export default async function AdminProductsPage(searchParams: Promise<{ status?:
             </div>
 
             <div className="mb-6 flex flex-wrap gap-3">
-              <form method="get" className="flex items-center gap-2">
-                <input
-                  type="search"
-                  name="q"
-                  value={q ?? ""}
-                  placeholder="Search products, sellers, categories..."
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 w-64"
-                />
-                <select
-                  name="status"
-                  value={status ?? "all"}
-                  onChange={(e) => { e.currentTarget.form?.submit(); }}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
-                >
-                  {statusOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-                <button type="submit" className="sr-only">Filter</button>
-              </form>
+              <ProductsFilter status={status ?? "all"} q={q ?? ""} />
             </div>
 
             {products.length === 0 ? (

@@ -95,7 +95,7 @@ export default async function AdminPayoutsPage(searchParams: Promise<{ status?: 
                       {payouts.map((payout) => (
                         <tr key={payout.id} className="hover:bg-slate-50">
                           <td className="px-6 py-4">
-                            <p className="font-medium text-slate-900">{new Date(payout.requested_at).toLocaleDateString()}</p>
+                            <p className="font-medium text-slate-900">{new Date(payout.created_at).toLocaleDateString()}</p>
                             <p className="text-xs text-slate-500">#{payout.id.slice(0, 8)}</p>
                           </td>
                           <td className="px-6 py-4 text-sm text-slate-700">
