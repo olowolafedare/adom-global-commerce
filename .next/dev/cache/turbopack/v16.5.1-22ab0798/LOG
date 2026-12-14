@@ -228,3 +228,8 @@ Commit 00000124 3 keys in 34ms 176µs 400ns
 FAM | META SEQ | SST SEQ         | RANGE
   0 | 00000123 | 00000122 SST    |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (0 MiB, fresh, 38 bytes, 1 entries, 0 tombstones)
   1 | 00000124 | 00000121 SST    |                         [====================]                                                       | 3d9ba894fe905c66-75b42304c4748bbf (0 MiB, fresh, 8534 bytes, 2 entries, 0 tombstones)
+Time 2026-12-14T04:09:37.9325744Z
+Commit 00000128 3 keys in 36ms 517µs 900ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000127 | 00000126 SST    |                                                                             [==========]             | c44bdff4074eecdb-e12ef9d2eb86ceeb (0 MiB, fresh, 475 bytes, 2 entries, 0 tombstones)
+  1 | 00000128 | 00000125 SST    |                                                                               O                      | c890f06be5944403-c890f06be5944403 (0 MiB, fresh, 629 bytes, 1 entries, 0 tombstones)
