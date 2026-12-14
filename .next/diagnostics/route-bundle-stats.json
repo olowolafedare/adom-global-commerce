@@ -127,10 +127,10 @@
   },
   {
     "route": "/admin/products",
-    "firstLoadUncompressedJsBytes": 475403,
+    "firstLoadUncompressedJsBytes": 475901,
     "firstLoadChunkPaths": [
       ".next/static/chunks/3wabeov0ujej5.js",
-      ".next/static/chunks/2sel1wjpezaxa.js",
+      ".next/static/chunks/10tpxkz8-goly.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
       ".next/static/chunks/2s8n7ph2vtv8v.js",
