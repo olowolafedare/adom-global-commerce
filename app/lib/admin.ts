@@ -348,12 +348,12 @@ export async function getAdminPayouts(searchParams: { status?: string; page?: st
       amount: number;
       currency: string;
       status: string;
-      requested_at: string;
+      requested_by: string | null;
       processed_at: string | null;
       created_at: string;
       seller_store_name: string;
     }>(
-      `select sp.id, sp.seller_id, sp.amount, sp.currency, sp.status, sp.requested_at, sp.processed_at, sp.created_at,
+      `select sp.id, sp.seller_id, sp.amount, sp.currency, sp.status, sp.requested_by, sp.processed_at, sp.created_at,
               sps.store_name as seller_store_name
          from seller_payouts sp
          join seller_profiles sps on sps.id = sp.seller_id
