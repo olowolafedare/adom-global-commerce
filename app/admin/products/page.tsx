@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getAdminProducts } from "../../lib/admin";
 import { ProductsFilter } from "./ProductsFilter";
+import { DeleteProductButton } from "./DeleteProductButton";
 
 export const metadata: Metadata = {
   title: "Products",
@@ -106,11 +107,7 @@ export default async function AdminProductsPage(searchParams: Promise<{ status?:
                           <td className="px-6 py-4 text-right">
                             <div className="flex items-center justify-end gap-2">
                               <Link href={`/admin/products/${product.id}/edit`} className="text-sm font-medium text-emerald-700 hover:underline">Edit</Link>
-                              <form action="/api/admin/products" method="post" className="inline">
-                                <input type="hidden" name="productId" value={product.id} />
-                                <input type="hidden" name="action" value="delete" />
-                                <button type="submit" onClick={(e) => { if (!confirm("Delete this product?")) e.preventDefault(); }} className="text-sm font-medium text-red-600 hover:underline">Delete</button>
-                              </form>
+                              <DeleteProductButton productId={product.id} />
                             </div>
                           </td>
                         </tr>
