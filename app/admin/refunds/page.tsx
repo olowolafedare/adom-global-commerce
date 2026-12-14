@@ -19,14 +19,6 @@ export default async function AdminRefundsPage(searchParams: Promise<{ status?: 
   const { status, page } = await searchParams;
   const { refunds, total, totalPages } = await getAdminRefunds({ status, page });
 
-  const statusOptions = [
-    { value: "", label: "All statuses" },
-    { value: "requested", label: "Requested" },
-    { value: "approved", label: "Approved" },
-    { value: "processed", label: "Processed" },
-    { value: "rejected", label: "Rejected" },
-  ];
-
   const pageNum = Math.max(1, parseInt(page ?? "1", 10));
 
   return (
