@@ -687,10 +687,40 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/api/admin/payouts/process-eligible/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/admin/payouts/process-eligible">> = Specific
+  const handler = {} as typeof import("../../app/api/admin/payouts/process-eligible/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/api/orders/[id]/confirm-delivery/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/orders/[id]/confirm-delivery">> = Specific
+  const handler = {} as typeof import("../../app/api/orders/[id]/confirm-delivery/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/api/payments/webhook/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/payments/webhook">> = Specific
   const handler = {} as typeof import("../../app/api/payments/webhook/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/api/seller/orders/[id]/delivery-confirm/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/seller/orders/[id]/delivery-confirm">> = Specific
+  const handler = {} as typeof import("../../app/api/seller/orders/[id]/delivery-confirm/route.js")
   type __Check = __IsExpected<typeof handler>
   
   // @ts-ignore
