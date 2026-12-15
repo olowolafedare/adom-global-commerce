@@ -376,6 +376,50 @@ export async function getAdminPayouts(searchParams: { status?: string; page?: st
   };
 }
 
+export async function getAdminPayments(searchParams: { status?: string; page?: string }) {
+  const status = searchParams.status ?? "";
+  const page = Math.max(1, parseInt(searchParams.page ?? "1", 10));
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
+  const where = status ? ["p.status = $1"] : [];
+  const values = status ? [status] : [];
+
+  const [rows, countRows] = await Promise.all([
+    query<{
+      id: string;
+      order_id: string;
+      order_ref: string | null;
+      provider: string;
+      transaction_ref: string;
+      status: string;
+      amount: string;
+      currency: string;
+      provider_reference: string | null;
+      created_at: string;
+    }>(
+      `select p.id, p.order_id, o.ref as order_ref, p.provider, p.transaction_ref, p.status, p.amount, p.currency, p.provider_reference, p.created_at
+         from payments p
+         left join orders o on o.id = p.order_id
+        ${where.length ? `where ${where.join(" and ")}` : ""}
+        order by p.created_at desc
+        limit $${values.length + 1} offset $${values.length + 2}`,
+      [...values, limit, offset],
+    ),
+    query<{ count: string }>(
+      `select count(*)::text as count from payments p ${where.length ? `where ${where.join(" and ")}` : ""}`,
+      values,
+    ),
+  ]);
+
+  return {
+    payments: rows,
+    total: Number(countRows[0]?.count ?? 0),
+    page,
+    totalPages: Math.ceil(Number(countRows[0]?.count ?? 0) / limit),
+  };
+}
+
 export async function getAdminRefunds(searchParams: { status?: string; page?: string }) {
   const status = searchParams.status ?? "";
   const page = Math.max(1, parseInt(searchParams.page ?? "1", 10));

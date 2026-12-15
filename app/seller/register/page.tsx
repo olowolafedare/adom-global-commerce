@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { currentUser } from "../../lib/auth";
 import { SiteHeader } from "../../components/SiteHeader";
@@ -22,7 +23,7 @@ export default async function SellerRegisterPage() {
       [user.id],
     );
     if (rows.length > 0) {
-      return <script>window.location.href = "/seller/dashboard";</script>;
+      redirect("/seller/dashboard");
     }
   }
 

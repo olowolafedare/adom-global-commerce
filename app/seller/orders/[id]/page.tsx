@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { currentUser } from "../../../lib/auth";
@@ -57,7 +58,7 @@ export default async function SellerOrderDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const user = await currentUser();
-  if (!user) return <script>window.location.href = "/auth/start?next=/seller/orders";</script>;
+  if (!user) redirect("/auth/start?next=/seller/orders");
 
   const sellerRows = await query<{ id: string }>(
     `select sp.id from seller_profiles sp
@@ -65,7 +66,7 @@ export default async function SellerOrderDetailPage({
       where sm.user_id = $1 and sm.is_active = true limit 1`,
     [user.id],
   );
-  if (!sellerRows.length) return <script>window.location.href = "/seller/register";</script>;
+  if (!sellerRows.length) redirect("/seller/register");
 
   const sellerId = sellerRows[0].id;
   const { id } = await params;

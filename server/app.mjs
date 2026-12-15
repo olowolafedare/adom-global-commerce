@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 
-import { hasDatabase } from "../packages/database/client/index.mjs";
+import { hasDatabase, sql } from "../packages/database/client/index.mjs";
 import { envOf, errorResponse } from "./http.mjs";
 import { setting } from "./central-auth.mjs";
 import { authRoutes } from "../api/auth/index.mjs";
@@ -47,15 +47,26 @@ app.get("/api/media/*", async (c) => {
   return new Response(object.body, { headers });
 });
 
-app.get("/api/health", (c) =>
-  c.json({
+app.get("/api/health", async (c) => {
+  const env = envOf(c);
+  let database = false;
+  if (hasDatabase(env)) {
+    try {
+      const db = sql(env);
+      await db.query("select 1 as one");
+      database = true;
+    } catch {
+      database = false;
+    }
+  }
+  return c.json({
     ok: true,
-    database: hasDatabase(c.env),
+    database,
     centralAuth: Boolean(
-      setting(c.env, "XEDRUO_CENTRAL_AUTH_URL") && setting(c.env, "XEDRUO_CENTRAL_AUTH_API_KEY"),
+      setting(env, "XEDRUO_CENTRAL_AUTH_URL") && setting(env, "XEDRUO_CENTRAL_AUTH_API_KEY"),
     ),
-  }),
-);
+  });
+});
 
 app.notFound((c) => c.json({ error: "Not found." }, 404));
 app.onError((err, c) => errorResponse(c, err));

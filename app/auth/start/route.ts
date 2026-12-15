@@ -13,7 +13,7 @@ import { serverEnv } from "../../lib/env";
 export async function GET(req: NextRequest) {
   const next = req.nextUrl.searchParams.get("next") ?? "/";
   const origin = req.nextUrl.origin;
-  const startUrl = new URL("/api/auth/google/login/start", origin);
+  const startUrl = new URL("/api/auth/google/login", origin);
   startUrl.searchParams.set("next", next);
 
   const internal = new Request(startUrl.toString(), {
