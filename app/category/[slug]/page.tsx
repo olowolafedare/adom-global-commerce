@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { formatPrice } from "@/lib/catalog";
 import { searchProducts, listCategories } from "@/lib/catalog";
 import { ProductCard } from "@/components/ProductCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { query } from "@/lib/db";
+import { CategorySort } from "./CategorySort";
 
 export const dynamic = "force-dynamic";
 
@@ -65,29 +65,13 @@ async function CategoryContent({ params, searchParams }: { params: Awaited<Categ
 
             <div className="flex items-center gap-2">
               <label htmlFor="sort" className="sr-only">Sort by</label>
-              <select
-                id="sort"
-                name="sort"
-                defaultValue={sort}
-                onChange={(e) => {
-                  const url = new URL(window.location.href);
-                  url.searchParams.set("sort", e.target.value);
-                  url.searchParams.delete("page");
-                  window.location.href = url.toString();
-                }}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              >
-                <option value="newest">Newest</option>
-                <option value="low">Price: low to high</option>
-                <option value="high">Price: high to low</option>
-                <option value="rating">Top rated</option>
-              </select>
+              <CategorySort sort={sort} />
             </div>
           </div>
 
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {results.products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {results.products.map((product, index) => (
+              <ProductCard key={product.id} product={product} index={index} />
             ))}
           </div>
 
