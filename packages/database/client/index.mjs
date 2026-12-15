@@ -16,8 +16,8 @@ export class HttpError extends Error {
 let pool;
 let poolUrl;
 
-const CONNECT_TIMEOUT_MS = 5000;
-const QUERY_TIMEOUT_MS = 10000;
+const CONNECT_TIMEOUT_MS = 10000;
+const QUERY_TIMEOUT_MS = 15000;
 
 function withTimeout(promise, ms, label) {
   return Promise.race([
