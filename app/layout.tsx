@@ -4,6 +4,9 @@ import { JsonLd } from "@/components/JsonLd";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
+    metadataBase: new URL(
+      process.env.NEXT_PUBLIC_SITE_URL ?? "https://adom-global-commerce.xedruo.com",
+    ),
     title: "Adom Global Commerce - Multi-Vendor Marketplace",
     description: "Shop from verified sellers across categories. Secure payments, seller-managed delivery, and buyer protection.",
     keywords: ["marketplace", "multi-vendor", "ecommerce", "Nigeria", "online shopping"],
