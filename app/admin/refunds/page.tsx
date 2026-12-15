@@ -3,6 +3,8 @@ import Link from "next/link";
 import { getAdminRefunds } from "../../lib/admin";
 import { RefundsFilter } from "./RefundsFilter";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Refunds",
   description: "Manage refunds",

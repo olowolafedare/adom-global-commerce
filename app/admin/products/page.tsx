@@ -4,6 +4,8 @@ import { getAdminProducts } from "../../lib/admin";
 import { ProductsFilter } from "./ProductsFilter";
 import { DeleteProductButton } from "./DeleteProductButton";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Products",
   description: "Manage products",

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { getAdminDisputes } from "../../lib/admin";
 import { DisputesFilter } from "./DisputesFilter";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Disputes",
   description: "Manage disputes",

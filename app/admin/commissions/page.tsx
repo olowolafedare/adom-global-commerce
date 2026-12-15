@@ -1,8 +1,8 @@
-"use client";
-
 import { useState } from "react";
 import Link from "next/link";
 import { getAdminCommissions } from "../../lib/admin";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminCommissionsPage() {
   const commissions = await getAdminCommissions();

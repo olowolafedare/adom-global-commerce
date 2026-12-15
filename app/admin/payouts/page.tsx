@@ -3,6 +3,8 @@ import Link from "next/link";
 import { getAdminPayouts } from "../../lib/admin";
 import { PayoutsFilter } from "./PayoutsFilter";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Payouts",
   description: "Manage seller payouts",
