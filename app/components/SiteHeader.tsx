@@ -72,13 +72,7 @@ export async function SiteHeader({
             All products
           </Link>
           {categories.map((category) => (
-            <Link
-              key={category.slug}
-              href={`/category/${category.slug}`}
-              className="whitespace-nowrap rounded-full px-3 py-1 text-sm font-medium text-[#53665A] transition hover:bg-[#EAF2E8] hover:text-[#065F46]"
-            >
-              {category.name}
-            </Link>
+            
           ))}
           <Link
             href="/seller/register"
