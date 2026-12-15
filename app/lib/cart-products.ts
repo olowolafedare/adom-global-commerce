@@ -1,4 +1,4 @@
-import { isPublicProduct } from "../../packages/shared/public-product-safety.mjs";
+import { isPublicProduct, PUBLIC_PRODUCT_SQL_FILTER } from "../../packages/shared/public-product-safety.mjs";
 import { query } from "./db";
 
 export interface CartProduct {
