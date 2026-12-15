@@ -30,3 +30,8 @@
 {"timestamp":"00:19:37.982","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
 {"timestamp":"00:20:21.606","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
 {"timestamp":"00:21:50.719","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:24:16.515","source":"Server","level":"ERROR","message":"⨯ TypeError: Cannot read properties of undefined (reading '$$typeof')"}
+{"timestamp":"00:24:17.759","source":"Server","level":"ERROR","message":"⨯ TypeError: Cannot read properties of undefined (reading '$$typeof')"}
+{"timestamp":"00:24:20.093","source":"Browser","level":"ERROR","message":"Uncaught TypeError: Cannot read properties of undefined (reading '$$typeof')"}
+{"timestamp":"00:24:20.095","source":"Server","level":"ERROR","message":"[browser] \"\\u001b[31mUncaught TypeError: Cannot read properties of undefined (reading '$$typeof')\\u001b[39m\""}
+{"timestamp":"00:24:38.807","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
