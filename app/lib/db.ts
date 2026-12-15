@@ -6,11 +6,15 @@ export type Db = ReturnType<typeof sqlFactory>;
 
 let dbInstance: Db | null = null;
 
-function getDb(): Db {
+export function db(): Db {
   if (!dbInstance) {
     dbInstance = sqlFactory(serverEnv() as any) as Db;
   }
   return dbInstance;
+}
+
+function getDb(): Db {
+  return db();
 }
 
 export async function query<T = Record<string, unknown>>(
