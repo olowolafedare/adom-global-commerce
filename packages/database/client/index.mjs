@@ -16,6 +16,18 @@ export class HttpError extends Error {
 let pool;
 let poolUrl;
 
+const CONNECT_TIMEOUT_MS = 5000;
+const QUERY_TIMEOUT_MS = 10000;
+
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms),
+    ),
+  ]);
+}
+
 function isWorkerRuntime(env) {
   return Boolean(
     env?.RUNTIME_TARGET === "cloudflare" ||
@@ -54,12 +66,39 @@ export function sql(env) {
   }
 
   if (requestScoped) {
-    const client = new Client({ connectionString });
+    const client = new Client({
+      connectionString,
+      connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
+      query_timeout: QUERY_TIMEOUT_MS,
+      statement_timeout: QUERY_TIMEOUT_MS,
+    });
     let connected;
-    const connect = () => (connected ??= client.connect());
+    let ended = false;
+    const endClient = () => {
+      if (ended) return;
+      ended = true;
+      try {
+        void client.end().catch(() => {});
+      } catch {
+        /* Client already closed */
+      }
+    };
+    const connect = () =>
+      (connected ??= withTimeout(client.connect(), CONNECT_TIMEOUT_MS, "Database connect").catch(
+        (error) => {
+          endClient();
+          throw error;
+        },
+      ));
+    const queryOnClient = async (queryable, text, values = []) => {
+      try {
+        return (await withTimeout(queryable.query(text, values), QUERY_TIMEOUT_MS, "Database query")).rows;
+      } catch (error) {
+        endClient();
+        throw error;
+      }
+    };
     const orm = drizzle(client, { schema });
-    const queryOnClient = async (queryable, text, values = []) =>
-      (await queryable.query(text, values)).rows;
     return {
       orm,
       query: async (text, values = []) => {
@@ -68,35 +107,40 @@ export function sql(env) {
       },
       transaction: async (operation) => {
         await connect();
-        await client.query("BEGIN");
+        await queryOnClient(client, "BEGIN");
         try {
           const txOrm = drizzle(client, { schema });
           const result = await operation({
             orm: txOrm,
             query: (text, values = []) => queryOnClient(client, text, values),
           });
-          await client.query("COMMIT");
+          await queryOnClient(client, "COMMIT");
           return result;
         } catch (error) {
-          await client.query("ROLLBACK");
+          try {
+            await queryOnClient(client, "ROLLBACK");
+          } catch {
+            endClient();
+          }
           throw error;
         }
       },
       close: async () => {
-        if (!connected) return;
-        try {
-          await connected;
-          await client.end();
-        } catch {
-          /* Connection failed or already closed */
-        }
+        endClient();
       },
     };
   }
 
   if (!pool || poolUrl !== connectionString) {
     if (pool) void pool.end();
-    pool = new Pool({ connectionString, max: 5, idleTimeoutMillis: 10_000 });
+    pool = new Pool({
+      connectionString,
+      max: 5,
+      idleTimeoutMillis: 10_000,
+      connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
+      query_timeout: QUERY_TIMEOUT_MS,
+      statement_timeout: QUERY_TIMEOUT_MS,
+    });
     poolUrl = connectionString;
   }
 
