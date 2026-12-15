@@ -44,6 +44,13 @@ async function CategoryContent({ params, searchParams }: { params: Awaited<Categ
 
   const totalPages = Math.ceil(results.total / limit);
 
+  const pageHref = (n: number) => {
+    const params = new URLSearchParams();
+    if (sort !== "newest") params.set("sort", sort);
+    params.set("page", String(n));
+    return `/category/${slug}?${params.toString()}`;
+  };
+
   return (
     <>
       <SiteHeader user={user ? { id: user.id, name: user.name, email: user.email, role: user.role } : null} isSeller={isSeller} categories={categories} />
@@ -63,6 +70,8 @@ async function CategoryContent({ params, searchParams }: { params: Awaited<Categ
             </div>
           </div>
 
+          <Pagination page={page} totalPages={totalPages} total={results.total} limit={limit} buildHref={pageHref} className="mb-5" />
+
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {results.products.map((product, index) => (
               <ProductCard key={product.id} product={product} index={index} />
@@ -76,29 +85,7 @@ async function CategoryContent({ params, searchParams }: { params: Awaited<Categ
             </div>
           )}
 
-          {totalPages > 1 && (
-            <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
-              {page > 1 && (
-                <Link
-                  href={`/category/${slug}?${new URLSearchParams({ sort, page: String(page - 1) }).toString()}`}
-                  className="rounded-lg border border-[#D5DECF] px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
-                >
-                  Previous
-                </Link>
-              )}
-              <span className="px-4 text-sm text-[#53665A]">
-                Page {page} of {totalPages}
-              </span>
-              {page < totalPages && (
-                <Link
-                  href={`/category/${slug}?${new URLSearchParams({ sort, page: String(page + 1) }).toString()}`}
-                  className="rounded-lg border border-[#D5DECF] px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
-                >
-                  Next
-                </Link>
-              )}
-            </nav>
-          )}
+          <Pagination page={page} totalPages={totalPages} total={results.total} limit={limit} buildHref={pageHref} className="mt-8" />
         </div>
       </main>
     </>
