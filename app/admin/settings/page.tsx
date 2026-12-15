@@ -15,16 +15,16 @@ export default function AdminSettingsPage() {
           <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Admin navigation">
             <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
-                <li role="presentation"><a href="/admin" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Overview</a></li>
-                <li role="presentation"><a href="/admin/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</a></li>
-                <li role="presentation"><a href="/admin/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</a></li>
-                <li role="presentation"><a href="/admin/sellers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Sellers</a></li>
-                <li role="presentation"><a href="/admin/customers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Customers</a></li>
-                <li role="presentation"><a href="/admin/commissions" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Commissions</a></li>
-                <li role="presentation"><a href="/admin/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</a></li>
-                <li role="presentation"><a href="/admin/refunds" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Refunds</a></li>
-                <li role="presentation"><a href="/admin/disputes" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Disputes</a></li>
-                <li role="presentation"><a href="/admin/categories" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Categories</a></li>
+                <li role="presentation"><a href="/admin" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Overview</a></li>
+                <li role="presentation"><a href="/admin/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</a></li>
+                <li role="presentation"><a href="/admin/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</a></li>
+                <li role="presentation"><a href="/admin/sellers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Sellers</a></li>
+                <li role="presentation"><a href="/admin/customers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Customers</a></li>
+                <li role="presentation"><a href="/admin/commissions" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Commissions</a></li>
+                <li role="presentation"><a href="/admin/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</a></li>
+                <li role="presentation"><a href="/admin/refunds" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Refunds</a></li>
+                <li role="presentation"><a href="/admin/disputes" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Disputes</a></li>
+                <li role="presentation"><a href="/admin/categories" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Categories</a></li>
                 <li role="presentation"><a href="/admin/settings" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Settings</a></li>
               </ul>
             </div>
@@ -70,12 +70,12 @@ export default function AdminSettingsPage() {
               <p className="mt-2 text-sm text-[#6A7D70]">Configure payment provider webhook endpoint</p>
               <div className="mt-4 space-y-4">
                 <div>
-                  <label htmlFor="webhookSecret" className="block text-sm font-medium text-slate-700">Webhook secret</label>
-                  <input type="password" id="webhookSecret" placeholder="Enter webhook secret" className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" />
+                  <label htmlFor="webhookSecret" className="block text-sm font-medium text-[#3E5648]">Webhook secret</label>
+                  <input type="password" id="webhookSecret" placeholder="Enter webhook secret" className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]" />
                 </div>
                 <div>
-                  <label htmlFor="webhookUrl" className="block text-sm font-medium text-slate-700">Webhook URL</label>
-                  <input type="url" id="webhookUrl" placeholder="https://example.com/webhook" className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" />
+                  <label htmlFor="webhookUrl" className="block text-sm font-medium text-[#3E5648]">Webhook URL</label>
+                  <input type="url" id="webhookUrl" placeholder="https://example.com/webhook" className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]" />
                 </div>
               </div>
               <p className="mt-4 text-xs text-[#6A7D70]">Set PAYMENT_WEBHOOK_SECRET in environment variables for production.</p>

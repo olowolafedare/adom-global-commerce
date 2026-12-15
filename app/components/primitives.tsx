@@ -45,7 +45,7 @@ export function Eyebrow({
     <span
       className={cn(
         "inline-flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.3em]",
-        tone === "dark" ? "text-[#FDE047]" : "text-slate-600",
+        tone === "dark" ? "text-[#FDE047]" : "text-[#53665A]",
         className,
       )}
     >

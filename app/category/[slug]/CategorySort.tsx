@@ -20,7 +20,7 @@ export function CategorySort({ sort }: { sort: string }) {
         next.delete("page");
         router.push(`${pathname}?${next.toString()}`);
       }}
-      className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+      className="rounded-lg border border-[#D5DECF] px-3 py-2 text-sm"
     >
       <option value="newest">Newest</option>
       <option value="low">Price: low to high</option>

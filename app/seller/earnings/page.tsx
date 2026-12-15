@@ -35,13 +35,13 @@ export default async function SellerEarningsPage() {
           <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Seller navigation">
             <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
-                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link></li>
-                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
-                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link></li>
+                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link></li>
+                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
+                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link></li>
                 <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Earnings</Link></li>
-                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link></li>
-                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link></li>
-                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
+                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link></li>
+                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link></li>
+                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
               </ul>
             </div>
           </nav>
@@ -86,7 +86,7 @@ export default async function SellerEarningsPage() {
                 {earnings.recentPayouts.length === 0 ? (
                   <p className="mt-4 text-[#6A7D70]">No payouts yet.</p>
                 ) : (
-                  <div className="mt-4 divide-y divide-slate-200">
+                  <div className="mt-4 divide-y divide-[#E3E9DC]">
                     {earnings.recentPayouts.map((payout) => (
                       <div key={payout.id} className="py-3 flex items-center justify-between">
                         <div>
@@ -98,7 +98,7 @@ export default async function SellerEarningsPage() {
                           payout.status === "approved" ? "bg-blue-100 text-blue-800" :
                           payout.status === "processed" ? "bg-emerald-100 text-emerald-800" :
                           payout.status === "failed" ? "bg-red-100 text-red-800" :
-                          "bg-slate-100 text-slate-800"
+                          "bg-[#EEF0E4] text-[#2C4636]"
                         }`}>
                           {payout.status}
                         </span>
@@ -112,7 +112,7 @@ export default async function SellerEarningsPage() {
 
             <div className="mt-8 rounded-xl border border-[#DCE4D9] bg-[#EEF0E4] p-6">
               <h2 className="text-lg font-semibold text-[#183B27]">How earnings work</h2>
-              <ul className="mt-4 space-y-2 text-sm text-slate-700">
+              <ul className="mt-4 space-y-2 text-sm text-[#3E5648]">
                 <li>• <strong>Gross sales</strong> — Total order value (items + delivery) for your products</li>
                 <li>• <strong>Platform commission</strong> — Adom's fee (default 10%, varies by category)</li>
                 <li>• <strong>Your entitlement</strong> = Gross sales − Commission</li>

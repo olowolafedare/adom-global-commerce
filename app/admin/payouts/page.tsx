@@ -30,17 +30,17 @@ export default async function AdminPayoutsPage(searchParams: Promise<{ status?: 
           <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Admin navigation">
             <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
-                <li role="presentation"><Link href="/admin" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Overview</Link></li>
-                <li role="presentation"><Link href="/admin/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
-                <li role="presentation"><Link href="/admin/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link></li>
-                <li role="presentation"><Link href="/admin/sellers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Sellers</Link></li>
-                <li role="presentation"><Link href="/admin/customers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Customers</Link></li>
-                <li role="presentation"><Link href="/admin/commissions" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Commissions</Link></li>
+                <li role="presentation"><Link href="/admin" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Overview</Link></li>
+                <li role="presentation"><Link href="/admin/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
+                <li role="presentation"><Link href="/admin/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link></li>
+                <li role="presentation"><Link href="/admin/sellers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Sellers</Link></li>
+                <li role="presentation"><Link href="/admin/customers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Customers</Link></li>
+                <li role="presentation"><Link href="/admin/commissions" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Commissions</Link></li>
                 <li role="presentation"><Link href="/admin/payouts" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Payouts</Link></li>
-                <li role="presentation"><Link href="/admin/refunds" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Refunds</Link></li>
-                <li role="presentation"><Link href="/admin/disputes" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Disputes</Link></li>
-                <li role="presentation"><Link href="/admin/categories" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Categories</Link></li>
-                <li role="presentation"><Link href="/admin/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
+                <li role="presentation"><Link href="/admin/refunds" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Refunds</Link></li>
+                <li role="presentation"><Link href="/admin/disputes" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Disputes</Link></li>
+                <li role="presentation"><Link href="/admin/categories" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Categories</Link></li>
+                <li role="presentation"><Link href="/admin/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
               </ul>
             </div>
           </nav>
@@ -74,25 +74,25 @@ export default async function AdminPayoutsPage(searchParams: Promise<{ status?: 
                         <th className="px-6 py-3 text-left text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200">
+                    <tbody className="divide-y divide-[#E3E9DC]">
                       {payouts.map((payout) => (
                         <tr key={payout.id} className="hover:bg-[#EEF0E4]">
                           <td className="px-6 py-4">
                             <p className="font-medium text-[#183B27]">{new Date(payout.created_at).toLocaleDateString()}</p>
                             <p className="text-xs text-[#6A7D70]">#{payout.id.slice(0, 8)}</p>
                           </td>
-                          <td className="px-6 py-4 text-sm text-slate-700">
+                          <td className="px-6 py-4 text-sm text-[#3E5648]">
                             <Link href={`/admin/sellers/${payout.seller_id}`} className="text-emerald-700 hover:underline">
                               {payout.seller_store_name}
                             </Link>
                           </td>
                           <td className="px-6 py-4 text-right font-semibold text-[#183B27]">₦{Number(payout.amount).toLocaleString()}</td>
                           <td className="px-6 py-4">
-                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColors[payout.status] ?? "bg-slate-100 text-slate-800"}`}>
+                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColors[payout.status] ?? "bg-[#EEF0E4] text-[#2C4636]"}`}>
                               {payout.status}
                             </span>
                           </td>
-                          <td className="px-6 py-4 text-sm text-slate-700">
+                          <td className="px-6 py-4 text-sm text-[#3E5648]">
                             {payout.processed_at ? new Date(payout.processed_at).toLocaleDateString() : "—"}
                           </td>
                           <td className="px-6 py-4 text-right">
@@ -120,11 +120,11 @@ export default async function AdminPayoutsPage(searchParams: Promise<{ status?: 
                 {totalPages > 1 && (
                   <nav className="mt-6 flex items-center justify-center gap-2" aria-label="Pagination">
                     {pageNum > 1 && (
-                      <Link href={`/admin/payouts?page=${pageNum - 1}${status ? `&status=${status}` : ""}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-[#EEF0E4]">Previous</Link>
+                      <Link href={`/admin/payouts?page=${pageNum - 1}${status ? `&status=${status}` : ""}`} className="rounded-lg border border-[#D5DECF] px-3 py-2 text-sm hover:bg-[#EEF0E4]">Previous</Link>
                     )}
-                    <span className="px-3 py-2 text-sm text-slate-700">Page {pageNum} of {totalPages}</span>
+                    <span className="px-3 py-2 text-sm text-[#3E5648]">Page {pageNum} of {totalPages}</span>
                     {pageNum < totalPages && (
-                      <Link href={`/admin/payouts?page=${pageNum + 1}${status ? `&status=${status}` : ""}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-[#EEF0E4]">Next</Link>
+                      <Link href={`/admin/payouts?page=${pageNum + 1}${status ? `&status=${status}` : ""}`} className="rounded-lg border border-[#D5DECF] px-3 py-2 text-sm hover:bg-[#EEF0E4]">Next</Link>
                     )}
                   </nav>
                 )}

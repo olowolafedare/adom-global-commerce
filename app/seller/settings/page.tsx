@@ -38,12 +38,12 @@ export default async function SellerSettingsPage() {
           <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Seller navigation">
             <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
-                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link></li>
-                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
-                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link></li>
-                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link></li>
-                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link></li>
-                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link></li>
+                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link></li>
+                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
+                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link></li>
+                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link></li>
+                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link></li>
+                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link></li>
                 <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Settings</Link></li>
               </ul>
             </div>
@@ -81,8 +81,8 @@ export default async function SellerSettingsPage() {
               <form action="/api/seller/documents" method="post" encType="multipart/form-data" className="mt-4 space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="kind" className="block text-sm font-medium text-slate-700">Document type</label>
-                    <select id="kind" name="kind" required className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
+                    <label htmlFor="kind" className="block text-sm font-medium text-[#3E5648]">Document type</label>
+                    <select id="kind" name="kind" required className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]">
                       <option value="business_registration">Business registration</option>
                       <option value="id">Government ID</option>
                       <option value="tax">Tax certificate</option>
@@ -90,7 +90,7 @@ export default async function SellerSettingsPage() {
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="file" className="block text-sm font-medium text-slate-700">File (PDF, JPG, PNG, WebP — max 20MB)</label>
+                    <label htmlFor="file" className="block text-sm font-medium text-[#3E5648]">File (PDF, JPG, PNG, WebP — max 20MB)</label>
                     <input type="file" id="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.webp" className="mt-1 block w-full text-sm" />
                   </div>
                 </div>
@@ -115,7 +115,7 @@ export default async function SellerSettingsPage() {
             <section className="mb-8 rounded-xl border border-[#DCE4D9] bg-white p-6">
               <h2 className="text-lg font-semibold text-[#183B27]">Team members</h2>
               <p className="mt-1 text-sm text-[#6A7D70]">Manage who can access your Seller Centre</p>
-              <p className="mt-4 text-sm text-slate-700">Team management coming soon. Currently only the account owner has access.</p>
+              <p className="mt-4 text-sm text-[#3E5648]">Team management coming soon. Currently only the account owner has access.</p>
             </section>
 
             <section className="mb-8 rounded-xl border border-red-200 bg-red-50 p-6">

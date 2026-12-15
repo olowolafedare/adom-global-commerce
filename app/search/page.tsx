@@ -87,8 +87,8 @@ async function SearchContent({ searchParams }: { searchParams: Awaited<SearchPag
           </div>
 
           {results.products.length === 0 && (
-            <div className="mt-12 rounded-2xl border-2 border-dashed border-slate-300 bg-[#EEF0E4] p-12 text-center">
-              <p className="text-lg font-medium text-slate-700">No products found</p>
+            <div className="mt-12 rounded-2xl border-2 border-dashed border-[#D5DECF] bg-[#EEF0E4] p-12 text-center">
+              <p className="text-lg font-medium text-[#3E5648]">No products found</p>
               <p className="mt-2 text-[#6A7D70]">Try adjusting your search or filters.</p>
             </div>
           )}
@@ -98,18 +98,18 @@ async function SearchContent({ searchParams }: { searchParams: Awaited<SearchPag
               {page > 1 && (
                 <Link
                   href={pageHref(page - 1)}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
+                  className="rounded-lg border border-[#D5DECF] px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
                 >
                   Previous
                 </Link>
               )}
-              <span className="px-4 text-sm text-slate-600">
+              <span className="px-4 text-sm text-[#53665A]">
                 Page {page} of {totalPages}
               </span>
               {page < totalPages && (
                 <Link
                   href={pageHref(page + 1)}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
+                  className="rounded-lg border border-[#D5DECF] px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
                 >
                   Next
                 </Link>

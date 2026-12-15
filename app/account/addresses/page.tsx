@@ -31,9 +31,9 @@ export default async function AddressesPage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-xl border-2 border-dashed border-slate-300 bg-[#EEF0E4] p-12 text-center">
+            <div className="rounded-xl border-2 border-dashed border-[#D5DECF] bg-[#EEF0E4] p-12 text-center">
               <p className="text-[#6A7D70]">No saved addresses.</p>
-              <p className="mt-2 text-sm text-slate-400">Add an address to speed up checkout.</p>
+              <p className="mt-2 text-sm text-[#91A096]">Add an address to speed up checkout.</p>
             </div>
           )}
         </div>
@@ -129,7 +129,7 @@ function AddressCard({ address, userId }: { address: any; userId: string }) {
       <input type="hidden" name="addressId" value={address.id} />
       <button
         type="submit"
-        className="absolute top-2 right-2 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600"
+        className="absolute top-2 right-2 rounded-full p-1 text-[#91A096] hover:bg-[#EEF0E4] hover:text-red-600"
         aria-label="Delete address"
       >
         <svg className="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -141,7 +141,7 @@ function AddressCard({ address, userId }: { address: any; userId: string }) {
           Default
         </span>
       )}
-      <address className="not-italic text-sm text-slate-700">
+      <address className="not-italic text-sm text-[#3E5648]">
         {address.recipient ? <p className="font-medium">{address.recipient}</p> : null}
         <p>{address.address}</p>
         <p>{address.city}{address.region ? `, ${address.region}` : ""}</p>

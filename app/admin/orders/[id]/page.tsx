@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const statusColors: Record<string, string> = {
-  placed: "bg-slate-100 text-slate-800",
+  placed: "bg-[#EEF0E4] text-[#2C4636]",
   confirmed: "bg-blue-100 text-blue-800",
   packed: "bg-amber-100 text-amber-800",
   shipped: "bg-indigo-100 text-indigo-800",
@@ -48,17 +48,17 @@ export default async function AdminOrderDetailPage({
           <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Admin navigation">
             <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
-                <li role="presentation"><Link href="/admin" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Overview</Link></li>
-                <li role="presentation"><Link href="/admin/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
+                <li role="presentation"><Link href="/admin" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Overview</Link></li>
+                <li role="presentation"><Link href="/admin/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
                 <li role="presentation"><Link href="/admin/orders" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Orders</Link></li>
-                <li role="presentation"><Link href="/admin/sellers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Sellers</Link></li>
-                <li role="presentation"><Link href="/admin/customers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Customers</Link></li>
-                <li role="presentation"><Link href="/admin/commissions" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Commissions</Link></li>
-                <li role="presentation"><Link href="/admin/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link></li>
-                <li role="presentation"><Link href="/admin/refunds" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Refunds</Link></li>
-                <li role="presentation"><Link href="/admin/disputes" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Disputes</Link></li>
-                <li role="presentation"><Link href="/admin/categories" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Categories</Link></li>
-                <li role="presentation"><Link href="/admin/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
+                <li role="presentation"><Link href="/admin/sellers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Sellers</Link></li>
+                <li role="presentation"><Link href="/admin/customers" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Customers</Link></li>
+                <li role="presentation"><Link href="/admin/commissions" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Commissions</Link></li>
+                <li role="presentation"><Link href="/admin/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link></li>
+                <li role="presentation"><Link href="/admin/refunds" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Refunds</Link></li>
+                <li role="presentation"><Link href="/admin/disputes" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Disputes</Link></li>
+                <li role="presentation"><Link href="/admin/categories" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Categories</Link></li>
+                <li role="presentation"><Link href="/admin/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
               </ul>
             </div>
           </nav>
@@ -68,7 +68,7 @@ export default async function AdminOrderDetailPage({
                 <Link href="/admin/orders" className="text-sm text-emerald-700 hover:underline">&larr; Back to orders</Link>
                 <h1 className="mt-2 text-2xl font-bold text-[#183B27]">Order {order.ref}</h1>
               </div>
-              <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${statusColors[order.status] ?? "bg-slate-100 text-slate-800"}`}>
+              <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${statusColors[order.status] ?? "bg-[#EEF0E4] text-[#2C4636]"}`}>
                 {order.status}
               </span>
             </div>
@@ -77,7 +77,7 @@ export default async function AdminOrderDetailPage({
               <section className="lg:col-span-2 space-y-6">
                 <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
                   <h2 className="text-lg font-semibold text-[#183B27]">Items</h2>
-                  <div className="mt-4 divide-y divide-slate-200">
+                  <div className="mt-4 divide-y divide-[#E3E9DC]">
                     {order.items?.map((item) => (
                       <div key={item.id} className="flex items-center justify-between py-4">
                         <div className="flex items-center gap-3">
@@ -114,14 +114,14 @@ export default async function AdminOrderDetailPage({
 
                 <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
                   <h2 className="text-lg font-semibold text-[#183B27]">Seller orders</h2>
-                  <div className="mt-4 divide-y divide-slate-200">
+                  <div className="mt-4 divide-y divide-[#E3E9DC]">
                     {order.seller_orders?.map((so) => (
                       <div key={so.id} className="py-4">
                         <div className="flex items-center justify-between">
                           <Link href={`/admin/sellers/${so.seller_id}`} className="font-medium text-emerald-700 hover:underline">
                             Seller: {so.seller_id.slice(0, 8)}
                           </Link>
-                          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColors[so.status] ?? "bg-slate-100 text-slate-800"}`}>
+                          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColors[so.status] ?? "bg-[#EEF0E4] text-[#2C4636]"}`}>
                             {so.status.replace("_", " ")}
                           </span>
                         </div>
@@ -132,7 +132,7 @@ export default async function AdminOrderDetailPage({
                           <div><span className="text-emerald-700 font-medium">Entitlement:</span> ₦{Number(so.entitlement_amount).toLocaleString()}</div>
                         </div>
                         {(so.courier_name || so.tracking_reference) && (
-                          <div className="mt-2 text-sm text-slate-700">
+                          <div className="mt-2 text-sm text-[#3E5648]">
                             {so.courier_name && <span>Courier: {so.courier_name}</span>}
                             {so.tracking_reference && <span className="ml-4">Tracking: {so.tracking_reference}</span>}
                           </div>
@@ -182,7 +182,7 @@ export default async function AdminOrderDetailPage({
 
                 <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
                   <h2 className="text-lg font-semibold text-[#183B27]">Delivery address</h2>
-                  <address className="mt-2 not-italic text-sm text-slate-700 space-y-1">
+                  <address className="mt-2 not-italic text-sm text-[#3E5648] space-y-1">
                     <p>{order.address}</p>
                     <p>{order.city}</p>
                     {order.phone && <p>{order.phone}</p>}
@@ -195,7 +195,7 @@ export default async function AdminOrderDetailPage({
                     <input type="hidden" name="orderId" value={order.id} />
                     <input type="hidden" name="action" value="update_status" />
                     <div className="flex items-center gap-2">
-                      <select name="status" className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600">
+                      <select name="status" className="flex-1 rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]">
                         <option value="placed">Placed</option>
                         <option value="confirmed">Confirmed</option>
                         <option value="packed">Packed</option>

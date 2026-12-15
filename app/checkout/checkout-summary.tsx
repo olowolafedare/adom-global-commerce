@@ -42,7 +42,7 @@ export function CheckoutSummary({ subtotal, estimatedDelivery, total }: Checkout
 
       <div className="mt-6 rounded-xl border-t border-[#DCE4D9] pt-6">
         <h3 className="font-semibold text-[#183B27]">Your protections</h3>
-        <ul className="mt-3 space-y-2 text-sm text-slate-600">
+        <ul className="mt-3 space-y-2 text-sm text-[#53665A]">
           <li className="flex gap-2"><Shield className="size-4 text-emerald-700 flex-shrink-0" /> Secure central payment</li>
           <li className="flex gap-2"><Truck className="size-4 text-emerald-700 flex-shrink-0" /> Seller-managed delivery</li>
           <li className="flex gap-2"><UserCheck className="size-4 text-emerald-700 flex-shrink-0" /> You confirm before sellers are paid</li>

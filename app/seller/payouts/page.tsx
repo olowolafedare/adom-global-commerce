@@ -53,13 +53,13 @@ export default async function SellerPayoutsPage() {
           <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Seller navigation">
             <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
-                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link></li>
-                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
-                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link></li>
-                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link></li>
+                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link></li>
+                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
+                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link></li>
+                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link></li>
                 <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Payouts</Link></li>
-                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link></li>
-                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
+                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link></li>
+                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
               </ul>
             </div>
           </nav>
@@ -120,7 +120,7 @@ export default async function SellerPayoutsPage() {
                       <th className="px-6 py-3 text-left text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Details</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-[#E3E9DC]">
                     {payouts.map((payout) => (
                       <tr key={payout.id} className="hover:bg-[#EEF0E4]">
                         <td className="px-6 py-4">
@@ -129,11 +129,11 @@ export default async function SellerPayoutsPage() {
                         </td>
                         <td className="px-6 py-4 font-semibold text-[#183B27]">₦{Number(payout.amount).toLocaleString()}</td>
                         <td className="px-6 py-4">
-                          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColors[payout.status] ?? "bg-slate-100 text-slate-800"}`}>
+                          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColors[payout.status] ?? "bg-[#EEF0E4] text-[#2C4636]"}`}>
                             {payout.status}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-sm text-slate-700">
+                        <td className="px-6 py-4 text-sm text-[#3E5648]">
                           {payout.processed_at ? new Date(payout.processed_at).toLocaleDateString() : "—"}
                         </td>
                         <td className="px-6 py-4">
@@ -141,10 +141,10 @@ export default async function SellerPayoutsPage() {
                             <summary className="text-emerald-700 hover:underline cursor-pointer">View timeline</summary>
                             <div className="mt-2 space-y-1">
                               {payout.events?.map((event) => (
-                                <div key={event.id} className="flex items-center gap-2 text-sm text-slate-700">
+                                <div key={event.id} className="flex items-center gap-2 text-sm text-[#3E5648]">
                                   <span className="text-xs text-[#6A7D70]">{new Date(event.created_at).toLocaleString()}</span>
                                   <span className="font-medium capitalize">{eventTypeLabels[event.type] ?? event.type}</span>
-                                  {event.metadata && <span className="text-slate-400">{event.metadata}</span>}
+                                  {event.metadata && <span className="text-[#91A096]">{event.metadata}</span>}
                                 </div>
                               ))}
                             </div>
@@ -159,7 +159,7 @@ export default async function SellerPayoutsPage() {
 
             <div className="mt-8 rounded-xl border border-[#DCE4D9] bg-[#EEF0E4] p-6">
               <h2 className="text-lg font-semibold text-[#183B27]">Payout information</h2>
-              <ul className="mt-4 space-y-2 text-sm text-slate-700">
+              <ul className="mt-4 space-y-2 text-sm text-[#3E5648]">
                 <li>• Payouts are sent to your registered bank account</li>
                 <li>• Processing takes 1-2 business days after request</li>
                 <li>• Only earnings from confirmed deliveries are available for payout</li>

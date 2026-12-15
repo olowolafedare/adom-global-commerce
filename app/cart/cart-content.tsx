@@ -49,7 +49,7 @@ export function CartContent({ cart }: CartContentProps) {
   if (!lines.length) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <ShoppingBag className="mx-auto size-16 text-slate-300" aria-hidden="true" />
+        <ShoppingBag className="mx-auto size-16 text-[#D5DECF]" aria-hidden="true" />
         <h1 className="mt-4 text-2xl font-bold text-[#183B27]">Your cart is empty</h1>
         <p className="mt-2 text-[#6A7D70]">Looks like you haven&apos;t added anything yet.</p>
         <Link
@@ -88,7 +88,7 @@ export function CartContent({ cart }: CartContentProps) {
                   {line.image ? (
                     <img src={line.image} alt={line.name} className="size-full object-cover" loading="lazy" />
                   ) : (
-                    <div className="size-full flex items-center justify-center text-slate-400">
+                    <div className="size-full flex items-center justify-center text-[#91A096]">
                       <ShoppingBag className="size-8" aria-hidden="true" />
                     </div>
                   )}
@@ -102,11 +102,11 @@ export function CartContent({ cart }: CartContentProps) {
                   </Link>
                   <p className="mt-1 text-sm text-[#6A7D70]">{line.seller || "Unknown seller"}</p>
                   <div className="mt-2 flex items-center gap-3">
-                    <div className="inline-flex items-center rounded-lg border border-slate-300">
+                    <div className="inline-flex items-center rounded-lg border border-[#D5DECF]">
                       <button
                         type="button"
                         onClick={() => updateQty(line.id, line.qty - 1)}
-                        className="flex h-8 w-8 items-center justify-center text-slate-700 hover:bg-[#EEF0E4]"
+                        className="flex h-8 w-8 items-center justify-center text-[#3E5648] hover:bg-[#EEF0E4]"
                         aria-label="Decrease quantity"
                       >
                         <Minus className="size-4" aria-hidden="true" />
@@ -115,7 +115,7 @@ export function CartContent({ cart }: CartContentProps) {
                       <button
                         type="button"
                         onClick={() => updateQty(line.id, line.qty + 1)}
-                        className="flex h-8 w-8 items-center justify-center text-slate-700 hover:bg-[#EEF0E4]"
+                        className="flex h-8 w-8 items-center justify-center text-[#3E5648] hover:bg-[#EEF0E4]"
                         aria-label="Increase quantity"
                       >
                         <Plus className="size-4" aria-hidden="true" />

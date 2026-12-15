@@ -36,13 +36,13 @@ export default async function SellerStorePage() {
           <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Seller navigation">
             <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
-                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link></li>
-                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
-                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link></li>
-                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link></li>
-                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link></li>
+                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link></li>
+                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
+                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link></li>
+                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link></li>
+                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link></li>
                 <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Store</Link></li>
-                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
+                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
               </ul>
             </div>
           </nav>
@@ -57,12 +57,12 @@ export default async function SellerStorePage() {
                 <h2 className="text-lg font-semibold text-[#183B27]">Basic information</h2>
                 <div className="mt-4 space-y-4">
                   <div>
-                    <label htmlFor="store_name" className="block text-sm font-medium text-slate-700">Store name <span className="text-red-500">*</span></label>
-                    <input type="text" id="store_name" name="store_name" required value={store?.store_name ?? ""} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" maxLength={120} />
+                    <label htmlFor="store_name" className="block text-sm font-medium text-[#3E5648]">Store name <span className="text-red-500">*</span></label>
+                    <input type="text" id="store_name" name="store_name" required value={store?.store_name ?? ""} className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]" maxLength={120} />
                   </div>
                   <div>
-                    <label htmlFor="store_description" className="block text-sm font-medium text-slate-700">Store description</label>
-                    <textarea id="store_description" name="store_description" rows={4} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" maxLength={1000}>{store?.store_description ?? ""}</textarea>
+                    <label htmlFor="store_description" className="block text-sm font-medium text-[#3E5648]">Store description</label>
+                    <textarea id="store_description" name="store_description" rows={4} className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]" maxLength={1000}>{store?.store_description ?? ""}</textarea>
                   </div>
                 </div>
               </div>
@@ -71,12 +71,12 @@ export default async function SellerStorePage() {
                 <h2 className="text-lg font-semibold text-[#183B27]">Contact information</h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="contact_email" className="block text-sm font-medium text-slate-700">Contact email</label>
-                    <input type="email" id="contact_email" name="contact_email" value={store?.contact_email ?? ""} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" maxLength={200} />
+                    <label htmlFor="contact_email" className="block text-sm font-medium text-[#3E5648]">Contact email</label>
+                    <input type="email" id="contact_email" name="contact_email" value={store?.contact_email ?? ""} className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]" maxLength={200} />
                   </div>
                   <div>
-                    <label htmlFor="contact_phone" className="block text-sm font-medium text-slate-700">Contact phone</label>
-                    <input type="tel" id="contact_phone" name="contact_phone" value={store?.contact_phone ?? ""} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" maxLength={40} />
+                    <label htmlFor="contact_phone" className="block text-sm font-medium text-[#3E5648]">Contact phone</label>
+                    <input type="tel" id="contact_phone" name="contact_phone" value={store?.contact_phone ?? ""} className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]" maxLength={40} />
                   </div>
                 </div>
               </div>
@@ -85,21 +85,21 @@ export default async function SellerStorePage() {
                 <h2 className="text-lg font-semibold text-[#183B27]">Store address</h2>
                 <div className="mt-4 space-y-4">
                   <div>
-                    <label htmlFor="address_line1" className="block text-sm font-medium text-slate-700">Address line 1</label>
-                    <input type="text" id="address_line1" name="address_line1" value={store?.address_line1 ?? ""} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" maxLength={300} />
+                    <label htmlFor="address_line1" className="block text-sm font-medium text-[#3E5648]">Address line 1</label>
+                    <input type="text" id="address_line1" name="address_line1" value={store?.address_line1 ?? ""} className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]" maxLength={300} />
                   </div>
                   <div className="grid gap-4 sm:grid-cols-3">
                     <div>
-                      <label htmlFor="city" className="block text-sm font-medium text-slate-700">City</label>
-                      <input type="text" id="city" name="city" value={store?.city ?? ""} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" maxLength={120} />
+                      <label htmlFor="city" className="block text-sm font-medium text-[#3E5648]">City</label>
+                      <input type="text" id="city" name="city" value={store?.city ?? ""} className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]" maxLength={120} />
                     </div>
                     <div>
-                      <label htmlFor="state_region" className="block text-sm font-medium text-slate-700">State/Region</label>
-                      <input type="text" id="state_region" name="state_region" value={store?.state_region ?? ""} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" maxLength={120} />
+                      <label htmlFor="state_region" className="block text-sm font-medium text-[#3E5648]">State/Region</label>
+                      <input type="text" id="state_region" name="state_region" value={store?.state_region ?? ""} className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]" maxLength={120} />
                     </div>
                     <div>
-                      <label htmlFor="country" className="block text-sm font-medium text-slate-700">Country</label>
-                      <input type="text" id="country" name="country" value={store?.country ?? "Nigeria"} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" maxLength={100} />
+                      <label htmlFor="country" className="block text-sm font-medium text-[#3E5648]">Country</label>
+                      <input type="text" id="country" name="country" value={store?.country ?? "Nigeria"} className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]" maxLength={100} />
                     </div>
                   </div>
                 </div>
@@ -150,7 +150,7 @@ export default async function SellerStorePage() {
 
             <div className="mt-8 rounded-xl border border-[#DCE4D9] bg-[#EEF0E4] p-6">
               <h2 className="text-lg font-semibold text-[#183B27]">Store URL</h2>
-              <p className="mt-2 text-sm text-slate-700">
+              <p className="mt-2 text-sm text-[#3E5648]">
                 Your public store page: <code className="text-emerald-700">{siteOrigin().replace(/^https?:\/\//, "")}/store/{store?.store_name?.toLowerCase().replace(/\s+/g, "-") ?? "your-store"}</code>
               </p>
             </div>

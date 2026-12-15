@@ -95,7 +95,7 @@ async function OrderContent({ order, user }: { order: Awaited<ReturnType<typeof 
                       </span>
                     </div>
                     {so.tracking_reference && (
-                      <p className="text-sm text-slate-600">
+                      <p className="text-sm text-[#53665A]">
                         Tracking: <span className="font-mono">{so.tracking_reference}</span>
                         {so.courier_name ? ` via {so.courier_name}` : ""}
                       </p>
@@ -191,7 +191,7 @@ async function OrderContent({ order, user }: { order: Awaited<ReturnType<typeof 
         <section className="space-y-6">
             <div className="rounded-xl border border-[#DCE4D9] bg-white p-4">
               <h3 className="font-semibold text-[#183B27]">Delivery address</h3>
-              <address className="mt-2 not-italic text-sm text-slate-700">
+              <address className="mt-2 not-italic text-sm text-[#3E5648]">
                 {order.address}
                 <br />
                 {order.city}
@@ -207,7 +207,7 @@ async function OrderContent({ order, user }: { order: Awaited<ReturnType<typeof 
                 <dd className="font-medium">{new Date(order.created_at).toLocaleString()}</dd>
               </div>
               {order.seller_orders?.map((so) => (
-                <div key={so.id} className="border-t border-slate-100 pt-2">
+                <div key={so.id} className="border-t border-[#EEF0E4] pt-2">
                   <dt className="text-[#6A7D70]">Seller order {so.id.slice(0, 8)}</dt>
                   {so.dispatched_at && (
                     <dd className="font-medium text-emerald-700">Dispatched {new Date(so.dispatched_at).toLocaleString()}</dd>

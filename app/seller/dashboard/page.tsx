@@ -39,22 +39,22 @@ export default async function SellerDashboardPage() {
                   <Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Dashboard</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link>
+                  <Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link>
+                  <Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link>
+                  <Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link>
+                  <Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link>
+                  <Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link>
+                  <Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link>
                 </li>
               </ul>
             </div>
@@ -94,7 +94,7 @@ export default async function SellerDashboardPage() {
                   <h2 className="text-lg font-semibold text-[#183B27]">Recent products</h2>
                   <Link href="/seller/products" className="text-sm font-medium text-emerald-700 hover:underline">View all</Link>
                 </div>
-                <div className="divide-y divide-slate-200">
+                <div className="divide-y divide-[#E3E9DC]">
                   {stats.recentProducts.length === 0 ? (
                     <div className="px-6 py-8 text-center text-[#6A7D70]">
                       <p>No products yet.</p>
@@ -107,7 +107,7 @@ export default async function SellerDashboardPage() {
                           {product.image ? (
                             <img src={product.image} alt={product.name} className="size-full object-cover" />
                           ) : (
-                            <div className="size-full flex items-center justify-center text-slate-400">📦</div>
+                            <div className="size-full flex items-center justify-center text-[#91A096]">📦</div>
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -128,7 +128,7 @@ export default async function SellerDashboardPage() {
                   <h2 className="text-lg font-semibold text-[#183B27]">Recent orders</h2>
                   <Link href="/seller/orders" className="text-sm font-medium text-emerald-700 hover:underline">View all</Link>
                 </div>
-                <div className="divide-y divide-slate-200">
+                <div className="divide-y divide-[#E3E9DC]">
                   {stats.recentOrders.length === 0 ? (
                     <div className="px-6 py-8 text-center text-[#6A7D70]">No orders yet.</div>
                   ) : (
@@ -152,9 +152,9 @@ export default async function SellerDashboardPage() {
               <h2 className="text-lg font-semibold text-[#183B27]">Quick actions</h2>
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link href="/seller/products" className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800">Add product</Link>
-                <Link href="/seller/orders" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EEF0E4]">Manage orders</Link>
-                <Link href="/seller/store" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EEF0E4]">Edit store</Link>
-                <Link href="/seller/settings" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EEF0E4]">Settings</Link>
+                <Link href="/seller/orders" className="rounded-lg border border-[#D5DECF] px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EEF0E4]">Manage orders</Link>
+                <Link href="/seller/store" className="rounded-lg border border-[#D5DECF] px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EEF0E4]">Edit store</Link>
+                <Link href="/seller/settings" className="rounded-lg border border-[#D5DECF] px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EEF0E4]">Settings</Link>
               </div>
             </div>
           </div>

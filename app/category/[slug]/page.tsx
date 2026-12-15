@@ -76,8 +76,8 @@ async function CategoryContent({ params, searchParams }: { params: Awaited<Categ
           </div>
 
           {results.products.length === 0 && (
-            <div className="mt-12 rounded-2xl border-2 border-dashed border-slate-300 bg-[#EEF0E4] p-12 text-center">
-              <p className="text-lg font-medium text-slate-700">No products in this category yet</p>
+            <div className="mt-12 rounded-2xl border-2 border-dashed border-[#D5DECF] bg-[#EEF0E4] p-12 text-center">
+              <p className="text-lg font-medium text-[#3E5648]">No products in this category yet</p>
               <p className="mt-2 text-[#6A7D70]">Approved seller products will appear here.</p>
             </div>
           )}
@@ -87,18 +87,18 @@ async function CategoryContent({ params, searchParams }: { params: Awaited<Categ
               {page > 1 && (
                 <Link
                   href={`/category/${slug}?${new URLSearchParams({ sort, page: String(page - 1) }).toString()}`}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
+                  className="rounded-lg border border-[#D5DECF] px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
                 >
                   Previous
                 </Link>
               )}
-              <span className="px-4 text-sm text-slate-600">
+              <span className="px-4 text-sm text-[#53665A]">
                 Page {page} of {totalPages}
               </span>
               {page < totalPages && (
                 <Link
                   href={`/category/${slug}?${new URLSearchParams({ sort, page: String(page + 1) }).toString()}`}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
+                  className="rounded-lg border border-[#D5DECF] px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
                 >
                   Next
                 </Link>

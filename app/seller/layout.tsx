@@ -57,7 +57,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
                 <li role="presentation">
                   <Link
                     href="/seller/dashboard"
-                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800"
+                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800"
                     role="tab"
                   >
                     Dashboard
@@ -66,7 +66,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
                 <li role="presentation">
                   <Link
                     href="/seller/products"
-                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800"
+                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800"
                     role="tab"
                   >
                     Products
@@ -75,7 +75,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
                 <li role="presentation">
                   <Link
                     href="/seller/orders"
-                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800"
+                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800"
                     role="tab"
                   >
                     Orders
@@ -84,7 +84,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
                 <li role="presentation">
                   <Link
                     href="/seller/earnings"
-                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800"
+                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800"
                     role="tab"
                   >
                     Earnings
@@ -93,7 +93,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
                 <li role="presentation">
                   <Link
                     href="/seller/payouts"
-                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800"
+                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800"
                     role="tab"
                   >
                     Payouts
@@ -102,7 +102,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
                 <li role="presentation">
                   <Link
                     href="/seller/store"
-                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800"
+                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800"
                     role="tab"
                   >
                     Store
@@ -111,7 +111,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
                 <li role="presentation">
                   <Link
                     href="/seller/settings"
-                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800"
+                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800"
                     role="tab"
                   >
                     Settings

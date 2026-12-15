@@ -25,14 +25,14 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusColors: Record<string, string> = {
-  awaiting_processing: "bg-slate-100 text-slate-800",
+  awaiting_processing: "bg-[#EEF0E4] text-[#2C4636]",
   processing: "bg-blue-100 text-blue-800",
   ready_for_dispatch: "bg-amber-100 text-amber-800",
   dispatched: "bg-indigo-100 text-indigo-800",
   in_transit: "bg-purple-100 text-purple-800",
   delivered: "bg-emerald-100 text-emerald-800",
   delivery_failed: "bg-red-100 text-red-800",
-  cancelled: "bg-slate-100 text-slate-800",
+  cancelled: "bg-[#EEF0E4] text-[#2C4636]",
   returned: "bg-orange-100 text-orange-800",
 };
 
@@ -95,13 +95,13 @@ export default async function SellerOrderDetailPage({
           <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Seller navigation">
             <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
-                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link></li>
-                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
+                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link></li>
+                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
                 <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Orders</Link></li>
-                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link></li>
-                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link></li>
-                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link></li>
-                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
+                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link></li>
+                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link></li>
+                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link></li>
+                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-[#3E5648] hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
               </ul>
             </div>
           </nav>
@@ -112,7 +112,7 @@ export default async function SellerOrderDetailPage({
                 <h1 className="mt-2 text-2xl font-bold text-[#183B27]">Order {order.order_ref}</h1>
               </div>
               <div className="flex items-center gap-4">
-                <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${statusColors[order.status] ?? "bg-slate-100 text-slate-800"}`}>
+                <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${statusColors[order.status] ?? "bg-[#EEF0E4] text-[#2C4636]"}`}>
                   {statusLabels[order.status] ?? order.status}
                 </span>
               </div>
@@ -122,7 +122,7 @@ export default async function SellerOrderDetailPage({
               <section className="lg:col-span-2 space-y-6">
                 <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
                   <h2 className="text-lg font-semibold text-[#183B27]">Items</h2>
-                  <div className="mt-4 divide-y divide-slate-200">
+                  <div className="mt-4 divide-y divide-[#E3E9DC]">
                     {order.items?.map((item) => (
                       <div key={item.id} className="flex items-center justify-between py-4">
                         <div className="flex items-center gap-3">
@@ -167,8 +167,8 @@ export default async function SellerOrderDetailPage({
                         <input type="hidden" name="action" value={act.action} />
                         {act.action === "dispatch" && (
                           <>
-                            <input type="text" name="courierName" placeholder="Courier name" className="rounded-lg border border-slate-300 px-3 py-2 text-sm mr-2 outline-none" />
-                            <input type="text" name="trackingReference" placeholder="Tracking reference" className="rounded-lg border border-slate-300 px-3 py-2 text-sm mr-2 outline-none" />
+                            <input type="text" name="courierName" placeholder="Courier name" className="rounded-lg border border-[#D5DECF] px-3 py-2 text-sm mr-2 outline-none" />
+                            <input type="text" name="trackingReference" placeholder="Tracking reference" className="rounded-lg border border-[#D5DECF] px-3 py-2 text-sm mr-2 outline-none" />
                           </>
                         )}
                         <button type="submit" className={`text-sm font-medium text-white rounded-lg px-4 py-2 ${act.color}`}>
@@ -184,9 +184,9 @@ export default async function SellerOrderDetailPage({
                   {(order.courier_name || order.tracking_reference) && (
                     <div className="mt-6 rounded-lg bg-[#EEF0E4] p-4 space-y-2">
                       <h3 className="font-medium text-[#183B27]">Tracking info</h3>
-                      {order.courier_name && <p className="text-sm text-slate-700"><strong>Courier:</strong> {order.courier_name}</p>}
-                      {order.tracking_reference && <p className="text-sm text-slate-700"><strong>Tracking:</strong> {order.tracking_reference}</p>}
-                      {order.dispatched_at && <p className="text-sm text-slate-700"><strong>Dispatched:</strong> {new Date(order.dispatched_at).toLocaleString()}</p>}
+                      {order.courier_name && <p className="text-sm text-[#3E5648]"><strong>Courier:</strong> {order.courier_name}</p>}
+                      {order.tracking_reference && <p className="text-sm text-[#3E5648]"><strong>Tracking:</strong> {order.tracking_reference}</p>}
+                      {order.dispatched_at && <p className="text-sm text-[#3E5648]"><strong>Dispatched:</strong> {new Date(order.dispatched_at).toLocaleString()}</p>}
                     </div>
                   )}
 
@@ -225,7 +225,7 @@ export default async function SellerOrderDetailPage({
 
                 <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
                   <h2 className="text-lg font-semibold text-[#183B27]">Customer delivery</h2>
-                  <address className="mt-2 not-italic text-sm text-slate-700 space-y-1">
+                  <address className="mt-2 not-italic text-sm text-[#3E5648] space-y-1">
                     <p>{order.address}</p>
                     <p>{order.city}</p>
                     {order.phone && <p>{order.phone}</p>}

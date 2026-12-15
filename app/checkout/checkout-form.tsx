@@ -55,24 +55,24 @@ export function CheckoutForm({ cart, subtotal, estimatedDelivery, total }: Check
         <p className="mt-2 text-sm text-[#6A7D70]">Select or enter your delivery address.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="recipient" className="block text-sm font-medium text-slate-700">Recipient name</label>
-            <input id="recipient" name="recipient" type="text" required className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label htmlFor="recipient" className="block text-sm font-medium text-[#3E5648]">Recipient name</label>
+            <input id="recipient" name="recipient" type="text" required className="mt-1 w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm" />
           </div>
           <div>
-            <label htmlFor="phone" className="block text-sm font-medium text-slate-700">Phone number</label>
-            <input id="phone" name="phone" type="tel" required className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label htmlFor="phone" className="block text-sm font-medium text-[#3E5648]">Phone number</label>
+            <input id="phone" name="phone" type="tel" required className="mt-1 w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm" />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="address" className="block text-sm font-medium text-slate-700">Street address</label>
-            <input id="address" name="address" type="text" required className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label htmlFor="address" className="block text-sm font-medium text-[#3E5648]">Street address</label>
+            <input id="address" name="address" type="text" required className="mt-1 w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm" />
           </div>
           <div>
-            <label htmlFor="city" className="block text-sm font-medium text-slate-700">City</label>
-            <input id="city" name="city" type="text" required className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label htmlFor="city" className="block text-sm font-medium text-[#3E5648]">City</label>
+            <input id="city" name="city" type="text" required className="mt-1 w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm" />
           </div>
           <div>
-            <label htmlFor="region" className="block text-sm font-medium text-slate-700">State/Region</label>
-            <input id="region" name="region" type="text" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label htmlFor="region" className="block text-sm font-medium text-[#3E5648]">State/Region</label>
+            <input id="region" name="region" type="text" className="mt-1 w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm" />
           </div>
         </div>
       </div>
@@ -81,7 +81,7 @@ export function CheckoutForm({ cart, subtotal, estimatedDelivery, total }: Check
         <h2 className="text-lg font-semibold text-[#183B27]">Payment</h2>
         <p className="mt-2 text-sm text-[#6A7D70]">Adom collects payment centrally. You&apos;ll be redirected to the payment provider.</p>
         <div className="mt-4 space-y-3">
-          <label className="flex items-center gap-3 rounded-lg border border-slate-300 p-4 cursor-pointer hover:bg-[#EEF0E4]">
+          <label className="flex items-center gap-3 rounded-lg border border-[#D5DECF] p-4 cursor-pointer hover:bg-[#EEF0E4]">
             <input type="radio" name="payment" value="paystack" checked={paymentMethod === "paystack"} onChange={() => setPaymentMethod("paystack")} className="h-4 w-4 text-emerald-700" />
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-lg bg-emerald-100 flex items-center justify-center">
@@ -93,7 +93,7 @@ export function CheckoutForm({ cart, subtotal, estimatedDelivery, total }: Check
               </div>
             </div>
           </label>
-          <label className="flex items-center gap-3 rounded-lg border border-slate-300 p-4 cursor-pointer hover:bg-[#EEF0E4]">
+          <label className="flex items-center gap-3 rounded-lg border border-[#D5DECF] p-4 cursor-pointer hover:bg-[#EEF0E4]">
             <input type="radio" name="payment" value="flutterwave" checked={paymentMethod === "flutterwave"} onChange={() => setPaymentMethod("flutterwave")} className="h-4 w-4 text-emerald-700" />
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-lg bg-emerald-100 flex items-center justify-center">

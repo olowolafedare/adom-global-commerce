@@ -27,7 +27,7 @@ export default async function SettingsPage() {
           <section className="mt-8 space-y-6">
             <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
               <h2 className="text-lg font-semibold text-[#183B27]">Profile</h2>
-              <p className="mt-2 text-slate-600">Manage your profile information.</p>
+              <p className="mt-2 text-[#53665A]">Manage your profile information.</p>
               <Link
                 href="/account/profile"
                 className="mt-4 inline-block rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
@@ -38,16 +38,16 @@ export default async function SettingsPage() {
 
             <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
               <h2 className="text-lg font-semibold text-[#183B27]">Security</h2>
-              <p className="mt-2 text-slate-600">You sign in with Google via Xedruo Central Auth.</p>
+              <p className="mt-2 text-[#53665A]">You sign in with Google via Xedruo Central Auth.</p>
               <p className="mt-1 text-sm text-[#6A7D70]">Password and email changes are managed at <a href="https://auth.xedruo.com" target="_blank" rel="noopener noreferrer" className="text-emerald-700 underline">Xedruo Central Auth</a>.</p>
             </div>
 
             <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
               <h2 className="text-lg font-semibold text-[#183B27]">Notifications</h2>
-              <p className="mt-2 text-slate-600">Manage your notification preferences (in-app).</p>
+              <p className="mt-2 text-[#53665A]">Manage your notification preferences (in-app).</p>
               <Link
                 href="/account/notifications"
-                className="mt-4 inline-block rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-[#EEF0E4]"
+                className="mt-4 inline-block rounded-lg border border-[#D5DECF] px-4 py-2 text-sm font-semibold text-[#3E5648] hover:bg-[#EEF0E4]"
               >
                 Notification settings
               </Link>
@@ -55,11 +55,11 @@ export default async function SettingsPage() {
 
             <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
               <h2 className="text-lg font-semibold text-[#183B27]">Privacy</h2>
-              <p className="mt-2 text-slate-600">Request a copy of your data or request deletion.</p>
+              <p className="mt-2 text-[#53665A]">Request a copy of your data or request deletion.</p>
               <div className="mt-4 flex gap-3">
                 <form action="/api/account/privacy" method="POST">
                   <input type="hidden" name="type" value="export" />
-                  <button type="submit" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-[#EEF0E4]">
+                  <button type="submit" className="rounded-lg border border-[#D5DECF] px-4 py-2 text-sm font-semibold text-[#3E5648] hover:bg-[#EEF0E4]">
                     Request data export
                   </button>
                 </form>

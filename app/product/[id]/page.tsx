@@ -108,11 +108,11 @@ async function ProductContent({ product, user }: { product: Awaited<ReturnType<t
               <div className="flex items-baseline gap-4">
                 <span className="text-3xl font-bold text-[#183B27]">{formatPrice(product.price)}</span>
                 {product.oldPrice && (
-                  <span className="text-xl text-slate-400 line-through">{formatPrice(product.oldPrice)}</span>
+                  <span className="text-xl text-[#91A096] line-through">{formatPrice(product.oldPrice)}</span>
                 )}
               </div>
 
-              <p className="text-slate-600">{product.blurb}</p>
+              <p className="text-[#53665A]">{product.blurb}</p>
 
               {product.condition && (
                 <p className="text-sm text-[#6A7D70]">
@@ -153,8 +153,8 @@ async function ProductContent({ product, user }: { product: Awaited<ReturnType<t
 
               {product.returnPolicy && (
                 <details className="group">
-                  <summary className="cursor-pointer font-medium text-slate-700">Return policy</summary>
-                  <p className="mt-2 text-sm text-slate-600">{product.returnPolicy}</p>
+                  <summary className="cursor-pointer font-medium text-[#3E5648]">Return policy</summary>
+                  <p className="mt-2 text-sm text-[#53665A]">{product.returnPolicy}</p>
                 </details>
               )}
             </section>
@@ -177,7 +177,7 @@ function AddToCartButton({ product }: { product: { id: string; name: string; pri
       <button
         type="submit"
         disabled={product.stock <= 0}
-        className="w-full sm:w-auto rounded-xl bg-emerald-700 px-8 py-4 text-lg font-bold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+        className="w-full sm:w-auto rounded-xl bg-emerald-700 px-8 py-4 text-lg font-bold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-[#D5DECF]"
       >
         {product.stock > 0 ? `Add to cart — ${formatPrice(product.price)}` : "Out of stock"}
       </button>

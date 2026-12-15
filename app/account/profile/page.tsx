@@ -36,28 +36,28 @@ export default async function ProfilePage() {
               <h2 className="text-lg font-semibold text-[#183B27]">Personal Information</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-slate-700">Full name</label>
+                  <label htmlFor="name" className="block text-sm font-medium text-[#3E5648]">Full name</label>
                   <input
                     id="name"
                     name="name"
                     type="text"
                     defaultValue={profile?.name ?? ""}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label htmlFor="phone" className="block text-sm font-medium text-slate-700">Phone number</label>
+                  <label htmlFor="phone" className="block text-sm font-medium text-[#3E5648]">Phone number</label>
                   <input
                     id="phone"
                     name="phone"
                     type="tel"
                     defaultValue={profile?.phone ?? ""}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm"
                   />
                 </div>
               </div>
               <div className="mt-4">
-                <label htmlFor="email" className="block text-sm font-medium text-slate-700">Email (managed by Central Auth)</label>
+                <label htmlFor="email" className="block text-sm font-medium text-[#3E5648]">Email (managed by Central Auth)</label>
                 <input
                   id="email"
                   type="email"
@@ -73,58 +73,58 @@ export default async function ProfilePage() {
               <h2 className="text-lg font-semibold text-[#183B27]">Default Delivery Address</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="recipient" className="block text-sm font-medium text-slate-700">Recipient name</label>
+                  <label htmlFor="recipient" className="block text-sm font-medium text-[#3E5648]">Recipient name</label>
                   <input
                     id="recipient"
                     name="recipient"
                     type="text"
                     defaultValue={profile?.recipient ?? ""}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label htmlFor="addressPhone" className="block text-sm font-medium text-slate-700">Phone</label>
+                  <label htmlFor="addressPhone" className="block text-sm font-medium text-[#3E5648]">Phone</label>
                   <input
                     id="addressPhone"
                     name="addressPhone"
                     type="tel"
                     defaultValue={profile?.phone ?? ""}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor="address" className="block text-sm font-medium text-slate-700">Street address</label>
+                  <label htmlFor="address" className="block text-sm font-medium text-[#3E5648]">Street address</label>
                   <input
                     id="address"
                     name="address"
                     type="text"
                     defaultValue={profile?.address ?? ""}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label htmlFor="city" className="block text-sm font-medium text-slate-700">City</label>
+                  <label htmlFor="city" className="block text-sm font-medium text-[#3E5648]">City</label>
                   <input
                     id="city"
                     name="city"
                     type="text"
                     defaultValue={profile?.city ?? ""}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label htmlFor="region" className="block text-sm font-medium text-slate-700">State/Region</label>
+                  <label htmlFor="region" className="block text-sm font-medium text-[#3E5648]">State/Region</label>
                   <input
                     id="region"
                     name="region"
                     type="text"
                     defaultValue={profile?.region ?? ""}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label htmlFor="countryCode" className="block text-sm font-medium text-slate-700">Country</label>
-                  <select id="countryCode" name="countryCode" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                  <label htmlFor="countryCode" className="block text-sm font-medium text-[#3E5648]">Country</label>
+                  <select id="countryCode" name="countryCode" className="mt-1 w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm">
                     <option value="NG" selected>Nigeria</option>
                     <option value="GH">Ghana</option>
                     <option value="KE">Kenya</option>
@@ -138,7 +138,7 @@ export default async function ProfilePage() {
               <button type="submit" className="flex-1 rounded-xl bg-emerald-700 px-5 py-3 text-base font-bold text-white hover:bg-emerald-800">
                 Save changes
               </button>
-              <Link href="/account" className="flex-1 inline-flex items-center justify-center rounded-xl border border-slate-300 px-5 py-3 text-base font-semibold text-slate-700 hover:bg-[#EEF0E4]">
+              <Link href="/account" className="flex-1 inline-flex items-center justify-center rounded-xl border border-[#D5DECF] px-5 py-3 text-base font-semibold text-[#3E5648] hover:bg-[#EEF0E4]">
                 Cancel
               </Link>
             </div>

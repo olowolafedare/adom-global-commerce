@@ -53,13 +53,13 @@ export function ProductsFilter({ status, q }: ProductsFilterProps) {
         name="q"
         defaultValue={q}
         placeholder="Search products, sellers, categories..."
-        className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 w-64"
+        className="rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857] w-64"
       />
       <select
         name="status"
         defaultValue={status ?? "all"}
         onChange={(e) => handleFilter(e.target.value, q)}
-        className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+        className="rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
       >
         {statusOptions.map((opt) => (
           <option key={opt.value} value={opt.value}>

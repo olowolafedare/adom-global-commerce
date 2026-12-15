@@ -52,12 +52,12 @@ export default async function SellerRegisterPage() {
                     Choose the type that matches how you operate.
                   </p>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    <label className="relative flex cursor-pointer items-center justify-center rounded-lg border-2 border-[#DCE4D9] p-4 text-center transition-colors has-[:checked]:border-emerald-600 has-[:checked]:bg-[#EAF2E8]">
+                    <label className="relative flex cursor-pointer items-center justify-center rounded-lg border-2 border-[#DCE4D9] p-4 text-center transition-colors has-[:checked]:border-[#047857] has-[:checked]:bg-[#EAF2E8]">
                       <input type="radio" name="sellerTypeRadio" value="individual" checked className="sr-only" />
                       <span className="font-medium text-[#183B27]">Individual</span>
                       <p className="mt-1 text-sm text-[#6A7D70]">Selling as yourself</p>
                     </label>
-                    <label className="relative flex cursor-pointer items-center justify-center rounded-lg border-2 border-[#DCE4D9] p-4 text-center transition-colors has-[:checked]:border-emerald-600 has-[:checked]:bg-[#EAF2E8]">
+                    <label className="relative flex cursor-pointer items-center justify-center rounded-lg border-2 border-[#DCE4D9] p-4 text-center transition-colors has-[:checked]:border-[#047857] has-[:checked]:bg-[#EAF2E8]">
                       <input type="radio" name="sellerTypeRadio" value="business" className="sr-only" />
                       <span className="font-medium text-[#183B27]">Business</span>
                       <p className="mt-1 text-sm text-[#6A7D70]">Registered company</p>
@@ -70,7 +70,7 @@ export default async function SellerRegisterPage() {
                   <p className="mt-1 text-sm text-[#6A7D70]">Your legal name will be used for verification and payouts.</p>
                   <div className="mt-4 space-y-4">
                     <div>
-                      <label htmlFor="legalName" className="block text-sm font-medium text-slate-700">
+                      <label htmlFor="legalName" className="block text-sm font-medium text-[#3E5648]">
                         Full legal name <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -78,7 +78,7 @@ export default async function SellerRegisterPage() {
                         id="legalName"
                         name="legalName"
                         required
-                        className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                        className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
                         maxLength={160}
                       />
                     </div>
@@ -89,7 +89,7 @@ export default async function SellerRegisterPage() {
                   <h2 className="text-lg font-semibold text-[#183B27]">Business details</h2>
                   <p className="mt-1 text-sm text-[#6A7D70]">Registered company information for verification and payouts.</p>
                   <div>
-                    <label htmlFor="businessLegalName" className="block text-sm font-medium text-slate-700">
+                    <label htmlFor="businessLegalName" className="block text-sm font-medium text-[#3E5648]">
                       Registered business name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -97,12 +97,12 @@ export default async function SellerRegisterPage() {
                       id="businessLegalName"
                       name="legalName"
                       required
-                      className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                      className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
                       maxLength={160}
                     />
                   </div>
                   <div>
-                    <label htmlFor="businessRegistrationNumber" className="block text-sm font-medium text-slate-700">
+                    <label htmlFor="businessRegistrationNumber" className="block text-sm font-medium text-[#3E5648]">
                       Business registration number (CAC/RC) <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -110,12 +110,12 @@ export default async function SellerRegisterPage() {
                       id="businessRegistrationNumber"
                       name="businessRegistrationNumber"
                       required
-                      className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                      className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
                       maxLength={80}
                     />
                   </div>
                   <div>
-                    <label htmlFor="authorizedRepresentative" className="block text-sm font-medium text-slate-700">
+                    <label htmlFor="authorizedRepresentative" className="block text-sm font-medium text-[#3E5648]">
                       Authorized representative <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -123,7 +123,7 @@ export default async function SellerRegisterPage() {
                       id="authorizedRepresentative"
                       name="authorizedRepresentative"
                       required
-                      className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                      className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
                       maxLength={160}
                     />
                   </div>
@@ -133,7 +133,7 @@ export default async function SellerRegisterPage() {
                   <h2 className="text-lg font-semibold text-[#183B27]">Store details</h2>
                   <p className="mt-1 text-sm text-[#6A7D70]">How customers will see your store.</p>
                   <div>
-                    <label htmlFor="storeName" className="block text-sm font-medium text-slate-700">
+                    <label htmlFor="storeName" className="block text-sm font-medium text-[#3E5648]">
                       Store name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -141,19 +141,19 @@ export default async function SellerRegisterPage() {
                       id="storeName"
                       name="storeName"
                       required
-                      className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                      className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
                       maxLength={120}
                     />
                   </div>
                   <div>
-                    <label htmlFor="storeDescription" className="block text-sm font-medium text-slate-700">
+                    <label htmlFor="storeDescription" className="block text-sm font-medium text-[#3E5648]">
                       Store description
                     </label>
                     <textarea
                       id="storeDescription"
                       name="storeDescription"
                       rows={3}
-                      className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                      className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
                       maxLength={1000}
                     ></textarea>
                   </div>
@@ -163,64 +163,64 @@ export default async function SellerRegisterPage() {
                   <h2 className="text-lg font-semibold text-[#183B27]">Contact & location</h2>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="contactEmail" className="block text-sm font-medium text-slate-700">
+                      <label htmlFor="contactEmail" className="block text-sm font-medium text-[#3E5648]">
                         Contact email
                       </label>
                       <input
                         type="email"
                         id="contactEmail"
                         name="contactEmail"
-                        className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                        className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
                         maxLength={200}
                       />
                     </div>
                     <div>
-                      <label htmlFor="contactPhone" className="block text-sm font-medium text-slate-700">
+                      <label htmlFor="contactPhone" className="block text-sm font-medium text-[#3E5648]">
                         Contact phone
                       </label>
                       <input
                         type="tel"
                         id="contactPhone"
                         name="contactPhone"
-                        className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                        className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
                         maxLength={40}
                       />
                     </div>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-3">
                     <div>
-                      <label htmlFor="addressLine1" className="block text-sm font-medium text-slate-700">
+                      <label htmlFor="addressLine1" className="block text-sm font-medium text-[#3E5648]">
                         Address
                       </label>
                       <input
                         type="text"
                         id="addressLine1"
                         name="addressLine1"
-                        className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                        className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
                         maxLength={300}
                       />
                     </div>
                     <div>
-                      <label htmlFor="city" className="block text-sm font-medium text-slate-700">
+                      <label htmlFor="city" className="block text-sm font-medium text-[#3E5648]">
                         City
                       </label>
                       <input
                         type="text"
                         id="city"
                         name="city"
-                        className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                        className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
                         maxLength={120}
                       />
                     </div>
                     <div>
-                      <label htmlFor="stateRegion" className="block text-sm font-medium text-slate-700">
+                      <label htmlFor="stateRegion" className="block text-sm font-medium text-[#3E5648]">
                         State/Region
                       </label>
                       <input
                         type="text"
                         id="stateRegion"
                         name="stateRegion"
-                        className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                        className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
                         maxLength={120}
                       />
                     </div>
@@ -233,7 +233,7 @@ export default async function SellerRegisterPage() {
                     Where we send your earnings. You can update this later in Settings.
                   </p>
                   <div>
-                    <label htmlFor="payoutBeneficiaryName" className="block text-sm font-medium text-slate-700">
+                    <label htmlFor="payoutBeneficiaryName" className="block text-sm font-medium text-[#3E5648]">
                       Account holder name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -241,13 +241,13 @@ export default async function SellerRegisterPage() {
                       id="payoutBeneficiaryName"
                       name="payoutBeneficiaryName"
                       required
-                      className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                      className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
                       maxLength={160}
                     />
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="payoutAccountNumber" className="block text-sm font-medium text-slate-700">
+                      <label htmlFor="payoutAccountNumber" className="block text-sm font-medium text-[#3E5648]">
                         Account number <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -255,12 +255,12 @@ export default async function SellerRegisterPage() {
                         id="payoutAccountNumber"
                         name="payoutAccountNumber"
                         required
-                        className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                        className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
                         maxLength={40}
                       />
                     </div>
                     <div>
-                      <label htmlFor="payoutBankName" className="block text-sm font-medium text-slate-700">
+                      <label htmlFor="payoutBankName" className="block text-sm font-medium text-[#3E5648]">
                         Bank name <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -268,7 +268,7 @@ export default async function SellerRegisterPage() {
                         id="payoutBankName"
                         name="payoutBankName"
                         required
-                        className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                        className="mt-1 block w-full rounded-lg border border-[#D5DECF] px-3 py-2 text-sm outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
                         maxLength={120}
                       />
                     </div>
@@ -281,9 +281,9 @@ export default async function SellerRegisterPage() {
                       type="checkbox"
                       name="termsAccepted"
                       required
-                      className="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                      className="mt-1 h-4 w-4 rounded border-[#D5DECF] text-[#047857] focus:ring-emerald-500"
                     />
-                    <div className="text-sm text-slate-700">
+                    <div className="text-sm text-[#3E5648]">
                       I agree to the
                       <a href="/seller/terms" className="text-emerald-700 underline">Seller Agreement</a>
                       and
