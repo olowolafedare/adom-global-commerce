@@ -10,3 +10,9 @@ export function isPublicProduct(product) {
   const searchableText = `${String(product.name ?? "")} ${String(product.blurb ?? "")}`;
   return !TEST_PRODUCT_MARKER.test(searchableText);
 }
+
+export const PUBLIC_PRODUCT_SQL_FILTER = `
+  lower(coalesce(p.name, '') || ' ' || coalesce(p.blurb, '')) not like '%test product%'
+  and lower(coalesce(p.name, '') || ' ' || coalesce(p.blurb, '')) not like '%don''t purchase%'
+  and lower(coalesce(p.name, '') || ' ' || coalesce(p.blurb, '')) not like '%do not purchase%'
+`;
