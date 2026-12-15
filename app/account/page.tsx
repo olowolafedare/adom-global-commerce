@@ -8,7 +8,7 @@ import { query } from "../lib/db";
 
 export const dynamic = "force-dynamic";
 
-export async function metadata() {
+export async function generateMetadata() {
   return { title: "My Account" };
 }
 

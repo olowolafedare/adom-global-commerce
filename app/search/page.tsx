@@ -12,7 +12,7 @@ interface SearchPageProps {
   searchParams: Promise<{ q?: string; category?: string; min?: string; max?: string; sort?: string; page?: string }>;
 }
 
-export async function metadata({ searchParams }: SearchPageProps) {
+export async function generateMetadata({ searchParams }: SearchPageProps) {
   const { q, category } = await searchParams;
   return {
     title: q ? `Search results for "${q}"` : category ? `Category: ${category}` : "Search products",

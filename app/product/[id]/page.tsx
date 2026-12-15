@@ -15,7 +15,7 @@ interface ProductPageProps {
   params: Promise<{ id: string }>;
 }
 
-export async function metadata({ params }: ProductPageProps) {
+export async function generateMetadata({ params }: ProductPageProps) {
   const { id } = await params;
   const product = await getPublicProduct(id);
   if (!product) return { title: "Product not found" };

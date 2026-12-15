@@ -13,7 +13,7 @@ interface CategoryPageProps {
   searchParams: Promise<{ sort?: string; page?: string }>;
 }
 
-export async function metadata({ params }: CategoryPageProps) {
+export async function generateMetadata({ params }: CategoryPageProps) {
   const { slug } = await params;
   const categories = await listCategories().catch(() => []);
   const category = categories.find((c) => c.slug === slug);

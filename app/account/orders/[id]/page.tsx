@@ -12,7 +12,7 @@ interface OrderPageProps {
   params: Promise<{ id: string }>;
 }
 
-export async function metadata({ params }: OrderPageProps) {
+export async function generateMetadata({ params }: OrderPageProps) {
   const { id } = await params;
   return { title: `Order ${id}` };
 }

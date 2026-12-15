@@ -1762,3 +1762,21 @@ FAM | META SEQ | SST SEQ         | RANGE
     |          | 00000812 00000813 00000816 00000831 00000839 00000847 00000850 00000853 SST DELETED
     |          | 00000848 00000854 META DELETED
     |          | 00000814 00000821 00000835 00000845 00000857 META DELETED
+Time 2026-12-15T14:08:41.807729Z
+Commit 00000869 732 keys in 25ms 315µs 200ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000867 | 00000866 SST    |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (0 MiB, fresh, 38 bytes, 1 entries, 0 tombstones)
+  1 | 00000868 | 00000865 SST    | [==================================================================================================] | 006dbb8cfd884a38-fff1573198918f4a (0 MiB, fresh, 467544 bytes, 551 entries, 0 tombstones)
+  2 | 00000869 | 00000864 SST    | [==================================================================================================] | 0121553efd341eed-fff1573198918f4a (0 MiB, fresh, 295419 bytes, 180 entries, 0 tombstones)
+  0 | 00000871 | Compaction:
+  0 | 00000871 | MERGE (1 keys):
+  0 | 00000871 | 00000858 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000871 | 00000866 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000871 | 00000870 OUTPUT |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (compacted)
+Time 2026-12-15T14:08:41.9293348Z
+Commit 00000872 1 keys in 24ms 524µs 200ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000871 | 00000870 SST    |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (0 MiB, compacted, 38 bytes, 1 entries, 0 tombstones)
+  0 | 00000871 | 00000858 00000866 OBSOLETE SST
+    |          | 00000858 00000866 SST DELETED
+    |          | 00000859 00000867 META DELETED
