@@ -4,6 +4,8 @@ import { SiteHeader } from "../../components/SiteHeader";
 import { SellerRegisterForm } from "./SellerRegisterForm";
 import { query } from "../../lib/db";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Register as a Seller",
   description: "Join Adom Global Commerce as a seller. Open a store, list products, and reach customers across Nigeria.",
