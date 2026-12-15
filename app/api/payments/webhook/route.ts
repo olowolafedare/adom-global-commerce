@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { query, transaction } from "@/lib/db";
+import { transaction } from "@/lib/db";
 import { buildEntitlementConfirmedEntry, buildReversalEntry } from "@/lib/marketplace/ledger";
 
 const WEBHOOK_SECRET = process.env.PAYMENT_WEBHOOK_SECRET;

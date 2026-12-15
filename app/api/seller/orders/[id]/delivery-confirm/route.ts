@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { query, transaction } from "@/lib/db";
-import { buildEntitlementConfirmedEntry } from "@/lib/marketplace/ledger";
 
 export async function POST(
   req: NextRequest,

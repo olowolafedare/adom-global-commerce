@@ -93,14 +93,6 @@ export async function POST(
         );
       }
 
-      const allConfirmed = await tx.query<{ count: string }>(
-        `select count(*)::text as count
-         from seller_orders so
-         left join delivery_confirmations dc on dc.seller_order_id = so.id and dc.is_customer_confirmation = true
-         where so.order_id = $1 and so.status = 'delivered' and dc.id is not null`,
-        [orderId]
-      );
-
       const pendingCount = await tx.query<{ count: string }>(
         `select count(*)::text as count
          from seller_orders so
