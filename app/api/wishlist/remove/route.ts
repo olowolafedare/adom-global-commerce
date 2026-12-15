@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     }
     await removeFromWishlist(user.id, productId);
     return NextResponse.redirect(new URL("/account/wishlist", req.url));
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to remove from wishlist" }, { status: 500 });
   }
 }

@@ -1058,3 +1058,20 @@ FAM | META SEQ | SST SEQ         | RANGE
   3 | 00000558 | 00000553 SST    | [==================================================================================================] | 0000b6af2b22d70a-ffffd1f1fc5d746d (0 MiB, fresh, 378208 bytes, 28981 entries, 14358 tombstones)
   1 | 00000559 | 00000555 SST    | [==================================================================================================] | 0000821cb9928247-fffdbf7d578e72a9 (7 MiB, fresh, 7544185 bytes, 61063 entries, 14358 tombstones)
   2 | 00000560 | 00000554 SST    | [==================================================================================================] | 0000821cb9928247-fffccbe9625d2d11 (8 MiB, fresh, 9065764 bytes, 38763 entries, 14358 tombstones)
+Time 2026-12-15T13:17:23.3921988Z
+Commit 00000564 2661 keys in 13ms 7µs
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000563 | 00000562 SST    |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (0 MiB, fresh, 38 bytes, 1 entries, 0 tombstones)
+  1 | 00000564 | 00000561 SST    | [==================================================================================================] | 0023ae4b2e554313-fff885a51a8f62c5 (0 MiB, fresh, 790102 bytes, 2660 entries, 0 tombstones)
+  0 | 00000566 | Compaction:
+  0 | 00000566 | MERGE (1 keys):
+  0 | 00000566 | 00000556 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000566 | 00000562 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000566 | 00000565 OUTPUT |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (compacted)
+Time 2026-12-15T13:17:23.9545736Z
+Commit 00000567 1 keys in 14ms 226µs 900ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000566 | 00000565 SST    |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (0 MiB, compacted, 38 bytes, 1 entries, 0 tombstones)
+  0 | 00000566 | 00000556 00000562 OBSOLETE SST
+    |          | 00000556 00000562 SST DELETED
+    |          | 00000557 00000563 META DELETED

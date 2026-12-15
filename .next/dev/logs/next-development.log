@@ -128,3 +128,5 @@
 {"timestamp":"00:57:03.467","source":"Server","level":"LOG","message":"✓ Compiled in 2ms"}
 {"timestamp":"00:57:17.622","source":"Server","level":"LOG","message":"✓ Compiled in 4.9s"}
 {"timestamp":"00:57:29.425","source":"Server","level":"LOG","message":"✓ Compiled in 2.3s"}
+{"timestamp":"00:57:59.727","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:59:55.944","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}

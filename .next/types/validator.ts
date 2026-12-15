@@ -727,10 +727,30 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/api/wishlist/add/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/wishlist/add">> = Specific
+  const handler = {} as typeof import("../../app/api/wishlist/add/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/api/wishlist/remove/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/wishlist/remove">> = Specific
   const handler = {} as typeof import("../../app/api/wishlist/remove/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/api/wishlist/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/wishlist">> = Specific
+  const handler = {} as typeof import("../../app/api/wishlist/route.js")
   type __Check = __IsExpected<typeof handler>
   
   // @ts-ignore
