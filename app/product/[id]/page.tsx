@@ -5,6 +5,8 @@ import { getPublicProduct, listCategories } from "@/lib/catalog";
 import { ProductArt } from "@/components/ProductArt";
 import { SiteHeader } from "@/components/SiteHeader";
 import { query } from "@/lib/db";
+import { generateProductSchema, generateBreadcrumbSchema } from "@/lib/structured-data";
+import { JsonLd } from "@/components/JsonLd";
 
 export const dynamic = "force-dynamic";
 
