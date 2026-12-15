@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import type { SessionUser } from "../lib/auth";
 import { CartBadge } from "./CartBadge";
 import { HeaderAuth } from "./HeaderAuth";
+import { AdomMark } from "./primitives";
 
 export async function SiteHeader({
   user,
@@ -15,38 +16,29 @@ export async function SiteHeader({
   categories: { slug: string; name: string }[];
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6">
-        <Link href="/" className="flex items-center gap-2" aria-label="Adom Global Commerce home">
-          <span className="grid size-9 place-items-center rounded-xl bg-emerald-700 text-lg font-black text-white">
-            A
-          </span>
-          <span className="hidden leading-tight sm:block">
-            <span className="block text-base font-extrabold tracking-tight text-slate-900">
-              Adom
-            </span>
-            <span className="block text-[11px] font-medium uppercase tracking-wide text-slate-500">
-              Global Commerce
-            </span>
-          </span>
+    <header className="sticky top-0 z-30 border-b border-[#DCE4D9] bg-[#F8FAFC]/95 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 py-3 sm:gap-6 sm:px-8">
+        <Link href="/" className="shrink-0" aria-label="Adom Global Commerce home">
+          <AdomMark tone="dark" />
         </Link>
 
         <form
           action="/search"
           method="get"
-          className="flex flex-1 items-center overflow-hidden rounded-xl border border-slate-300 focus-within:border-emerald-600"
+          className="flex flex-1 items-center gap-1 rounded-full border border-[#DCE4D9] bg-white p-1 pl-4 transition focus-within:border-[#047857] focus-within:ring-2 focus-within:ring-[#047857]/10"
           role="search"
         >
+          <Search className="size-4 shrink-0 text-[#6A7D70]" aria-hidden="true" />
           <input
             name="q"
             type="search"
             placeholder="Search products, brands and stores…"
-            className="w-full px-3 py-2.5 text-sm outline-none"
+            className="min-w-0 flex-1 bg-transparent px-2 py-2 text-sm outline-none placeholder:text-[#829087]"
             aria-label="Search products"
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1 bg-emerald-700 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#047857] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#065F46]"
           >
             <Search className="size-4" aria-hidden="true" />
             <span className="hidden md:inline">Search</span>
@@ -63,10 +55,10 @@ export async function SiteHeader({
       </div>
 
       {categories.length ? (
-        <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 pb-2 sm:px-6" aria-label="Categories">
+        <nav className="mx-auto flex max-w-[1240px] gap-1 overflow-x-auto px-4 pb-2.5 sm:px-8" aria-label="Categories">
           <Link
             href="/search"
-            className="whitespace-nowrap rounded-full px-3 py-1 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+            className="whitespace-nowrap rounded-full px-3 py-1 text-sm font-medium text-[#53665A] transition hover:bg-[#EAF2E8] hover:text-[#065F46]"
           >
             All products
           </Link>
@@ -74,14 +66,14 @@ export async function SiteHeader({
             <Link
               key={category.slug}
               href={`/category/${category.slug}`}
-              className="whitespace-nowrap rounded-full px-3 py-1 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+              className="whitespace-nowrap rounded-full px-3 py-1 text-sm font-medium text-[#53665A] transition hover:bg-[#EAF2E8] hover:text-[#065F46]"
             >
               {category.name}
             </Link>
           ))}
           <Link
-            href="/sell"
-            className="whitespace-nowrap rounded-full px-3 py-1 text-sm font-medium text-emerald-800 hover:bg-emerald-50"
+            href="/seller/register"
+            className="whitespace-nowrap rounded-full bg-[#EAF2E8] px-3 py-1 text-sm font-semibold text-[#065F46] transition hover:bg-[#047857] hover:text-white"
           >
             Sell on Adom
           </Link>
