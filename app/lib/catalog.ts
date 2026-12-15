@@ -1,6 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { mapProduct } from "../../packages/database/client/index.mjs";
 import { query } from "./db";
+import { formatPrice } from "./format";
+
+export { formatPrice };
 
 export interface Product {
   id: string;
@@ -161,10 +164,4 @@ export async function searchProducts(params: {
   return { products: rows.map(toProduct), total: countRows[0]?.total ?? 0 };
 }
 
-export function formatPrice(value: number): string {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: value % 1 === 0 ? 0 : 2,
-  }).format(value);
-}
+

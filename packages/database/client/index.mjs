@@ -15,6 +15,8 @@ export class HttpError extends Error {
 
 let pool;
 let poolUrl;
+let workerPool;
+let workerPoolUrl;
 
 const CONNECT_TIMEOUT_MS = 10000;
 const QUERY_TIMEOUT_MS = 15000;
@@ -66,68 +68,55 @@ export function sql(env) {
   }
 
   if (requestScoped) {
-    const client = new Client({
-      connectionString,
-      connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
-      query_timeout: QUERY_TIMEOUT_MS,
-      statement_timeout: QUERY_TIMEOUT_MS,
-    });
-    let connected;
-    let ended = false;
-    const endClient = () => {
-      if (ended) return;
-      ended = true;
-      try {
-        void client.end().catch(() => {});
-      } catch {
-        /* Client already closed */
-      }
-    };
-    const connect = () =>
-      (connected ??= withTimeout(client.connect(), CONNECT_TIMEOUT_MS, "Database connect").catch(
-        (error) => {
-          endClient();
-          throw error;
-        },
-      ));
-    const queryOnClient = async (queryable, text, values = []) => {
-      try {
-        return (await withTimeout(queryable.query(text, values), QUERY_TIMEOUT_MS, "Database query")).rows;
-      } catch (error) {
-        endClient();
-        throw error;
-      }
-    };
-    const orm = drizzle(client, { schema });
+    // Cloudflare Workers + Hyperdrive: reuse ONE pg Pool per isolate.
+    // The previous per-request pg.Client paid a full TCP/TLS/auth handshake
+    // for every single query (a page load issues ~8), and tearing the
+    // client down in `close()` raced in-flight queries, producing
+    // "This socket has been closed" unhandled rejections and ~15s pages.
+    // A pooled client lets Hyperdrive keep its warm connections, and pg
+    // evicts dead sockets from the pool itself on error.
+    if (!workerPool || workerPoolUrl !== connectionString) {
+      if (workerPool) void workerPool.end().catch(() => {});
+      workerPool = new Pool({
+        connectionString,
+        max: 5,
+        idleTimeoutMillis: 30_000,
+        connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
+        query_timeout: QUERY_TIMEOUT_MS,
+        statement_timeout: QUERY_TIMEOUT_MS,
+      });
+      workerPool.on("error", () => {
+        // Idle pooled clients can be dropped by Hyperdrive between
+        // requests; swallow pool-level errors so a stale socket cannot
+        // crash the isolate with an unhandledRejection.
+      });
+      workerPoolUrl = connectionString;
+    }
+    const activePool = workerPool;
     return {
-      orm,
-      query: async (text, values = []) => {
-        await connect();
-        return queryOnClient(client, text, values);
-      },
+      orm: drizzle(activePool, { schema }),
+      query: async (text, values = []) => (await activePool.query(text, values)).rows,
       transaction: async (operation) => {
-        await connect();
-        await queryOnClient(client, "BEGIN");
+        const client = await activePool.connect();
         try {
+          await client.query("BEGIN");
           const txOrm = drizzle(client, { schema });
           const result = await operation({
             orm: txOrm,
-            query: (text, values = []) => queryOnClient(client, text, values),
+            query: async (text, values = []) => (await client.query(text, values)).rows,
           });
-          await queryOnClient(client, "COMMIT");
+          await client.query("COMMIT");
           return result;
         } catch (error) {
-          try {
-            await queryOnClient(client, "ROLLBACK");
-          } catch {
-            endClient();
-          }
+          await client.query("ROLLBACK").catch(() => {});
           throw error;
+        } finally {
+          client.release();
         }
       },
-      close: async () => {
-        endClient();
-      },
+      // Pool is isolate-scoped and reused across requests; never end it
+      // per-request (that was the socket-closed race).
+      close: async () => {},
     };
   }
 

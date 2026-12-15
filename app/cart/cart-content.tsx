@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Plus, Minus, ShoppingBag, Truck } from "lucide-react";
 
 import { readCart, writeCart, CART_EVENT, syncCartToServer, type CartLine } from "@/lib/cart";
-import { formatPrice } from "@/lib/catalog";
+import { formatPrice } from "@/lib/format";
 
 interface CartContentProps {
   cart: (CartLine & { name: string; price: number; seller?: string; stock: number; image: string | null })[];

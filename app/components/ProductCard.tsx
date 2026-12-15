@@ -4,7 +4,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { Truck } from "lucide-react";
 
-import { formatPrice, type Product } from "../lib/catalog";
+import { formatPrice } from "../lib/format";
+import type { Product } from "../lib/catalog";
 import { AddToCartButton } from "./AddToCartButton";
 import { ProductArt } from "./ProductArt";
 import { StarRating, softEase } from "./primitives";

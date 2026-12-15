@@ -156,3 +156,16 @@
 {"timestamp":"01:08:57.696","source":"Server","level":"ERROR","message":"[browser] \"\\u001b[31mUncaught Error: Connection terminated unexpectedly\\u001b[39m\""}
 {"timestamp":"01:09:13.221","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
 {"timestamp":"01:22:00.901","source":"Server","level":"LOG","message":"✓ Compiled in 729ms"}
+{"timestamp":"01:33:33.684","source":"Server","level":"ERROR","message":"⨯ TypeError: Cannot read properties of undefined (reading '$$typeof')"}
+{"timestamp":"01:33:33.765","source":"Server","level":"ERROR","message":"⨯ Error: connect ECONNREFUSED 127.0.0.1:59306"}
+{"timestamp":"01:33:34.246","source":"Server","level":"ERROR","message":"⨯ TypeError: Cannot read properties of undefined (reading '$$typeof')"}
+{"timestamp":"01:36:27.092","source":"Server","level":"ERROR","message":"⨯ TypeError: Cannot read properties of undefined (reading '$$typeof')"}
+{"timestamp":"01:36:27.316","source":"Server","level":"ERROR","message":"⨯ Error: connect ECONNREFUSED 127.0.0.1:59306"}
+{"timestamp":"01:36:27.626","source":"Server","level":"ERROR","message":"⨯ TypeError: Cannot read properties of undefined (reading '$$typeof')"}
+{"timestamp":"01:36:27.770","source":"Server","level":"ERROR","message":"⨯ Error: connect ECONNREFUSED 127.0.0.1:59306"}
+{"timestamp":"01:37:27.559","source":"Server","level":"LOG","message":"✓ Compiled in 647ms"}
+{"timestamp":"01:37:36.943","source":"Server","level":"LOG","message":"✓ Compiled in 2s"}
+{"timestamp":"01:37:46.410","source":"Server","level":"LOG","message":"✓ Compiled in 2.5s"}
+{"timestamp":"01:38:19.533","source":"Server","level":"LOG","message":"✓ Compiled in 765ms"}
+{"timestamp":"01:38:28.079","source":"Server","level":"LOG","message":"✓ Compiled in 3.3s"}
+{"timestamp":"01:38:39.849","source":"Server","level":"LOG","message":"✓ Compiled in 2.9s"}
