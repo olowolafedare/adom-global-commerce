@@ -1,4 +1,6 @@
 import { Metadata } from "next";
+import { generateOrganizationSchema, generateWebSiteSchema } from "@/lib/structured-data";
+import { JsonLd } from "@/components/JsonLd";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -45,4 +47,16 @@ export async function generateMetadata(): Promise<Metadata> {
       google: "google-site-verification-code",
     },
   };
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <JsonLd data={generateOrganizationSchema()} />
+        <JsonLd data={generateWebSiteSchema()} />
+      </head>
+      <body className="min-h-screen bg-slate-50">{children}</body>
+    </html>
+  );
 }
