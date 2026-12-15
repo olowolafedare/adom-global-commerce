@@ -32,7 +32,7 @@ export function HeaderAuth({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+        className="inline-flex items-center gap-2 rounded-full border border-[#DCE4D9] bg-white px-3.5 py-2 text-sm font-semibold text-[#183B27] transition hover:border-[#065F46]/40 hover:bg-[#EAF2E8]"
         aria-haspopup="menu"
         aria-expanded={open}
       >
@@ -47,31 +47,31 @@ export function HeaderAuth({
         <div
           role="menu"
           onMouseLeave={() => setOpen(false)}
-          className="absolute right-0 z-40 mt-2 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
+          className="absolute right-0 z-40 mt-2 w-52 overflow-hidden rounded-xl border border-[#DCE4D9] bg-white py-1 shadow-lg"
         >
-          <Link role="menuitem" href="/account" className="block px-4 py-2 text-sm hover:bg-slate-50">
+          <Link role="menuitem" href="/account" className="block px-4 py-2 text-sm hover:bg-[#EEF0E4]">
             My Account
           </Link>
-          <Link role="menuitem" href="/account/orders" className="block px-4 py-2 text-sm hover:bg-slate-50">
+          <Link role="menuitem" href="/account/orders" className="block px-4 py-2 text-sm hover:bg-[#EEF0E4]">
             My Orders
           </Link>
-          <Link role="menuitem" href="/account/addresses" className="block px-4 py-2 text-sm hover:bg-slate-50">
+          <Link role="menuitem" href="/account/addresses" className="block px-4 py-2 text-sm hover:bg-[#EEF0E4]">
             My Addresses
           </Link>
-          <Link role="menuitem" href="/account/wishlist" className="block px-4 py-2 text-sm hover:bg-slate-50">
+          <Link role="menuitem" href="/account/wishlist" className="block px-4 py-2 text-sm hover:bg-[#EEF0E4]">
             My Wishlist
           </Link>
           {isSeller ? (
-            <Link role="menuitem" href="/seller/dashboard" className="block px-4 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-50">
+            <Link role="menuitem" href="/seller/dashboard" className="block px-4 py-2 text-sm font-medium text-emerald-800 hover:bg-[#EAF2E8]">
               Seller Centre
             </Link>
           ) : (
-            <Link role="menuitem" href="/seller/register" className="block px-4 py-2 text-sm hover:bg-slate-50">
+            <Link role="menuitem" href="/seller/register" className="block px-4 py-2 text-sm hover:bg-[#EEF0E4]">
               Become a Seller
             </Link>
           )}
           {user.role === "admin" ? (
-            <Link role="menuitem" href="/admin" className="block px-4 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-50">
+            <Link role="menuitem" href="/admin" className="block px-4 py-2 text-sm font-medium text-emerald-800 hover:bg-[#EAF2E8]">
               Admin
             </Link>
           ) : null}

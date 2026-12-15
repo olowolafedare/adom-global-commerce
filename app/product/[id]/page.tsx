@@ -70,13 +70,13 @@ async function ProductContent({ product, user }: { product: Awaited<ReturnType<t
       <JsonLd data={breadcrumbSchema} />
       <SiteHeader user={user ? { id: user.id, name: user.name, email: user.email, role: user.role } : null} isSeller={isSeller} categories={categories} />
       <main className="flex-1">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          <nav className="flex items-center gap-2 text-sm text-slate-500" aria-label="Breadcrumb">
+        <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
+          <nav className="flex items-center gap-2 text-sm text-[#6A7D70]" aria-label="Breadcrumb">
             <Link href="/" className="hover:text-emerald-700">Home</Link>
             <span aria-hidden="true">/</span>
             <Link href="/search" className="hover:text-emerald-700">Products</Link>
             <span aria-hidden="true">/</span>
-            <span className="text-slate-900 truncate max-w-48">{product.name}</span>
+            <span className="text-[#183B27] truncate max-w-48">{product.name}</span>
           </nav>
 
           <div className="mt-8 grid gap-8 lg:grid-cols-2">
@@ -85,8 +85,8 @@ async function ProductContent({ product, user }: { product: Awaited<ReturnType<t
               {product.specs.length && (
                 <dl className="mt-6 grid gap-3 sm:grid-cols-2 text-sm">
                   {product.specs.map((spec, i) => (
-                    <div key={i} className="rounded-lg bg-slate-50 px-3 py-2">
-                      <dt className="text-slate-500">{spec}</dt>
+                    <div key={i} className="rounded-lg bg-[#EEF0E4] px-3 py-2">
+                      <dt className="text-[#6A7D70]">{spec}</dt>
                       <dd className="font-medium">{product.brand || product.model || "—"}</dd>
                     </div>
                   ))}
@@ -97,7 +97,7 @@ async function ProductContent({ product, user }: { product: Awaited<ReturnType<t
             <section className="space-y-6">
               <div>
                 <p className="text-sm font-medium text-emerald-700">{product.seller}</p>
-                <h1 className="mt-1 text-3xl font-bold text-slate-900">{product.name}</h1>
+                <h1 className="mt-1 text-3xl font-bold text-[#183B27]">{product.name}</h1>
                 {product.badge && (
                   <span className="mt-2 inline-block rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800">
                     {product.badge}
@@ -106,7 +106,7 @@ async function ProductContent({ product, user }: { product: Awaited<ReturnType<t
               </div>
 
               <div className="flex items-baseline gap-4">
-                <span className="text-3xl font-bold text-slate-900">{formatPrice(product.price)}</span>
+                <span className="text-3xl font-bold text-[#183B27]">{formatPrice(product.price)}</span>
                 {product.oldPrice && (
                   <span className="text-xl text-slate-400 line-through">{formatPrice(product.oldPrice)}</span>
                 )}
@@ -115,34 +115,34 @@ async function ProductContent({ product, user }: { product: Awaited<ReturnType<t
               <p className="text-slate-600">{product.blurb}</p>
 
               {product.condition && (
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-[#6A7D70]">
                   <span className="font-medium">Condition:</span> {product.condition}
                 </p>
               )}
 
-              <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <div className="rounded-xl border border-[#DCE4D9] bg-white p-4">
                 <dl className="grid gap-3 sm:grid-cols-2 text-sm">
                   <div>
-                    <dt className="text-slate-500">Stock</dt>
+                    <dt className="text-[#6A7D70]">Stock</dt>
                     <dd className={`font-medium ${product.stock > 0 ? "text-emerald-700" : "text-red-600"}`}>
                       {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Delivery</dt>
-                    <dd className="font-medium text-slate-900">
+                    <dt className="text-[#6A7D70]">Delivery</dt>
+                    <dd className="font-medium text-[#183B27]">
                       {product.deliveryMode === "pickup" ? "Pickup only" : product.deliveryFee ? `₦${product.deliveryFee.toLocaleString()}` : "Calculated at checkout"}
                     </dd>
                   </div>
                   {product.deliveryTime && (
                     <div>
-                      <dt className="text-slate-500">Delivery time</dt>
+                      <dt className="text-[#6A7D70]">Delivery time</dt>
                       <dd className="font-medium">{product.deliveryTime}</dd>
                     </div>
                   )}
                   {product.warranty && (
                     <div>
-                      <dt className="text-slate-500">Warranty</dt>
+                      <dt className="text-[#6A7D70]">Warranty</dt>
                       <dd className="font-medium">{product.warranty}</dd>
                     </div>
                   )}
@@ -162,8 +162,8 @@ async function ProductContent({ product, user }: { product: Awaited<ReturnType<t
         </div>
 
         <section className="mt-16" aria-label="Related products">
-          <h2 className="text-xl font-bold text-slate-900">You may also like</h2>
-          <p className="mt-2 text-slate-500">Related products will appear here.</p>
+          <h2 className="text-xl font-bold text-[#183B27]">You may also like</h2>
+          <p className="mt-2 text-[#6A7D70]">Related products will appear here.</p>
         </section>
       </main>
     </>

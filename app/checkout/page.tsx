@@ -63,7 +63,7 @@ export default function CheckoutPage() {
     return (
       <main className="flex-1 flex items-center justify-center">
         <div className="text-center px-4">
-          <p className="text-slate-500">Loading checkout…</p>
+          <p className="text-[#6A7D70]">Loading checkout…</p>
         </div>
       </main>
     );
@@ -73,7 +73,7 @@ export default function CheckoutPage() {
     return (
       <main className="flex-1 flex items-center justify-center">
         <div className="text-center px-4">
-          <p className="text-slate-500">Your cart is empty.</p>
+          <p className="text-[#6A7D70]">Your cart is empty.</p>
           <a href="/cart" className="mt-4 inline-block text-emerald-700 underline">Back to cart</a>
         </div>
       </main>
@@ -86,8 +86,8 @@ export default function CheckoutPage() {
 
   return (
     <main className="flex-1">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <h1 className="text-2xl font-bold text-slate-900">Checkout</h1>
+      <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
+        <h1 className="text-2xl font-bold text-[#183B27]">Checkout</h1>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           <section className="lg:col-span-2 space-y-6">

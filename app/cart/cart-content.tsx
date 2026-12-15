@@ -50,8 +50,8 @@ export function CartContent({ cart }: CartContentProps) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
         <ShoppingBag className="mx-auto size-16 text-slate-300" aria-hidden="true" />
-        <h1 className="mt-4 text-2xl font-bold text-slate-900">Your cart is empty</h1>
-        <p className="mt-2 text-slate-500">Looks like you haven&apos;t added anything yet.</p>
+        <h1 className="mt-4 text-2xl font-bold text-[#183B27]">Your cart is empty</h1>
+        <p className="mt-2 text-[#6A7D70]">Looks like you haven&apos;t added anything yet.</p>
         <Link
           href="/search"
           className="mt-6 inline-block rounded-xl bg-emerald-700 px-6 py-3 text-base font-bold text-white hover:bg-emerald-800"
@@ -76,15 +76,15 @@ export function CartContent({ cart }: CartContentProps) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <h1 className="text-2xl font-bold text-slate-900">Your Cart</h1>
+    <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
+      <h1 className="text-2xl font-bold text-[#183B27]">Your Cart</h1>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <section className="lg:col-span-2">
           <ul className="space-y-3" role="list" aria-label="Cart items">
             {lines.map((line) => (
-              <li key={line.id} className="flex gap-4 rounded-xl border border-slate-200 bg-white p-4">
-                <div className="flex-shrink-0 size-20 overflow-hidden rounded-lg bg-slate-50">
+              <li key={line.id} className="flex gap-4 rounded-xl border border-[#DCE4D9] bg-white p-4">
+                <div className="flex-shrink-0 size-20 overflow-hidden rounded-lg bg-[#EEF0E4]">
                   {line.image ? (
                     <img src={line.image} alt={line.name} className="size-full object-cover" loading="lazy" />
                   ) : (
@@ -96,26 +96,26 @@ export function CartContent({ cart }: CartContentProps) {
                 <div className="flex-1 min-w-0">
                   <Link
                     href={`/product/${line.id}`}
-                    className="font-medium text-slate-900 hover:text-emerald-700 line-clamp-1"
+                    className="font-medium text-[#183B27] hover:text-emerald-700 line-clamp-1"
                   >
                     {line.name || `Product ${line.id}`}
                   </Link>
-                  <p className="mt-1 text-sm text-slate-500">{line.seller || "Unknown seller"}</p>
+                  <p className="mt-1 text-sm text-[#6A7D70]">{line.seller || "Unknown seller"}</p>
                   <div className="mt-2 flex items-center gap-3">
                     <div className="inline-flex items-center rounded-lg border border-slate-300">
                       <button
                         type="button"
                         onClick={() => updateQty(line.id, line.qty - 1)}
-                        className="flex h-8 w-8 items-center justify-center text-slate-700 hover:bg-slate-50"
+                        className="flex h-8 w-8 items-center justify-center text-slate-700 hover:bg-[#EEF0E4]"
                         aria-label="Decrease quantity"
                       >
                         <Minus className="size-4" aria-hidden="true" />
                       </button>
-                      <span className="w-8 text-center font-medium text-slate-900">{line.qty}</span>
+                      <span className="w-8 text-center font-medium text-[#183B27]">{line.qty}</span>
                       <button
                         type="button"
                         onClick={() => updateQty(line.id, line.qty + 1)}
-                        className="flex h-8 w-8 items-center justify-center text-slate-700 hover:bg-slate-50"
+                        className="flex h-8 w-8 items-center justify-center text-slate-700 hover:bg-[#EEF0E4]"
                         aria-label="Increase quantity"
                       >
                         <Plus className="size-4" aria-hidden="true" />
@@ -131,8 +131,8 @@ export function CartContent({ cart }: CartContentProps) {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="font-semibold text-slate-900">{formatPrice(line.price * line.qty)}</p>
-                  <p className="text-sm text-slate-500">{formatPrice(line.price)} each</p>
+                  <p className="font-semibold text-[#183B27]">{formatPrice(line.price * line.qty)}</p>
+                  <p className="text-sm text-[#6A7D70]">{formatPrice(line.price)} each</p>
                 </div>
               </li>
             ))}
@@ -140,16 +140,16 @@ export function CartContent({ cart }: CartContentProps) {
         </section>
 
         <aside className="space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-6">
-            <h2 className="text-lg font-semibold text-slate-900">Order summary</h2>
+          <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+            <h2 className="text-lg font-semibold text-[#183B27]">Order summary</h2>
             <dl className="mt-4 space-y-3 text-sm">
               <div className="flex justify-between">
-                <dt className="text-slate-500">Subtotal</dt>
-                <dd className="font-medium text-slate-900">{formatPrice(subtotal)}</dd>
+                <dt className="text-[#6A7D70]">Subtotal</dt>
+                <dd className="font-medium text-[#183B27]">{formatPrice(subtotal)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500">Estimated delivery</dt>
-                <dd className="font-medium text-slate-900">
+                <dt className="text-[#6A7D70]">Estimated delivery</dt>
+                <dd className="font-medium text-[#183B27]">
                   {estimatedDelivery === 0 ? "Free" : formatPrice(estimatedDelivery)}
                 </dd>
               </div>
@@ -158,7 +158,7 @@ export function CartContent({ cart }: CartContentProps) {
                   Add {formatPrice(150000 - subtotal)} more for free delivery!
                 </p>
               )}
-              <hr className="border-slate-200" />
+              <hr className="border-[#DCE4D9]" />
               <div className="flex justify-between text-lg font-bold">
                 <dt>Total</dt>
                 <dd>{formatPrice(total)}</dd>
@@ -170,13 +170,13 @@ export function CartContent({ cart }: CartContentProps) {
             >
               Proceed to checkout
             </Link>
-            <p className="mt-3 text-center text-xs text-slate-500">
+            <p className="mt-3 text-center text-xs text-[#6A7D70]">
               <Truck className="inline size-3" aria-hidden="true" />
               &nbsp;Seller-managed delivery &mdash; each seller ships their own items
             </p>
           </div>
 
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+          <div className="rounded-xl border border-emerald-200 bg-[#EAF2E8] p-4">
             <h3 className="font-semibold text-emerald-900">Secure checkout</h3>
             <p className="mt-1 text-sm text-emerald-800">
               Adom collects your payment centrally. Sellers only receive their entitlement

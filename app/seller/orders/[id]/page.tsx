@@ -78,7 +78,7 @@ export default async function SellerOrderDetailPage({
           <SiteHeader user={user} isSeller={true} categories={[]} />
           <main className="flex-1 flex items-center justify-center">
             <div className="text-center">
-              <h1 className="text-2xl font-bold text-slate-900">Order not found</h1>
+              <h1 className="text-2xl font-bold text-[#183B27]">Order not found</h1>
               <Link href="/seller/orders" className="mt-4 inline-block text-emerald-700 underline">Back to orders</Link>
             </div>
           </main>
@@ -92,24 +92,24 @@ export default async function SellerOrderDetailPage({
       <body className="flex min-h-screen flex-col">
         <SiteHeader user={user} isSeller={true} categories={[]} />
         <main className="flex-1">
-          <nav className="border-b border-slate-200 bg-white" aria-label="Seller navigation">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Seller navigation">
+            <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
-                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Dashboard</Link></li>
-                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Products</Link></li>
-                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Orders</Link></li>
-                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Earnings</Link></li>
-                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Payouts</Link></li>
-                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Store</Link></li>
-                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Settings</Link></li>
+                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link></li>
+                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
+                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Orders</Link></li>
+                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link></li>
+                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link></li>
+                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link></li>
+                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
               </ul>
             </div>
           </nav>
-          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 lg:px-8">
             <div className="mb-6 flex items-center justify-between">
               <div>
                 <Link href="/seller/orders" className="text-sm text-emerald-700 hover:underline">&larr; Back to orders</Link>
-                <h1 className="mt-2 text-2xl font-bold text-slate-900">Order {order.order_ref}</h1>
+                <h1 className="mt-2 text-2xl font-bold text-[#183B27]">Order {order.order_ref}</h1>
               </div>
               <div className="flex items-center gap-4">
                 <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${statusColors[order.status] ?? "bg-slate-100 text-slate-800"}`}>
@@ -120,36 +120,36 @@ export default async function SellerOrderDetailPage({
 
             <div className="grid gap-6 lg:grid-cols-3">
               <section className="lg:col-span-2 space-y-6">
-                <div className="rounded-xl border border-slate-200 bg-white p-6">
-                  <h2 className="text-lg font-semibold text-slate-900">Items</h2>
+                <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                  <h2 className="text-lg font-semibold text-[#183B27]">Items</h2>
                   <div className="mt-4 divide-y divide-slate-200">
                     {order.items?.map((item) => (
                       <div key={item.id} className="flex items-center justify-between py-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex-shrink-0 size-12 overflow-hidden rounded-lg bg-slate-50">📦</div>
+                          <div className="flex-shrink-0 size-12 overflow-hidden rounded-lg bg-[#EEF0E4]">📦</div>
                           <div>
-                            <p className="font-medium text-slate-900">{item.product_name}</p>
-                            <p className="text-sm text-slate-500">Qty: {item.quantity} × ₦{Number(item.unit_price).toLocaleString()}</p>
+                            <p className="font-medium text-[#183B27]">{item.product_name}</p>
+                            <p className="text-sm text-[#6A7D70]">Qty: {item.quantity} × ₦{Number(item.unit_price).toLocaleString()}</p>
                           </div>
                         </div>
-                        <p className="font-semibold text-slate-900">₦{Number(item.line_total).toLocaleString()}</p>
+                        <p className="font-semibold text-[#183B27]">₦{Number(item.line_total).toLocaleString()}</p>
                       </div>
                     ))}
                   </div>
-                  <div className="mt-4 border-t border-slate-200 pt-4 space-y-2 text-right">
+                  <div className="mt-4 border-t border-[#DCE4D9] pt-4 space-y-2 text-right">
                     <div className="flex justify-between text-sm">
-                      <span className="text-slate-500">Subtotal</span>
-                      <span className="font-medium text-slate-900">₦{Number(order.subtotal).toLocaleString()}</span>
+                      <span className="text-[#6A7D70]">Subtotal</span>
+                      <span className="font-medium text-[#183B27]">₦{Number(order.subtotal).toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-slate-500">Delivery fee</span>
-                      <span className="font-medium text-slate-900">₦{Number(order.delivery_fee).toLocaleString()}</span>
+                      <span className="text-[#6A7D70]">Delivery fee</span>
+                      <span className="font-medium text-[#183B27]">₦{Number(order.delivery_fee).toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-slate-500">Platform commission</span>
-                      <span className="font-medium text-slate-900">₦{Number(order.commission_amount).toLocaleString()}</span>
+                      <span className="text-[#6A7D70]">Platform commission</span>
+                      <span className="font-medium text-[#183B27]">₦{Number(order.commission_amount).toLocaleString()}</span>
                     </div>
-                    <hr className="border-slate-200" />
+                    <hr className="border-[#DCE4D9]" />
                     <div className="flex justify-between text-lg font-bold">
                       <span>Your entitlement</span>
                       <span className="text-emerald-700">₦{Number(order.entitlement_amount).toLocaleString()}</span>
@@ -157,9 +157,9 @@ export default async function SellerOrderDetailPage({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-6">
-                  <h2 className="text-lg font-semibold text-slate-900">Delivery management</h2>
-                  <p className="mt-1 text-sm text-slate-500">Update the delivery status as you fulfil this order.</p>
+                <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                  <h2 className="text-lg font-semibold text-[#183B27]">Delivery management</h2>
+                  <p className="mt-1 text-sm text-[#6A7D70]">Update the delivery status as you fulfil this order.</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {deliveryActions[order.status]?.map((act) => (
                       <form key={act.action} action="/api/seller/orders" method="post" className="inline">
@@ -177,13 +177,13 @@ export default async function SellerOrderDetailPage({
                       </form>
                     ))}
                     {deliveryActions[order.status]?.length === 0 && (
-                      <span className="text-sm text-slate-500">No actions available for this status</span>
+                      <span className="text-sm text-[#6A7D70]">No actions available for this status</span>
                     )}
                   </div>
 
                   {(order.courier_name || order.tracking_reference) && (
-                    <div className="mt-6 rounded-lg bg-slate-50 p-4 space-y-2">
-                      <h3 className="font-medium text-slate-900">Tracking info</h3>
+                    <div className="mt-6 rounded-lg bg-[#EEF0E4] p-4 space-y-2">
+                      <h3 className="font-medium text-[#183B27]">Tracking info</h3>
                       {order.courier_name && <p className="text-sm text-slate-700"><strong>Courier:</strong> {order.courier_name}</p>}
                       {order.tracking_reference && <p className="text-sm text-slate-700"><strong>Tracking:</strong> {order.tracking_reference}</p>}
                       {order.dispatched_at && <p className="text-sm text-slate-700"><strong>Dispatched:</strong> {new Date(order.dispatched_at).toLocaleString()}</p>}
@@ -191,7 +191,7 @@ export default async function SellerOrderDetailPage({
                   )}
 
                   {order.delivered_at && (
-                    <div className="mt-6 rounded-lg bg-emerald-50 p-4 space-y-2">
+                    <div className="mt-6 rounded-lg bg-[#EAF2E8] p-4 space-y-2">
                       <h3 className="font-medium text-emerald-900">Delivered</h3>
                       <p className="text-sm text-emerald-800"><strong>Delivered at:</strong> {new Date(order.delivered_at).toLocaleString()}</p>
                       {order.customer_confirmed_at && <p className="text-sm text-emerald-800"><strong>Customer confirmed:</strong> {new Date(order.customer_confirmed_at).toLocaleString()}</p>}
@@ -201,30 +201,30 @@ export default async function SellerOrderDetailPage({
               </section>
 
               <aside className="space-y-6">
-                <div className="rounded-xl border border-slate-200 bg-white p-6">
-                  <h2 className="text-lg font-semibold text-slate-900">Order info</h2>
+                <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                  <h2 className="text-lg font-semibold text-[#183B27]">Order info</h2>
                   <dl className="mt-4 space-y-3 text-sm">
                     <div className="flex justify-between">
-                      <dt className="text-slate-500">Order reference</dt>
-                      <dd className="font-medium text-slate-900">{order.order_ref}</dd>
+                      <dt className="text-[#6A7D70]">Order reference</dt>
+                      <dd className="font-medium text-[#183B27]">{order.order_ref}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-slate-500">Order date</dt>
-                      <dd className="font-medium text-slate-900">{new Date(order.order_created).toLocaleString()}</dd>
+                      <dt className="text-[#6A7D70]">Order date</dt>
+                      <dd className="font-medium text-[#183B27]">{new Date(order.order_created).toLocaleString()}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-slate-500">Currency</dt>
-                      <dd className="font-medium text-slate-900">{order.currency}</dd>
+                      <dt className="text-[#6A7D70]">Currency</dt>
+                      <dd className="font-medium text-[#183B27]">{order.currency}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-slate-500">Parent order total</dt>
-                      <dd className="font-medium text-slate-900">₦{Number(order.parent_total).toLocaleString()}</dd>
+                      <dt className="text-[#6A7D70]">Parent order total</dt>
+                      <dd className="font-medium text-[#183B27]">₦{Number(order.parent_total).toLocaleString()}</dd>
                     </div>
                   </dl>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-6">
-                  <h2 className="text-lg font-semibold text-slate-900">Customer delivery</h2>
+                <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                  <h2 className="text-lg font-semibold text-[#183B27]">Customer delivery</h2>
                   <address className="mt-2 not-italic text-sm text-slate-700 space-y-1">
                     <p>{order.address}</p>
                     <p>{order.city}</p>
@@ -232,27 +232,27 @@ export default async function SellerOrderDetailPage({
                   </address>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-6">
-                  <h2 className="text-lg font-semibold text-slate-900">Earnings breakdown</h2>
+                <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                  <h2 className="text-lg font-semibold text-[#183B27]">Earnings breakdown</h2>
                   <dl className="mt-4 space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <dt className="text-slate-500">Order subtotal</dt>
-                      <dd className="font-medium text-slate-900">₦{Number(order.subtotal).toLocaleString()}</dd>
+                      <dt className="text-[#6A7D70]">Order subtotal</dt>
+                      <dd className="font-medium text-[#183B27]">₦{Number(order.subtotal).toLocaleString()}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-slate-500">Delivery fee</dt>
-                      <dd className="font-medium text-slate-900">₦{Number(order.delivery_fee).toLocaleString()}</dd>
+                      <dt className="text-[#6A7D70]">Delivery fee</dt>
+                      <dd className="font-medium text-[#183B27]">₦{Number(order.delivery_fee).toLocaleString()}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-slate-500">Platform commission</dt>
-                      <dd className="font-medium text-slate-900">₦{Number(order.commission_amount).toLocaleString()}</dd>
+                      <dt className="text-[#6A7D70]">Platform commission</dt>
+                      <dd className="font-medium text-[#183B27]">₦{Number(order.commission_amount).toLocaleString()}</dd>
                     </div>
-                    <hr className="border-slate-200" />
+                    <hr className="border-[#DCE4D9]" />
                     <div className="flex justify-between font-bold text-emerald-700">
                       <dt>Your entitlement</dt>
                       <dd>₦{Number(order.entitlement_amount).toLocaleString()}</dd>
                     </div>
-                    <p className="mt-2 text-xs text-slate-500">
+                    <p className="mt-2 text-xs text-[#6A7D70]">
                       Entitlement is released after customer confirms delivery.
                     </p>
                   </dl>

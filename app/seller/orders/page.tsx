@@ -78,38 +78,38 @@ export default async function SellerOrdersPage(searchParams: Promise<{ page?: st
       <body className="flex min-h-screen flex-col">
         <SiteHeader user={user} isSeller={true} categories={[]} />
         <main className="flex-1">
-          <nav className="border-b border-slate-200 bg-white" aria-label="Seller navigation">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Seller navigation">
+            <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
                 <li role="presentation">
-                  <Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Dashboard</Link>
+                  <Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Products</Link>
+                  <Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/orders" className="whitespace-nowrap rounded-lg bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Orders</Link>
+                  <Link href="/seller/orders" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Orders</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Earnings</Link>
+                  <Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Payouts</Link>
+                  <Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Store</Link>
+                  <Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Settings</Link>
+                  <Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link>
                 </li>
               </ul>
             </div>
           </nav>
-          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 lg:px-8">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h1 className="text-2xl font-bold text-slate-900">Orders</h1>
-                <p className="mt-1 text-slate-500">Manage and fulfil your orders</p>
+                <h1 className="text-2xl font-bold text-[#183B27]">Orders</h1>
+                <p className="mt-1 text-[#6A7D70]">Manage and fulfil your orders</p>
               </div>
               <form method="get" className="flex items-center gap-2">
                 <label htmlFor="status" className="sr-only">Filter by status</label>
@@ -130,32 +130,32 @@ export default async function SellerOrdersPage(searchParams: Promise<{ page?: st
             </div>
 
             {orders.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-white p-12 text-center">
-                <p className="text-slate-500">No orders found.</p>
+              <div className="rounded-xl border border-[#DCE4D9] bg-white p-12 text-center">
+                <p className="text-[#6A7D70]">No orders found.</p>
               </div>
             ) : (
               <>
-                <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+                <div className="rounded-xl border border-[#DCE4D9] bg-white overflow-hidden">
                   <table className="w-full" role="table">
-                    <thead className="bg-slate-50">
+                    <thead className="bg-[#EEF0E4]">
                       <tr>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Order</th>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Customer</th>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Date</th>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
-                        <th className="px-6 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Items</th>
-                        <th className="px-6 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Entitlement</th>
-                        <th className="px-6 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Order</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Customer</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Date</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Status</th>
+                        <th className="px-6 py-3 text-right text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Items</th>
+                        <th className="px-6 py-3 text-right text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Entitlement</th>
+                        <th className="px-6 py-3 text-right text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
                       {orders.map((order) => (
-                        <tr key={order.id} className="hover:bg-slate-50">
+                        <tr key={order.id} className="hover:bg-[#EEF0E4]">
                           <td className="px-6 py-4">
                             <Link href={`/seller/orders/${order.id}`} className="font-medium text-emerald-700 hover:underline">
                               {order.order_ref}
                             </Link>
-                            <p className="text-xs text-slate-500">#{order.id.slice(0, 8)}</p>
+                            <p className="text-xs text-[#6A7D70]">#{order.id.slice(0, 8)}</p>
                           </td>
                           <td className="px-6 py-4 text-sm text-slate-700">
                             {order.address}, {order.city}
@@ -172,7 +172,7 @@ export default async function SellerOrdersPage(searchParams: Promise<{ page?: st
                             {/* Would need to fetch item count */}
                             -
                           </td>
-                          <td className="px-6 py-4 text-right text-sm font-medium text-slate-900">
+                          <td className="px-6 py-4 text-right text-sm font-medium text-[#183B27]">
                             ₦{Number(order.entitlement_amount).toLocaleString()}
                           </td>
                           <td className="px-6 py-4 text-right">
@@ -198,11 +198,11 @@ export default async function SellerOrdersPage(searchParams: Promise<{ page?: st
                 {totalPages > 1 && (
                   <nav className="mt-6 flex items-center justify-center gap-2" aria-label="Pagination">
                     {pageNum > 1 && (
-                      <Link href={`/seller/orders?page=${pageNum - 1}${status ? `&status=${status}` : ""}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Previous</Link>
+                      <Link href={`/seller/orders?page=${pageNum - 1}${status ? `&status=${status}` : ""}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-[#EEF0E4]">Previous</Link>
                     )}
                     <span className="px-3 py-2 text-sm text-slate-700">Page {pageNum} of {totalPages}</span>
                     {pageNum < totalPages && (
-                      <Link href={`/seller/orders?page=${pageNum + 1}${status ? `&status=${status}` : ""}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Next</Link>
+                      <Link href={`/seller/orders?page=${pageNum + 1}${status ? `&status=${status}` : ""}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-[#EEF0E4]">Next</Link>
                     )}
                   </nav>
                 )}

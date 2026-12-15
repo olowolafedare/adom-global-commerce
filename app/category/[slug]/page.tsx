@@ -54,11 +54,11 @@ async function CategoryContent({ params, searchParams }: { params: Awaited<Categ
     <>
       <SiteHeader user={user ? { id: user.id, name: user.name, email: user.email, role: user.role } : null} isSeller={isSeller} categories={categories} />
       <main className="flex-1">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-2xl font-bold text-slate-900">{categoryInfo?.name ?? slug}</h1>
-              <p className="mt-1 text-sm text-slate-500">
+              <h1 className="text-2xl font-bold text-[#183B27]">{categoryInfo?.name ?? slug}</h1>
+              <p className="mt-1 text-sm text-[#6A7D70]">
                 {results.total} product{results.total !== 1 ? "s" : ""} in this category
               </p>
             </div>
@@ -76,9 +76,9 @@ async function CategoryContent({ params, searchParams }: { params: Awaited<Categ
           </div>
 
           {results.products.length === 0 && (
-            <div className="mt-12 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-12 text-center">
+            <div className="mt-12 rounded-2xl border-2 border-dashed border-slate-300 bg-[#EEF0E4] p-12 text-center">
               <p className="text-lg font-medium text-slate-700">No products in this category yet</p>
-              <p className="mt-2 text-slate-500">Approved seller products will appear here.</p>
+              <p className="mt-2 text-[#6A7D70]">Approved seller products will appear here.</p>
             </div>
           )}
 
@@ -87,7 +87,7 @@ async function CategoryContent({ params, searchParams }: { params: Awaited<Categ
               {page > 1 && (
                 <Link
                   href={`/category/${slug}?${new URLSearchParams({ sort, page: String(page - 1) }).toString()}`}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50"
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
                 >
                   Previous
                 </Link>
@@ -98,7 +98,7 @@ async function CategoryContent({ params, searchParams }: { params: Awaited<Categ
               {page < totalPages && (
                 <Link
                   href={`/category/${slug}?${new URLSearchParams({ sort, page: String(page + 1) }).toString()}`}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50"
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
                 >
                   Next
                 </Link>

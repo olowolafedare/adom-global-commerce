@@ -6,8 +6,8 @@ export function CategoryForm() {
   const [isActive, setIsActive] = useState(true);
 
   return (
-    <form action="/api/admin/categories" method="post" className="mb-8 rounded-xl border border-slate-200 bg-white p-6">
-      <h2 className="text-lg font-semibold text-slate-900">Add category</h2>
+    <form action="/api/admin/categories" method="post" className="mb-8 rounded-xl border border-[#DCE4D9] bg-white p-6">
+      <h2 className="text-lg font-semibold text-[#183B27]">Add category</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-4">
         <div>
           <label htmlFor="slug" className="block text-sm font-medium text-slate-700">Slug</label>

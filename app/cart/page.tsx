@@ -68,7 +68,7 @@ export default function CartPage() {
     return (
       <main className="flex-1 flex items-center justify-center">
         <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-          <p className="text-slate-500">Loading your cart…</p>
+          <p className="text-[#6A7D70]">Loading your cart…</p>
         </div>
       </main>
     );

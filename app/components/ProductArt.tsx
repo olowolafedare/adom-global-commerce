@@ -62,7 +62,7 @@ export function ProductArt({
 
   if (src && src !== failedSrc) {
     return (
-      <div className={`relative overflow-hidden bg-emerald-50 ${className}`}>
+      <div className={`relative overflow-hidden bg-[#EAF2E8] ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
@@ -77,7 +77,7 @@ export function ProductArt({
 
   return (
     <div
-      className={`relative grid place-items-center overflow-hidden bg-emerald-50 text-emerald-700 ${className}`}
+      className={`relative grid place-items-center overflow-hidden bg-[#EAF2E8] text-emerald-700 ${className}`}
       aria-label={product.name}
     >
       <Icon className="size-10" strokeWidth={1.35} aria-hidden="true" />

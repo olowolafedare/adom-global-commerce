@@ -18,7 +18,7 @@ export function CategoryActions({ category }: { category: { slug: string; is_act
         <form action="/api/admin/categories" method="post" className="inline flex items-center gap-2">
           <input type="hidden" name="slug" value={category.slug} />
           <input type="hidden" name="action" value="delete" />
-          <button type="button" onClick={() => setShowConfirm(false)} className="text-sm font-medium text-slate-500 hover:underline">Cancel</button>
+          <button type="button" onClick={() => setShowConfirm(false)} className="text-sm font-medium text-[#6A7D70] hover:underline">Cancel</button>
           <button type="submit" className="text-sm font-medium text-red-600 hover:underline">Confirm delete</button>
         </form>
       ) : (

@@ -35,48 +35,48 @@ export default async function SellerSettingsPage() {
       <body className="flex min-h-screen flex-col">
         <SiteHeader user={user} isSeller={true} categories={[]} />
         <main className="flex-1">
-          <nav className="border-b border-slate-200 bg-white" aria-label="Seller navigation">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Seller navigation">
+            <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
-                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Dashboard</Link></li>
-                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Products</Link></li>
-                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Orders</Link></li>
-                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Earnings</Link></li>
-                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Payouts</Link></li>
-                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Store</Link></li>
-                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Settings</Link></li>
+                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link></li>
+                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
+                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link></li>
+                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link></li>
+                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link></li>
+                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link></li>
+                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Settings</Link></li>
               </ul>
             </div>
           </nav>
           <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
             <div className="mb-8">
-              <h1 className="text-2xl font-bold text-slate-900">Settings</h1>
-              <p className="mt-1 text-slate-500">Manage your seller account settings</p>
+              <h1 className="text-2xl font-bold text-[#183B27]">Settings</h1>
+              <p className="mt-1 text-[#6A7D70]">Manage your seller account settings</p>
             </div>
 
-            <section className="mb-8 rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-lg font-semibold text-slate-900">Payout account</h2>
-              <p className="mt-1 text-sm text-slate-500">Where your earnings are sent</p>
+            <section className="mb-8 rounded-xl border border-[#DCE4D9] bg-white p-6">
+              <h2 className="text-lg font-semibold text-[#183B27]">Payout account</h2>
+              <p className="mt-1 text-sm text-[#6A7D70]">Where your earnings are sent</p>
               <dl className="mt-4 space-y-4 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-slate-500">Account holder</dt>
-                  <dd className="font-medium text-slate-900">{profile?.payout_beneficiary_name ?? "Not set"}</dd>
+                  <dt className="text-[#6A7D70]">Account holder</dt>
+                  <dd className="font-medium text-[#183B27]">{profile?.payout_beneficiary_name ?? "Not set"}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-500">Account number</dt>
-                  <dd className="font-medium text-slate-900">{profile?.payout_account_number ?? "Not set"}</dd>
+                  <dt className="text-[#6A7D70]">Account number</dt>
+                  <dd className="font-medium text-[#183B27]">{profile?.payout_account_number ?? "Not set"}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-500">Bank</dt>
-                  <dd className="font-medium text-slate-900">{profile?.payout_bank_name ?? "Not set"}</dd>
+                  <dt className="text-[#6A7D70]">Bank</dt>
+                  <dd className="font-medium text-[#183B27]">{profile?.payout_bank_name ?? "Not set"}</dd>
                 </div>
               </dl>
               <Link href="/seller/store" className="mt-4 inline-block text-sm font-medium text-emerald-700 hover:underline">Update payout details →</Link>
             </section>
 
-            <section className="mb-8 rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-lg font-semibold text-slate-900">Documents</h2>
-              <p className="mt-1 text-sm text-slate-500">Upload verification documents (stored securely in private storage)</p>
+            <section className="mb-8 rounded-xl border border-[#DCE4D9] bg-white p-6">
+              <h2 className="text-lg font-semibold text-[#183B27]">Documents</h2>
+              <p className="mt-1 text-sm text-[#6A7D70]">Upload verification documents (stored securely in private storage)</p>
 
               <form action="/api/seller/documents" method="post" encType="multipart/form-data" className="mt-4 space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -98,13 +98,13 @@ export default async function SellerSettingsPage() {
               </form>
 
               {documents.length > 0 && (
-                <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4">
-                  <h3 className="font-medium text-slate-900">Uploaded documents</h3>
+                <div className="mt-6 rounded-lg border border-[#DCE4D9] bg-[#EEF0E4] p-4">
+                  <h3 className="font-medium text-[#183B27]">Uploaded documents</h3>
                   <ul className="mt-2 space-y-2">
                     {documents.map((doc) => (
                       <li key={doc.id} className="flex items-center justify-between text-sm">
                         <span className="capitalize">{doc.kind.replace("_", " ")}</span>
-                        <span className="text-slate-500">{(doc.size_bytes / 1024 / 1024).toFixed(1)} MB · {new Date(doc.created_at).toLocaleDateString()}</span>
+                        <span className="text-[#6A7D70]">{(doc.size_bytes / 1024 / 1024).toFixed(1)} MB · {new Date(doc.created_at).toLocaleDateString()}</span>
                       </li>
                     ))}
                   </ul>
@@ -112,9 +112,9 @@ export default async function SellerSettingsPage() {
               )}
             </section>
 
-            <section className="mb-8 rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-lg font-semibold text-slate-900">Team members</h2>
-              <p className="mt-1 text-sm text-slate-500">Manage who can access your Seller Centre</p>
+            <section className="mb-8 rounded-xl border border-[#DCE4D9] bg-white p-6">
+              <h2 className="text-lg font-semibold text-[#183B27]">Team members</h2>
+              <p className="mt-1 text-sm text-[#6A7D70]">Manage who can access your Seller Centre</p>
               <p className="mt-4 text-sm text-slate-700">Team management coming soon. Currently only the account owner has access.</p>
             </section>
 

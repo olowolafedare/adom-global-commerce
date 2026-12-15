@@ -32,40 +32,40 @@ export default async function SellerEarningsPage() {
       <body className="flex min-h-screen flex-col">
         <SiteHeader user={user} isSeller={true} categories={[]} />
         <main className="flex-1">
-          <nav className="border-b border-slate-200 bg-white" aria-label="Seller navigation">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Seller navigation">
+            <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
-                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Dashboard</Link></li>
-                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Products</Link></li>
-                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Orders</Link></li>
-                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Earnings</Link></li>
-                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Payouts</Link></li>
-                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Store</Link></li>
-                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Settings</Link></li>
+                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link></li>
+                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
+                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link></li>
+                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Earnings</Link></li>
+                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link></li>
+                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link></li>
+                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
               </ul>
             </div>
           </nav>
-          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 lg:px-8">
             <div className="mb-8">
-              <h1 className="text-2xl font-bold text-slate-900">Earnings</h1>
-              <p className="mt-1 text-slate-500">Track your store revenue and payouts</p>
+              <h1 className="text-2xl font-bold text-[#183B27]">Earnings</h1>
+              <p className="mt-1 text-[#6A7D70]">Track your store revenue and payouts</p>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <p className="text-sm text-slate-500">Total gross sales</p>
-                <p className="mt-2 text-3xl font-bold text-slate-900">₦{Number(earnings.totalGross).toLocaleString()}</p>
+              <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                <p className="text-sm text-[#6A7D70]">Total gross sales</p>
+                <p className="mt-2 text-3xl font-bold text-[#183B27]">₦{Number(earnings.totalGross).toLocaleString()}</p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <p className="text-sm text-slate-500">Platform commission</p>
-                <p className="mt-2 text-3xl font-bold text-slate-900">₦{Number(earnings.totalCommission).toLocaleString()}</p>
+              <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                <p className="text-sm text-[#6A7D70]">Platform commission</p>
+                <p className="mt-2 text-3xl font-bold text-[#183B27]">₦{Number(earnings.totalCommission).toLocaleString()}</p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <p className="text-sm text-slate-500">Delivered earnings</p>
+              <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                <p className="text-sm text-[#6A7D70]">Delivered earnings</p>
                 <p className="mt-2 text-3xl font-bold text-emerald-700">₦{Number(earnings.deliveredEarnings).toLocaleString()}</p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <p className="text-sm text-slate-500">Available for payout</p>
+              <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                <p className="text-sm text-[#6A7D70]">Available for payout</p>
                 <p className="mt-2 text-3xl font-bold text-emerald-700">₦{Number(earnings.available).toLocaleString()}</p>
                 {Number(earnings.available) > 0 && (
                   <Link href="/seller/payouts" className="mt-4 block text-sm font-medium text-emerald-700 hover:underline">Request payout →</Link>
@@ -74,24 +74,24 @@ export default async function SellerEarningsPage() {
             </div>
 
             <div className="mt-8 grid gap-6 lg:grid-cols-2">
-              <section className="rounded-xl border border-slate-200 bg-white p-6">
-                <h2 className="text-lg font-semibold text-slate-900">Pending earnings</h2>
-                <p className="mt-1 text-sm text-slate-500">Earnings awaiting customer delivery confirmation</p>
+              <section className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                <h2 className="text-lg font-semibold text-[#183B27]">Pending earnings</h2>
+                <p className="mt-1 text-sm text-[#6A7D70]">Earnings awaiting customer delivery confirmation</p>
                 <p className="mt-4 text-3xl font-bold text-amber-700">₦{Number(earnings.pending).toLocaleString()}</p>
-                <p className="mt-2 text-sm text-slate-500">Released when customers confirm delivery</p>
+                <p className="mt-2 text-sm text-[#6A7D70]">Released when customers confirm delivery</p>
               </section>
 
-              <section className="rounded-xl border border-slate-200 bg-white p-6">
-                <h2 className="text-lg font-semibold text-slate-900">Recent payouts</h2>
+              <section className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                <h2 className="text-lg font-semibold text-[#183B27]">Recent payouts</h2>
                 {earnings.recentPayouts.length === 0 ? (
-                  <p className="mt-4 text-slate-500">No payouts yet.</p>
+                  <p className="mt-4 text-[#6A7D70]">No payouts yet.</p>
                 ) : (
                   <div className="mt-4 divide-y divide-slate-200">
                     {earnings.recentPayouts.map((payout) => (
                       <div key={payout.id} className="py-3 flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-slate-900">₦{Number(payout.amount).toLocaleString()}</p>
-                          <p className="text-sm text-slate-500">{new Date(payout.requested_at).toLocaleDateString()}</p>
+                          <p className="font-medium text-[#183B27]">₦{Number(payout.amount).toLocaleString()}</p>
+                          <p className="text-sm text-[#6A7D70]">{new Date(payout.requested_at).toLocaleDateString()}</p>
                         </div>
                         <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
                           payout.status === "requested" ? "bg-amber-100 text-amber-800" :
@@ -110,8 +110,8 @@ export default async function SellerEarningsPage() {
               </section>
             </div>
 
-            <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-6">
-              <h2 className="text-lg font-semibold text-slate-900">How earnings work</h2>
+            <div className="mt-8 rounded-xl border border-[#DCE4D9] bg-[#EEF0E4] p-6">
+              <h2 className="text-lg font-semibold text-[#183B27]">How earnings work</h2>
               <ul className="mt-4 space-y-2 text-sm text-slate-700">
                 <li>• <strong>Gross sales</strong> — Total order value (items + delivery) for your products</li>
                 <li>• <strong>Platform commission</strong> — Adom's fee (default 10%, varies by category)</li>

@@ -47,38 +47,38 @@ export default async function SellerProductsPage(searchParams: Promise<{ page?: 
       <body className="flex min-h-screen flex-col">
         <SiteHeader user={user} isSeller={true} categories={[]} />
         <main className="flex-1">
-          <nav className="border-b border-slate-200 bg-white" aria-label="Seller navigation">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Seller navigation">
+            <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
                 <li role="presentation">
-                  <Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Dashboard</Link>
+                  <Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/products" className="whitespace-nowrap rounded-lg bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Products</Link>
+                  <Link href="/seller/products" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Products</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Orders</Link>
+                  <Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Earnings</Link>
+                  <Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Payouts</Link>
+                  <Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Store</Link>
+                  <Link href="/seller/store" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Store</Link>
                 </li>
                 <li role="presentation">
-                  <Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Settings</Link>
+                  <Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link>
                 </li>
               </ul>
             </div>
           </nav>
-          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 lg:px-8">
             <div className="mb-6 flex items-center justify-between">
               <div>
-                <h1 className="text-2xl font-bold text-slate-900">Products</h1>
-                <p className="mt-1 text-slate-500">Manage your product listings</p>
+                <h1 className="text-2xl font-bold text-[#183B27]">Products</h1>
+                <p className="mt-1 text-[#6A7D70]">Manage your product listings</p>
               </div>
               <Link href="/seller/products/new" className="rounded-xl bg-emerald-700 px-6 py-3 text-base font-bold text-white hover:bg-emerald-800">Add product</Link>
             </div>
@@ -103,31 +103,31 @@ export default async function SellerProductsPage(searchParams: Promise<{ page?: 
             </div>
 
             {products.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-white p-12 text-center">
-                <p className="text-slate-500">No products found.</p>
+              <div className="rounded-xl border border-[#DCE4D9] bg-white p-12 text-center">
+                <p className="text-[#6A7D70]">No products found.</p>
                 <Link href="/seller/products/new" className="mt-4 inline-block text-emerald-700 underline">Add your first product</Link>
               </div>
             ) : (
               <>
-                <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+                <div className="rounded-xl border border-[#DCE4D9] bg-white overflow-hidden">
                   <table className="w-full" role="table">
-                    <thead className="bg-slate-50">
+                    <thead className="bg-[#EEF0E4]">
                       <tr>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Product</th>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Category</th>
-                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
-                        <th className="px-6 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Price</th>
-                        <th className="px-6 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Stock</th>
-                        <th className="px-6 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Reviews</th>
-                        <th className="px-6 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Product</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Category</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Status</th>
+                        <th className="px-6 py-3 text-right text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Price</th>
+                        <th className="px-6 py-3 text-right text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Stock</th>
+                        <th className="px-6 py-3 text-right text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Reviews</th>
+                        <th className="px-6 py-3 text-right text-xs font-semibold text-[#6A7D70] uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
                       {products.map((product) => (
-                        <tr key={product.id} className="hover:bg-slate-50">
+                        <tr key={product.id} className="hover:bg-[#EEF0E4]">
                           <td className="px-6 py-4">
                             <Link href={`/product/${product.id}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3">
-                              <div className="flex-shrink-0 size-12 overflow-hidden rounded-lg bg-slate-50">
+                              <div className="flex-shrink-0 size-12 overflow-hidden rounded-lg bg-[#EEF0E4]">
                                 {product.image ? (
                                   <img src={product.image} alt={product.name} className="size-full object-cover" />
                                 ) : (
@@ -135,8 +135,8 @@ export default async function SellerProductsPage(searchParams: Promise<{ page?: 
                                 )}
                               </div>
                               <div>
-                                <p className="font-medium text-slate-900">{product.name}</p>
-                                <p className="text-xs text-slate-500">{product.id}</p>
+                                <p className="font-medium text-[#183B27]">{product.name}</p>
+                                <p className="text-xs text-[#6A7D70]">{product.id}</p>
                               </div>
                             </Link>
                           </td>
@@ -156,7 +156,7 @@ export default async function SellerProductsPage(searchParams: Promise<{ page?: 
                               {product.status.replace("_", " ")}
                             </span>
                           </td>
-                          <td className="px-6 py-4 text-right text-sm font-medium text-slate-900">₦{Number(product.price).toLocaleString()}</td>
+                          <td className="px-6 py-4 text-right text-sm font-medium text-[#183B27]">₦{Number(product.price).toLocaleString()}</td>
                           <td className="px-6 py-4 text-right text-sm text-slate-700">{product.stock}</td>
                           <td className="px-6 py-4 text-right text-sm text-slate-700">{product.review_count}</td>
                           <td className="px-6 py-4 text-right">
@@ -178,11 +178,11 @@ export default async function SellerProductsPage(searchParams: Promise<{ page?: 
                 {totalPages > 1 && (
                   <nav className="mt-6 flex items-center justify-center gap-2" aria-label="Pagination">
                     {pageNum > 1 && (
-                      <Link href={`/seller/products?page=${pageNum - 1}${status ? `&status=${status}` : ""}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Previous</Link>
+                      <Link href={`/seller/products?page=${pageNum - 1}${status ? `&status=${status}` : ""}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-[#EEF0E4]">Previous</Link>
                     )}
                     <span className="px-3 py-2 text-sm text-slate-700">Page {pageNum} of {totalPages}</span>
                     {pageNum < totalPages && (
-                      <Link href={`/seller/products?page=${pageNum + 1}${status ? `&status=${status}` : ""}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Next</Link>
+                      <Link href={`/seller/products?page=${pageNum + 1}${status ? `&status=${status}` : ""}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-[#EEF0E4]">Next</Link>
                     )}
                   </nav>
                 )}

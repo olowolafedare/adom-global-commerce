@@ -22,11 +22,11 @@ export default async function SettingsPage() {
       <SiteHeader user={{ id: user.id, name: user.name, email: user.email, role: user.role }} isSeller={isSeller} categories={categories} />
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-          <h1 className="text-2xl font-bold text-slate-900">Account Settings</h1>
+          <h1 className="text-2xl font-bold text-[#183B27]">Account Settings</h1>
 
           <section className="mt-8 space-y-6">
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-lg font-semibold text-slate-900">Profile</h2>
+            <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+              <h2 className="text-lg font-semibold text-[#183B27]">Profile</h2>
               <p className="mt-2 text-slate-600">Manage your profile information.</p>
               <Link
                 href="/account/profile"
@@ -36,30 +36,30 @@ export default async function SettingsPage() {
               </Link>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-lg font-semibold text-slate-900">Security</h2>
+            <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+              <h2 className="text-lg font-semibold text-[#183B27]">Security</h2>
               <p className="mt-2 text-slate-600">You sign in with Google via Xedruo Central Auth.</p>
-              <p className="mt-1 text-sm text-slate-500">Password and email changes are managed at <a href="https://auth.xedruo.com" target="_blank" rel="noopener noreferrer" className="text-emerald-700 underline">Xedruo Central Auth</a>.</p>
+              <p className="mt-1 text-sm text-[#6A7D70]">Password and email changes are managed at <a href="https://auth.xedruo.com" target="_blank" rel="noopener noreferrer" className="text-emerald-700 underline">Xedruo Central Auth</a>.</p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-lg font-semibold text-slate-900">Notifications</h2>
+            <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+              <h2 className="text-lg font-semibold text-[#183B27]">Notifications</h2>
               <p className="mt-2 text-slate-600">Manage your notification preferences (in-app).</p>
               <Link
                 href="/account/notifications"
-                className="mt-4 inline-block rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="mt-4 inline-block rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-[#EEF0E4]"
               >
                 Notification settings
               </Link>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-lg font-semibold text-slate-900">Privacy</h2>
+            <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+              <h2 className="text-lg font-semibold text-[#183B27]">Privacy</h2>
               <p className="mt-2 text-slate-600">Request a copy of your data or request deletion.</p>
               <div className="mt-4 flex gap-3">
                 <form action="/api/account/privacy" method="POST">
                   <input type="hidden" name="type" value="export" />
-                  <button type="submit" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                  <button type="submit" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-[#EEF0E4]">
                     Request data export
                   </button>
                 </form>

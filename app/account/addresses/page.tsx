@@ -18,9 +18,9 @@ export default async function AddressesPage() {
     <>
       <SiteHeader user={{ id: user.id, name: user.name, email: user.email, role: user.role }} isSeller={isSeller} categories={categories} />
       <main className="flex-1">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
           <div className="flex items-center justify-between mb-6">
-            <h1 className="text-2xl font-bold text-slate-900">My Addresses</h1>
+            <h1 className="text-2xl font-bold text-[#183B27]">My Addresses</h1>
             <AddAddressForm userId={user.id} />
           </div>
 
@@ -31,8 +31,8 @@ export default async function AddressesPage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-12 text-center">
-              <p className="text-slate-500">No saved addresses.</p>
+            <div className="rounded-xl border-2 border-dashed border-slate-300 bg-[#EEF0E4] p-12 text-center">
+              <p className="text-[#6A7D70]">No saved addresses.</p>
               <p className="mt-2 text-sm text-slate-400">Add an address to speed up checkout.</p>
             </div>
           )}
@@ -47,7 +47,7 @@ function AddAddressForm({ userId }: { userId: string }) {
     <form
       action="/api/addresses"
       method="POST"
-      className="rounded-xl border border-emerald-300 bg-emerald-50 p-4"
+      className="rounded-xl border border-emerald-300 bg-[#EAF2E8] p-4"
     >
       <input type="hidden" name="isDefault" value="true" />
       <div className="grid gap-3 sm:grid-cols-2">
@@ -124,7 +124,7 @@ function AddressCard({ address, userId }: { address: any; userId: string }) {
     <form
       action="/api/addresses/delete"
       method="POST"
-      className="relative rounded-xl border border-slate-200 bg-white p-4"
+      className="relative rounded-xl border border-[#DCE4D9] bg-white p-4"
     >
       <input type="hidden" name="addressId" value={address.id} />
       <button

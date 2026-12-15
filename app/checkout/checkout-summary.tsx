@@ -15,8 +15,8 @@ export function CheckoutSummary({ cart, subtotal, estimatedDelivery, total }: Ch
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 sticky top-24">
-      <h2 className="text-lg font-semibold text-slate-900">What happens next?</h2>
+    <div className="rounded-xl border border-[#DCE4D9] bg-white p-6 sticky top-24">
+      <h2 className="text-lg font-semibold text-[#183B27]">What happens next?</h2>
       <ol className="mt-4 space-y-3 text-sm">
         <li className="flex gap-3">
           <span className="flex-shrink-0 size-6 rounded-full bg-emerald-700 flex items-center justify-center text-xs font-bold text-white">1</span>
@@ -40,8 +40,8 @@ export function CheckoutSummary({ cart, subtotal, estimatedDelivery, total }: Ch
         </li>
       </ol>
 
-      <div className="mt-6 rounded-xl border-t border-slate-200 pt-6">
-        <h3 className="font-semibold text-slate-900">Your protections</h3>
+      <div className="mt-6 rounded-xl border-t border-[#DCE4D9] pt-6">
+        <h3 className="font-semibold text-[#183B27]">Your protections</h3>
         <ul className="mt-3 space-y-2 text-sm text-slate-600">
           <li className="flex gap-2"><Shield className="size-4 text-emerald-700 flex-shrink-0" /> Secure central payment</li>
           <li className="flex gap-2"><Truck className="size-4 text-emerald-700 flex-shrink-0" /> Seller-managed delivery</li>
@@ -49,17 +49,17 @@ export function CheckoutSummary({ cart, subtotal, estimatedDelivery, total }: Ch
         </ul>
       </div>
 
-      <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4">
+      <div className="mt-6 rounded-xl border border-[#DCE4D9] bg-white p-4">
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <dt className="text-slate-500">Subtotal</dt>
+            <dt className="text-[#6A7D70]">Subtotal</dt>
             <dd className="font-medium">{formatPrice(subtotal)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-slate-500">Delivery</dt>
+            <dt className="text-[#6A7D70]">Delivery</dt>
             <dd className="font-medium">{estimatedDelivery === 0 ? "Free" : formatPrice(estimatedDelivery)}</dd>
           </div>
-          <div className="flex justify-between text-lg font-bold border-t border-slate-200 pt-2">
+          <div className="flex justify-between text-lg font-bold border-t border-[#DCE4D9] pt-2">
             <dt>Total</dt>
             <dd>{formatPrice(total)}</dd>
           </div>

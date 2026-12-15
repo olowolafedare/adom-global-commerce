@@ -20,8 +20,8 @@ export async function metadata({ params }: OrderPageProps) {
 async function OrderContent({ order, user }: { order: Awaited<ReturnType<typeof getOrderDetail>>; user: Awaited<ReturnType<typeof requireUser>> }) {
   if (!order) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 text-center">
-        <h1 className="text-2xl font-bold text-slate-900">Order not found</h1>
+      <div className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6 text-center">
+        <h1 className="text-2xl font-bold text-[#183B27]">Order not found</h1>
         <Link href="/account/orders" className="mt-4 inline-block text-emerald-700 underline">
           Back to orders
         </Link>
@@ -34,11 +34,11 @@ async function OrderContent({ order, user }: { order: Awaited<ReturnType<typeof 
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">{order.ref}</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-[#183B27]">{order.ref}</h1>
+          <p className="text-sm text-[#6A7D70]">
             Placed {new Date(order.created_at).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}
           </p>
         </div>
@@ -54,7 +54,7 @@ async function OrderContent({ order, user }: { order: Awaited<ReturnType<typeof 
       </div>
 
       {canConfirmDelivery && (
-        <div className="mb-6 rounded-xl border-2 border-emerald-300 bg-emerald-50 p-4">
+        <div className="mb-6 rounded-xl border-2 border-emerald-300 bg-[#EAF2E8] p-4">
           <p className="font-medium text-emerald-900">Some items are marked as delivered.</p>
           <p className="mt-1 text-sm text-emerald-800">Please confirm receipt to release seller earnings.</p>
           <form
@@ -77,12 +77,12 @@ async function OrderContent({ order, user }: { order: Awaited<ReturnType<typeof 
         <section className="lg:col-span-2 space-y-6">
           {order.seller_orders?.length && order.seller_orders.length > 1 ? (
             <>
-              <h2 className="text-lg font-semibold text-slate-900">Seller orders</h2>
+              <h2 className="text-lg font-semibold text-[#183B27]">Seller orders</h2>
               <div className="space-y-4">
                 {order.seller_orders.map((so) => (
-                  <section key={so.id} className="rounded-xl border border-slate-200 bg-white p-4">
+                  <section key={so.id} className="rounded-xl border border-[#DCE4D9] bg-white p-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
-                      <p className="font-medium text-slate-900">Seller order</p>
+                      <p className="font-medium text-[#183B27]">Seller order</p>
                       <span
                         className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
                           so.status === "delivered" ? "bg-emerald-100 text-emerald-800" :
@@ -118,16 +118,16 @@ async function OrderContent({ order, user }: { order: Awaited<ReturnType<typeof 
                     )}
                     <div className="mt-3 grid gap-2 sm:grid-cols-2 text-sm">
                       <div>
-                        <span className="text-slate-500">Subtotal: </span>
+                        <span className="text-[#6A7D70]">Subtotal: </span>
                         <span className="font-medium">{formatPrice(Number(so.subtotal))}</span>
                       </div>
                       <div>
-                        <span className="text-slate-500">Delivery: </span>
+                        <span className="text-[#6A7D70]">Delivery: </span>
                         <span className="font-medium">{formatPrice(Number(so.delivery_fee))}</span>
                       </div>
                     </div>
                     <div className="mt-2 grid gap-2 sm:grid-cols-2 text-sm">
-                      <div className="text-slate-500">Seller entitlement: <span className="font-medium text-emerald-700">{formatPrice(Number(so.entitlement_amount))}</span></div>
+                      <div className="text-[#6A7D70]">Seller entitlement: <span className="font-medium text-emerald-700">{formatPrice(Number(so.entitlement_amount))}</span></div>
                     </div>
                   </section>
                 ))}
@@ -135,51 +135,51 @@ async function OrderContent({ order, user }: { order: Awaited<ReturnType<typeof 
             </>
           ) : null}
 
-          <h2 className="text-lg font-semibold text-slate-900">Items</h2>
+          <h2 className="text-lg font-semibold text-[#183B27]">Items</h2>
           <div className="space-y-3">
             {order.items?.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col md:flex-row md:items-center gap-3 rounded-lg border border-slate-200 bg-white p-3"
+                className="flex flex-col md:flex-row md:items-center gap-3 rounded-lg border border-[#DCE4D9] bg-white p-3"
               >
                 <div className="flex items-center gap-3">
                   {item.image_url ? (
                     <img src={item.image_url} alt={item.product_name} className="size-16 rounded-lg object-cover" />
                   ) : (
-                    <div className="size-16 rounded-lg bg-emerald-50 flex items-center justify-center">
+                    <div className="size-16 rounded-lg bg-[#EAF2E8] flex items-center justify-center">
                       <span className="text-emerald-700">No image</span>
                     </div>
                   )}
                   <div>
-                    <p className="font-medium text-slate-900">{item.product_name}</p>
-                    <p className="text-sm text-slate-500">Qty: {item.quantity}</p>
+                    <p className="font-medium text-[#183B27]">{item.product_name}</p>
+                    <p className="text-sm text-[#6A7D70]">Qty: {item.quantity}</p>
                   </div>
                 </div>
                 <div className="md:ml-auto text-right">
-                  <p className="font-semibold text-slate-900">{formatPrice(Number(item.line_total))}</p>
-                  <p className="text-sm text-slate-500">{formatPrice(Number(item.unit_price))} each</p>
+                  <p className="font-semibold text-[#183B27]">{formatPrice(Number(item.line_total))}</p>
+                  <p className="text-sm text-[#6A7D70]">{formatPrice(Number(item.unit_price))} each</p>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 text-right">
+          <div className="rounded-xl border border-[#DCE4D9] bg-white p-4 text-right">
             <div className="space-y-1 text-sm">
               <div className="flex justify-end gap-4">
-                <span className="text-slate-500">Subtotal:</span>
+                <span className="text-[#6A7D70]">Subtotal:</span>
                 <span className="font-medium">{formatPrice(Number(order.subtotal))}</span>
               </div>
               <div className="flex justify-end gap-4">
-                <span className="text-slate-500">Delivery:</span>
+                <span className="text-[#6A7D70]">Delivery:</span>
                 <span className="font-medium">{formatPrice(Number(order.delivery_fee))}</span>
               </div>
               {Number(order.discount_total) > 0 && (
                 <div className="flex justify-end gap-4">
-                  <span className="text-slate-500">Discount:</span>
+                  <span className="text-[#6A7D70]">Discount:</span>
                   <span className="font-medium text-emerald-700">-{formatPrice(Number(order.discount_total))}</span>
                 </div>
               )}
-              <hr className="my-2 border-slate-200" />
+              <hr className="my-2 border-[#DCE4D9]" />
               <div className="flex justify-end gap-4 text-lg font-bold">
                 <span>Total:</span>
                 <span>{formatPrice(Number(order.total))}</span>
@@ -189,8 +189,8 @@ async function OrderContent({ order, user }: { order: Awaited<ReturnType<typeof 
         </section>
 
         <section className="space-y-6">
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <h3 className="font-semibold text-slate-900">Delivery address</h3>
+            <div className="rounded-xl border border-[#DCE4D9] bg-white p-4">
+              <h3 className="font-semibold text-[#183B27]">Delivery address</h3>
               <address className="mt-2 not-italic text-sm text-slate-700">
                 {order.address}
                 <br />
@@ -199,16 +199,16 @@ async function OrderContent({ order, user }: { order: Awaited<ReturnType<typeof 
               </address>
             </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <h3 className="font-semibold text-slate-900">Timeline</h3>
+          <div className="rounded-xl border border-[#DCE4D9] bg-white p-4">
+            <h3 className="font-semibold text-[#183B27]">Timeline</h3>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between">
-                <dt className="text-slate-500">Order placed</dt>
+                <dt className="text-[#6A7D70]">Order placed</dt>
                 <dd className="font-medium">{new Date(order.created_at).toLocaleString()}</dd>
               </div>
               {order.seller_orders?.map((so) => (
                 <div key={so.id} className="border-t border-slate-100 pt-2">
-                  <dt className="text-slate-500">Seller order {so.id.slice(0, 8)}</dt>
+                  <dt className="text-[#6A7D70]">Seller order {so.id.slice(0, 8)}</dt>
                   {so.dispatched_at && (
                     <dd className="font-medium text-emerald-700">Dispatched {new Date(so.dispatched_at).toLocaleString()}</dd>
                   )}

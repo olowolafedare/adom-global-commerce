@@ -29,8 +29,8 @@ export default async function SellerLayout({ children }: { children: ReactNode }
           <SiteHeader user={user} isSeller={false} categories={[]} />
           <main className="flex-1 flex items-center justify-center">
             <div className="mx-auto max-w-md px-4 py-16 text-center">
-              <h1 className="text-2xl font-bold text-slate-900">Seller Centre</h1>
-              <p className="mt-4 text-slate-500">
+              <h1 className="text-2xl font-bold text-[#183B27]">Seller Centre</h1>
+              <p className="mt-4 text-[#6A7D70]">
                 You need to be a registered seller to access this area.
               </p>
               <Link
@@ -51,13 +51,13 @@ export default async function SellerLayout({ children }: { children: ReactNode }
       <body className="flex min-h-screen flex-col">
         <SiteHeader user={user} isSeller={true} categories={[]} />
         <main className="flex-1">
-          <nav className="border-b border-slate-200 bg-white" aria-label="Seller navigation">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Seller navigation">
+            <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
                 <li role="presentation">
                   <Link
                     href="/seller/dashboard"
-                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800"
                     role="tab"
                   >
                     Dashboard
@@ -66,7 +66,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
                 <li role="presentation">
                   <Link
                     href="/seller/products"
-                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800"
                     role="tab"
                   >
                     Products
@@ -75,7 +75,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
                 <li role="presentation">
                   <Link
                     href="/seller/orders"
-                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800"
                     role="tab"
                   >
                     Orders
@@ -84,7 +84,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
                 <li role="presentation">
                   <Link
                     href="/seller/earnings"
-                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800"
                     role="tab"
                   >
                     Earnings
@@ -93,7 +93,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
                 <li role="presentation">
                   <Link
                     href="/seller/payouts"
-                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800"
                     role="tab"
                   >
                     Payouts
@@ -102,7 +102,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
                 <li role="presentation">
                   <Link
                     href="/seller/store"
-                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800"
                     role="tab"
                   >
                     Store
@@ -111,7 +111,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
                 <li role="presentation">
                   <Link
                     href="/seller/settings"
-                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+                    className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800"
                     role="tab"
                   >
                     Settings
@@ -120,7 +120,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
               </ul>
             </div>
           </nav>
-          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</div>
+          <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 lg:px-8">{children}</div>
         </main>
       </body>
     </html>

@@ -21,7 +21,7 @@ export function CartBadge() {
   return (
     <Link
       href="/cart"
-      className="relative inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+      className="relative inline-flex items-center gap-2 rounded-full border border-[#DCE4D9] bg-white px-3.5 py-2 text-sm font-semibold text-[#183B27] transition hover:border-[#065F46]/40 hover:bg-[#EAF2E8]"
       aria-label={`Cart, ${count} items`}
     >
       <ShoppingCart className="size-5" aria-hidden="true" />

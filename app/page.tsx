@@ -87,7 +87,7 @@ export default async function HomePage() {
             <button
               type="submit"
               aria-label="Search"
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-emerald-500 text-[#041008] transition hover:bg-emerald-400"
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-[#EAF2E8]0 text-[#041008] transition hover:bg-emerald-400"
             >
               <ArrowRight className="size-4" aria-hidden="true" />
             </button>
@@ -182,7 +182,7 @@ export default async function HomePage() {
             <h2 className="mt-0.5 text-lg font-bold text-[#183B27] sm:text-xl">Latest listings</h2>
           </div>
           <span className="flex items-center gap-3">
-            <span className="hidden text-xs text-slate-500 sm:inline">{products.length} items</span>
+            <span className="hidden text-xs text-[#6A7D70] sm:inline">{products.length} items</span>
             <Link href="/search" className="text-xs font-semibold text-[#065F46] hover:underline">
               View all
             </Link>
@@ -195,7 +195,7 @@ export default async function HomePage() {
             ))}
           </div>
         ) : (
-          <p className="mt-4 rounded-2xl border border-dashed border-[#CBD8CB] bg-white px-6 py-10 text-center text-slate-500">
+          <p className="mt-4 rounded-2xl border border-dashed border-[#CBD8CB] bg-white px-6 py-10 text-center text-[#6A7D70]">
             New approved products from our sellers will appear here soon.
           </p>
         )}
@@ -238,7 +238,7 @@ export default async function HomePage() {
             </p>
             <Link
               href="/seller/register"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-[#065F46] transition hover:bg-emerald-50"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-[#065F46] transition hover:bg-[#EAF2E8]"
             >
               Register as a seller
               <ArrowRight className="size-4" aria-hidden="true" />

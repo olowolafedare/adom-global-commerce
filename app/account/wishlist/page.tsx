@@ -15,28 +15,28 @@ export async function metadata() {
 async function WishlistContent({ userId }: { userId: string }) {
   const wishlist = await getCustomerWishlist(userId);
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <h1 className="text-2xl font-bold text-slate-900">My Wishlist</h1>
+    <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
+      <h1 className="text-2xl font-bold text-[#183B27]">My Wishlist</h1>
       {wishlist.length ? (
         <div className="mt-6 grid gap-4 md:grid-cols-3 lg:grid-cols-4">
           {wishlist.map((item) => (
-            <article key={item.product_id} className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md">
+            <article key={item.product_id} className="group flex flex-col overflow-hidden rounded-2xl border border-[#DCE4D9] bg-white shadow-sm hover:shadow-md">
               <Link href={`/product/${item.product_id}`} className="block">
                 {item.image ? (
                   <img src={item.image} alt={item.name} className="aspect-[4/3] w-full object-cover" loading="lazy" />
                 ) : (
-                  <div className="aspect-[4/3] w-full flex items-center justify-center bg-emerald-50">
+                  <div className="aspect-[4/3] w-full flex items-center justify-center bg-[#EAF2E8]">
                     <span className="text-emerald-700">No image</span>
                   </div>
                 )}
               </Link>
               <div className="flex flex-1 flex-col gap-2 p-4">
                 <p className="text-xs font-medium text-emerald-700">{item.seller}</p>
-                <Link href={`/product/${item.product_id}`} className="line-clamp-2 font-semibold text-slate-900 group-hover:text-emerald-800">
+                <Link href={`/product/${item.product_id}`} className="line-clamp-2 font-semibold text-[#183B27] group-hover:text-emerald-800">
                   {item.name}
                 </Link>
                 <div className="mt-auto flex items-end justify-between pt-1">
-                  <span className="text-lg font-bold text-slate-900">{formatPrice(Number(item.price))}</span>
+                  <span className="text-lg font-bold text-[#183B27]">{formatPrice(Number(item.price))}</span>
                   <form action="/api/wishlist/remove" method="POST" className="inline">
                     <input type="hidden" name="productId" value={item.product_id} />
                     <button type="submit" className="text-sm font-semibold text-red-600 hover:underline" aria-label="Remove from wishlist">
@@ -50,7 +50,7 @@ async function WishlistContent({ userId }: { userId: string }) {
         </div>
       ) : (
         <div className="mt-12 text-center">
-          <p className="text-slate-500">Your wishlist is empty.</p>
+          <p className="text-[#6A7D70]">Your wishlist is empty.</p>
           <Link href="/search" className="mt-4 inline-block rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800">
             Browse products
           </Link>

@@ -50,9 +50,9 @@ export function CheckoutForm({ cart, subtotal, estimatedDelivery, total }: Check
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900">Delivery address</h2>
-        <p className="mt-2 text-sm text-slate-500">Select or enter your delivery address.</p>
+      <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+        <h2 className="text-lg font-semibold text-[#183B27]">Delivery address</h2>
+        <p className="mt-2 text-sm text-[#6A7D70]">Select or enter your delivery address.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="recipient" className="block text-sm font-medium text-slate-700">Recipient name</label>
@@ -77,57 +77,57 @@ export function CheckoutForm({ cart, subtotal, estimatedDelivery, total }: Check
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900">Payment</h2>
-        <p className="mt-2 text-sm text-slate-500">Adom collects payment centrally. You&apos;ll be redirected to the payment provider.</p>
+      <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+        <h2 className="text-lg font-semibold text-[#183B27]">Payment</h2>
+        <p className="mt-2 text-sm text-[#6A7D70]">Adom collects payment centrally. You&apos;ll be redirected to the payment provider.</p>
         <div className="mt-4 space-y-3">
-          <label className="flex items-center gap-3 rounded-lg border border-slate-300 p-4 cursor-pointer hover:bg-slate-50">
+          <label className="flex items-center gap-3 rounded-lg border border-slate-300 p-4 cursor-pointer hover:bg-[#EEF0E4]">
             <input type="radio" name="payment" value="paystack" checked={paymentMethod === "paystack"} onChange={() => setPaymentMethod("paystack")} className="h-4 w-4 text-emerald-700" />
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-lg bg-emerald-100 flex items-center justify-center">
                 <CreditCard className="size-5 text-emerald-700" aria-hidden="true" />
               </div>
               <div>
-                <p className="font-medium text-slate-900">Paystack</p>
-                <p className="text-sm text-slate-500">Card, bank transfer, USSD</p>
+                <p className="font-medium text-[#183B27]">Paystack</p>
+                <p className="text-sm text-[#6A7D70]">Card, bank transfer, USSD</p>
               </div>
             </div>
           </label>
-          <label className="flex items-center gap-3 rounded-lg border border-slate-300 p-4 cursor-pointer hover:bg-slate-50">
+          <label className="flex items-center gap-3 rounded-lg border border-slate-300 p-4 cursor-pointer hover:bg-[#EEF0E4]">
             <input type="radio" name="payment" value="flutterwave" checked={paymentMethod === "flutterwave"} onChange={() => setPaymentMethod("flutterwave")} className="h-4 w-4 text-emerald-700" />
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-lg bg-emerald-100 flex items-center justify-center">
                 <CreditCard className="size-5 text-emerald-700" aria-hidden="true" />
               </div>
               <div>
-                <p className="font-medium text-slate-900">Flutterwave</p>
-                <p className="text-sm text-slate-500">Card, bank transfer, mobile money</p>
+                <p className="font-medium text-[#183B27]">Flutterwave</p>
+                <p className="text-sm text-[#6A7D70]">Card, bank transfer, mobile money</p>
               </div>
             </div>
           </label>
-          <p className="text-xs text-slate-500">Payment provider integration is pending configuration. In production, you will be redirected to complete payment.</p>
+          <p className="text-xs text-[#6A7D70]">Payment provider integration is pending configuration. In production, you will be redirected to complete payment.</p>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900">Order summary</h2>
+      <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+        <h2 className="text-lg font-semibold text-[#183B27]">Order summary</h2>
         <dl className="mt-4 space-y-2 text-sm">
           {cart.map((item) => (
             <div key={item.id} className="flex justify-between">
-              <dt className="text-slate-500">{item.name} × {item.qty}</dt>
+              <dt className="text-[#6A7D70]">{item.name} × {item.qty}</dt>
               <dd className="font-medium">{new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(item.price * item.qty)}</dd>
             </div>
           ))}
-          <hr className="border-slate-200" />
+          <hr className="border-[#DCE4D9]" />
           <div className="flex justify-between">
-            <dt className="text-slate-500">Subtotal</dt>
+            <dt className="text-[#6A7D70]">Subtotal</dt>
             <dd className="font-medium">{new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(subtotal)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-slate-500">Delivery</dt>
+            <dt className="text-[#6A7D70]">Delivery</dt>
             <dd className="font-medium">{estimatedDelivery === 0 ? "Free" : new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(estimatedDelivery)}</dd>
           </div>
-          <div className="flex justify-between text-lg font-bold border-t border-slate-200 pt-2">
+          <div className="flex justify-between text-lg font-bold border-t border-[#DCE4D9] pt-2">
             <dt>Total</dt>
             <dd>{new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(total)}</dd>
           </div>

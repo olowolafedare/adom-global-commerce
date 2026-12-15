@@ -32,10 +32,10 @@ export default async function SellerRegisterPage() {
         <SiteHeader user={user} isSeller={false} categories={[]} />
         <main className="flex-1 flex items-center justify-center py-12">
           <div className="mx-auto max-w-2xl px-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-8">
+            <div className="rounded-xl border border-[#DCE4D9] bg-white p-8">
               <div className="text-center mb-8">
-                <h1 className="text-3xl font-bold text-slate-900">Start selling on Adom</h1>
-                <p className="mt-2 text-slate-500">
+                <h1 className="text-3xl font-bold text-[#183B27]">Start selling on Adom</h1>
+                <p className="mt-2 text-[#6A7D70]">
                   Open your store in minutes. No setup fees, no monthly charges — just a
                   commission on sales.
                 </p>
@@ -46,28 +46,28 @@ export default async function SellerRegisterPage() {
               <form id="sellerRegisterForm" className="space-y-6" action="/api/seller/register" method="post">
                 <input type="hidden" name="sellerType" id="sellerType" value="individual" />
 
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                  <h2 className="text-lg font-semibold text-slate-900">Account type</h2>
-                  <p className="mt-1 text-sm text-slate-500">
+                <div className="rounded-lg border border-[#DCE4D9] bg-[#EEF0E4] p-4">
+                  <h2 className="text-lg font-semibold text-[#183B27]">Account type</h2>
+                  <p className="mt-1 text-sm text-[#6A7D70]">
                     Choose the type that matches how you operate.
                   </p>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    <label className="relative flex cursor-pointer items-center justify-center rounded-lg border-2 border-slate-200 p-4 text-center transition-colors has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                    <label className="relative flex cursor-pointer items-center justify-center rounded-lg border-2 border-[#DCE4D9] p-4 text-center transition-colors has-[:checked]:border-emerald-600 has-[:checked]:bg-[#EAF2E8]">
                       <input type="radio" name="sellerTypeRadio" value="individual" checked className="sr-only" />
-                      <span className="font-medium text-slate-900">Individual</span>
-                      <p className="mt-1 text-sm text-slate-500">Selling as yourself</p>
+                      <span className="font-medium text-[#183B27]">Individual</span>
+                      <p className="mt-1 text-sm text-[#6A7D70]">Selling as yourself</p>
                     </label>
-                    <label className="relative flex cursor-pointer items-center justify-center rounded-lg border-2 border-slate-200 p-4 text-center transition-colors has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                    <label className="relative flex cursor-pointer items-center justify-center rounded-lg border-2 border-[#DCE4D9] p-4 text-center transition-colors has-[:checked]:border-emerald-600 has-[:checked]:bg-[#EAF2E8]">
                       <input type="radio" name="sellerTypeRadio" value="business" className="sr-only" />
-                      <span className="font-medium text-slate-900">Business</span>
-                      <p className="mt-1 text-sm text-slate-500">Registered company</p>
+                      <span className="font-medium text-[#183B27]">Business</span>
+                      <p className="mt-1 text-sm text-[#6A7D70]">Registered company</p>
                     </label>
                   </div>
                 </div>
 
                 <div id="individualFields">
-                  <h2 className="text-lg font-semibold text-slate-900">Personal details</h2>
-                  <p className="mt-1 text-sm text-slate-500">Your legal name will be used for verification and payouts.</p>
+                  <h2 className="text-lg font-semibold text-[#183B27]">Personal details</h2>
+                  <p className="mt-1 text-sm text-[#6A7D70]">Your legal name will be used for verification and payouts.</p>
                   <div className="mt-4 space-y-4">
                     <div>
                       <label htmlFor="legalName" className="block text-sm font-medium text-slate-700">
@@ -86,8 +86,8 @@ export default async function SellerRegisterPage() {
                 </div>
 
                 <div id="businessFields" className="hidden space-y-4">
-                  <h2 className="text-lg font-semibold text-slate-900">Business details</h2>
-                  <p className="mt-1 text-sm text-slate-500">Registered company information for verification and payouts.</p>
+                  <h2 className="text-lg font-semibold text-[#183B27]">Business details</h2>
+                  <p className="mt-1 text-sm text-[#6A7D70]">Registered company information for verification and payouts.</p>
                   <div>
                     <label htmlFor="businessLegalName" className="block text-sm font-medium text-slate-700">
                       Registered business name <span className="text-red-500">*</span>
@@ -130,8 +130,8 @@ export default async function SellerRegisterPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <h2 className="text-lg font-semibold text-slate-900">Store details</h2>
-                  <p className="mt-1 text-sm text-slate-500">How customers will see your store.</p>
+                  <h2 className="text-lg font-semibold text-[#183B27]">Store details</h2>
+                  <p className="mt-1 text-sm text-[#6A7D70]">How customers will see your store.</p>
                   <div>
                     <label htmlFor="storeName" className="block text-sm font-medium text-slate-700">
                       Store name <span className="text-red-500">*</span>
@@ -160,7 +160,7 @@ export default async function SellerRegisterPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <h2 className="text-lg font-semibold text-slate-900">Contact & location</h2>
+                  <h2 className="text-lg font-semibold text-[#183B27]">Contact & location</h2>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
                       <label htmlFor="contactEmail" className="block text-sm font-medium text-slate-700">
@@ -228,8 +228,8 @@ export default async function SellerRegisterPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <h2 className="text-lg font-semibold text-slate-900">Payout details</h2>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <h2 className="text-lg font-semibold text-[#183B27]">Payout details</h2>
+                  <p className="mt-1 text-sm text-[#6A7D70]">
                     Where we send your earnings. You can update this later in Settings.
                   </p>
                   <div>
@@ -275,7 +275,7 @@ export default async function SellerRegisterPage() {
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <div className="rounded-lg border border-[#DCE4D9] bg-[#EEF0E4] p-4">
                   <label className="flex items-start gap-3 cursor-pointer">
                     <input
                       type="checkbox"
@@ -302,7 +302,7 @@ export default async function SellerRegisterPage() {
                   </button>
                 </div>
 
-                <p className="text-center text-sm text-slate-500">
+                <p className="text-center text-sm text-[#6A7D70]">
                   Already have a seller account?{" "}
                   <a href="/seller/dashboard" className="text-emerald-700 underline">
                     Go to Seller Centre

@@ -63,13 +63,13 @@ async function SearchContent({ searchParams }: { searchParams: Awaited<SearchPag
     <>
       <SiteHeader user={user ? { id: user.id, name: user.name, email: user.email, role: user.role } : null} isSeller={isSeller} categories={categories} />
       <main className="flex-1">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-[#183B27]">
                 {q ? `Results for "${q}"` : category ? `Category: ${category}` : "All products"}
               </h1>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-[#6A7D70]">
                 {results.total} product{results.total !== 1 ? "s" : ""} found
               </p>
             </div>
@@ -87,9 +87,9 @@ async function SearchContent({ searchParams }: { searchParams: Awaited<SearchPag
           </div>
 
           {results.products.length === 0 && (
-            <div className="mt-12 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-12 text-center">
+            <div className="mt-12 rounded-2xl border-2 border-dashed border-slate-300 bg-[#EEF0E4] p-12 text-center">
               <p className="text-lg font-medium text-slate-700">No products found</p>
-              <p className="mt-2 text-slate-500">Try adjusting your search or filters.</p>
+              <p className="mt-2 text-[#6A7D70]">Try adjusting your search or filters.</p>
             </div>
           )}
 
@@ -98,7 +98,7 @@ async function SearchContent({ searchParams }: { searchParams: Awaited<SearchPag
               {page > 1 && (
                 <Link
                   href={pageHref(page - 1)}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50"
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
                 >
                   Previous
                 </Link>
@@ -109,7 +109,7 @@ async function SearchContent({ searchParams }: { searchParams: Awaited<SearchPag
               {page < totalPages && (
                 <Link
                   href={pageHref(page + 1)}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50"
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
                 >
                   Next
                 </Link>

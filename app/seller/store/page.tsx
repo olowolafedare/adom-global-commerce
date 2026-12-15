@@ -33,28 +33,28 @@ export default async function SellerStorePage() {
       <body className="flex min-h-screen flex-col">
         <SiteHeader user={user} isSeller={true} categories={[]} />
         <main className="flex-1">
-          <nav className="border-b border-slate-200 bg-white" aria-label="Seller navigation">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Seller navigation">
+            <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
               <ul className="flex flex-wrap gap-1 overflow-x-auto pb-2" role="tablist">
-                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Dashboard</Link></li>
-                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Products</Link></li>
-                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Orders</Link></li>
-                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Earnings</Link></li>
-                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Payouts</Link></li>
-                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Store</Link></li>
-                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800" role="tab">Settings</Link></li>
+                <li role="presentation"><Link href="/seller/dashboard" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Dashboard</Link></li>
+                <li role="presentation"><Link href="/seller/products" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Products</Link></li>
+                <li role="presentation"><Link href="/seller/orders" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Orders</Link></li>
+                <li role="presentation"><Link href="/seller/earnings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Earnings</Link></li>
+                <li role="presentation"><Link href="/seller/payouts" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Payouts</Link></li>
+                <li role="presentation"><Link href="/seller/store" className="whitespace-nowrap rounded-lg bg-[#EAF2E8] px-4 py-2 text-sm font-medium text-emerald-800" role="tab" aria-selected="true">Store</Link></li>
+                <li role="presentation"><Link href="/seller/settings" className="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#EAF2E8] hover:text-emerald-800" role="tab">Settings</Link></li>
               </ul>
             </div>
           </nav>
           <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
             <div className="mb-8">
-              <h1 className="text-2xl font-bold text-slate-900">Store profile</h1>
-              <p className="mt-1 text-slate-500">How your store appears to customers</p>
+              <h1 className="text-2xl font-bold text-[#183B27]">Store profile</h1>
+              <p className="mt-1 text-[#6A7D70]">How your store appears to customers</p>
             </div>
 
             <form action="/api/seller/store" method="post" className="space-y-6">
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <h2 className="text-lg font-semibold text-slate-900">Basic information</h2>
+              <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                <h2 className="text-lg font-semibold text-[#183B27]">Basic information</h2>
                 <div className="mt-4 space-y-4">
                   <div>
                     <label htmlFor="store_name" className="block text-sm font-medium text-slate-700">Store name <span className="text-red-500">*</span></label>
@@ -67,8 +67,8 @@ export default async function SellerStorePage() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <h2 className="text-lg font-semibold text-slate-900">Contact information</h2>
+              <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                <h2 className="text-lg font-semibold text-[#183B27]">Contact information</h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="contact_email" className="block text-sm font-medium text-slate-700">Contact email</label>
@@ -81,8 +81,8 @@ export default async function SellerStorePage() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <h2 className="text-lg font-semibold text-slate-900">Store address</h2>
+              <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                <h2 className="text-lg font-semibold text-[#183B27]">Store address</h2>
                 <div className="mt-4 space-y-4">
                   <div>
                     <label htmlFor="address_line1" className="block text-sm font-medium text-slate-700">Address line 1</label>
@@ -105,40 +105,40 @@ export default async function SellerStorePage() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <h2 className="text-lg font-semibold text-slate-900">Store status</h2>
-                <p className="mt-1 text-sm text-slate-500">Current status: <strong className="text-slate-900 capitalize">{store?.status ?? "unknown"}</strong></p>
+              <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                <h2 className="text-lg font-semibold text-[#183B27]">Store status</h2>
+                <p className="mt-1 text-sm text-[#6A7D70]">Current status: <strong className="text-[#183B27] capitalize">{store?.status ?? "unknown"}</strong></p>
                 {store?.status === "suspended" && (
                   <p className="mt-2 text-sm text-red-600">Your store is suspended. Contact support for assistance.</p>
                 )}
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <h2 className="text-lg font-semibold text-slate-900">Legal information (read-only)</h2>
+              <div className="rounded-xl border border-[#DCE4D9] bg-white p-6">
+                <h2 className="text-lg font-semibold text-[#183B27]">Legal information (read-only)</h2>
                 <dl className="mt-4 space-y-3 text-sm">
                   <div className="flex justify-between">
-                    <dt className="text-slate-500">Seller type</dt>
-                    <dd className="font-medium text-slate-900 capitalize">{store?.seller_type ?? "individual"}</dd>
+                    <dt className="text-[#6A7D70]">Seller type</dt>
+                    <dd className="font-medium text-[#183B27] capitalize">{store?.seller_type ?? "individual"}</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-slate-500">Legal name</dt>
-                    <dd className="font-medium text-slate-900">{store?.legal_name ?? "—"}</dd>
+                    <dt className="text-[#6A7D70]">Legal name</dt>
+                    <dd className="font-medium text-[#183B27]">{store?.legal_name ?? "—"}</dd>
                   </div>
                   {store?.business_registration_number && (
                     <div className="flex justify-between">
-                      <dt className="text-slate-500">Registration number</dt>
-                      <dd className="font-medium text-slate-900">{store.business_registration_number}</dd>
+                      <dt className="text-[#6A7D70]">Registration number</dt>
+                      <dd className="font-medium text-[#183B27]">{store.business_registration_number}</dd>
                     </div>
                   )}
                   {store?.authorized_representative && (
                     <div className="flex justify-between">
-                      <dt className="text-slate-500">Authorized representative</dt>
-                      <dd className="font-medium text-slate-900">{store.authorized_representative}</dd>
+                      <dt className="text-[#6A7D70]">Authorized representative</dt>
+                      <dd className="font-medium text-[#183B27]">{store.authorized_representative}</dd>
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <dt className="text-slate-500">Terms accepted</dt>
-                    <dd className="font-medium text-slate-900">{store?.terms_accepted_at ? new Date(store.terms_accepted_at).toLocaleDateString() : "—"}</dd>
+                    <dt className="text-[#6A7D70]">Terms accepted</dt>
+                    <dd className="font-medium text-[#183B27]">{store?.terms_accepted_at ? new Date(store.terms_accepted_at).toLocaleDateString() : "—"}</dd>
                   </div>
                 </dl>
               </div>
@@ -148,8 +148,8 @@ export default async function SellerStorePage() {
               </div>
             </form>
 
-            <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-6">
-              <h2 className="text-lg font-semibold text-slate-900">Store URL</h2>
+            <div className="mt-8 rounded-xl border border-[#DCE4D9] bg-[#EEF0E4] p-6">
+              <h2 className="text-lg font-semibold text-[#183B27]">Store URL</h2>
               <p className="mt-2 text-sm text-slate-700">
                 Your public store page: <code className="text-emerald-700">{siteOrigin().replace(/^https?:\/\//, "")}/store/{store?.store_name?.toLowerCase().replace(/\s+/g, "-") ?? "your-store"}</code>
               </p>
