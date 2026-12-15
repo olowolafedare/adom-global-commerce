@@ -8,8 +8,8 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const user = await requireUser();
     const { id: sellerOrderId } = await params;
+    const user = await requireUser(`/seller/orders/${sellerOrderId}`);
 
     const sellerOrder = await query<{
       id: string;
