@@ -5,6 +5,8 @@ import { getSellerOrders } from "../../lib/seller";
 import { SiteHeader } from "../../components/SiteHeader";
 import { query } from "../../lib/db";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Orders",
   description: "Manage your orders",
