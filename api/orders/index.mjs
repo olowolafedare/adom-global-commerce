@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 
 import { catalogue, sql } from "../../packages/database/client/index.mjs";
-import { isPublicProduct } from "../../packages/shared/public-product-safety.mjs";
+import { isPublicProduct, PUBLIC_PRODUCT_SQL_FILTER } from "../../packages/shared/public-product-safety.mjs";
 import { errorResponse, requireCustomer } from "../../server/http.mjs";
 import { splitLinesBySeller } from "../../server/lib/marketplace/order-split.mjs";
 import { resolveCommissionRate } from "../../server/lib/marketplace/commissions.mjs";
@@ -20,7 +20,7 @@ async function defaultVariantFor(db, productId) {
     `select v.id, p.name, p.blurb from product_variants v
      join products p on p.id = v.product_id
      where v.product_id = $1 and v.is_available = true
-       and p.status in ('active', 'approved')
+       and p.status in ('active', 'approved') and ${PUBLIC_PRODUCT_SQL_FILTER}
      order by v.is_default desc, v.created_at asc
      limit 1`,
     [productId],
@@ -42,7 +42,7 @@ orderRoutes.get("/cart", async (c) => {
          join carts ca on ca.id = ci.cart_id
          join product_variants v on v.id = ci.variant_id
          join products p on p.id = v.product_id
-         where ca.customer_id = $1 and p.status in ('active', 'approved')
+         where ca.customer_id = $1 and p.status in ('active', 'approved') and ${PUBLIC_PRODUCT_SQL_FILTER}
          order by ci.updated_at asc`,
         [customer.customer.id],
       );
@@ -286,6 +286,7 @@ orderRoutes.post("/orders", async (c) => {
            from product_variants v
            join products p on p.id = v.product_id
            where v.product_id = $1 and v.is_available = true and p.status in ('active', 'approved')
+             and ${PUBLIC_PRODUCT_SQL_FILTER}
            order by v.is_default desc, v.created_at asc
            limit 1`,
           [productId],
