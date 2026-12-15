@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import "./globals.css";
 import { generateOrganizationSchema, generateWebSiteSchema } from "@/lib/structured-data";
 import { siteOrigin } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
