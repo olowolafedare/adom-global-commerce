@@ -5,6 +5,8 @@ import { getSellerPayouts, getSellerEarnings } from "../../lib/seller";
 import { SiteHeader } from "../../components/SiteHeader";
 import { query } from "../../lib/db";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Payouts",
   description: "Manage your payouts",
