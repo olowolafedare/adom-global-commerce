@@ -1,3 +1,5 @@
+import { siteOrigin } from "./site";
+
 interface ProductSchemaProps {
   name: string;
   description: string;
@@ -51,7 +53,7 @@ export function generateProductSchema(props: ProductSchemaProps) {
     category,
     offers: {
       "@type": "Offer",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/product/${sku}`,
+      url: `${siteOrigin()}/product/${sku}`,
       priceCurrency: currency,
       price: price.toFixed(2),
       availability: `https://schema.org/${availability}`,
@@ -116,12 +118,13 @@ export function generateProductSchema(props: ProductSchemaProps) {
 }
 
 export function generateOrganizationSchema() {
+  const origin = siteOrigin();
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "Adom Global Commerce",
-    url: "https://adom-global-commerce.xedruo.com",
-    logo: "https://adom-global-commerce.xedruo.com/logo.png",
+    url: origin,
+    logo: `${origin}/logo.png`,
     sameAs: [
       "https://twitter.com/adomcommerce",
       "https://facebook.com/adomcommerce",
@@ -145,16 +148,17 @@ export function generateOrganizationSchema() {
 }
 
 export function generateWebSiteSchema() {
+  const origin = siteOrigin();
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Adom Global Commerce",
-    url: "https://adom-global-commerce.xedruo.com",
+    url: origin,
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: "https://adom-global-commerce.xedruo.com/search?q={search_term_string}",
+        urlTemplate: `${origin}/search?q={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },

@@ -6,6 +6,7 @@ import { ProductArt } from "@/components/ProductArt";
 import { SiteHeader } from "@/components/SiteHeader";
 import { query } from "@/lib/db";
 import { generateProductSchema, generateBreadcrumbSchema } from "@/lib/structured-data";
+import { siteOrigin } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +41,7 @@ async function ProductContent({ product, user }: { product: Awaited<ReturnType<t
     : false;
   const categories = await listCategories().catch(() => []);
 
+  const origin = siteOrigin();
   const productSchema = generateProductSchema({
     name: product.name,
     description: product.blurb,
@@ -50,16 +52,16 @@ async function ProductContent({ product, user }: { product: Awaited<ReturnType<t
     currency: "NGN",
     availability: product.stock > 0 ? "InStock" : "OutOfStock",
     sellerName: product.seller,
-    sellerUrl: `${process.env.NEXT_PUBLIC_SITE_URL}/seller/${product.seller}`,
+    sellerUrl: `${origin}/seller/${product.seller}`,
     rating: product.rating,
     reviewCount: product.reviews,
     category: product.category,
   });
 
   const breadcrumbSchema = generateBreadcrumbSchema([
-    { name: "Home", url: `${process.env.NEXT_PUBLIC_SITE_URL}/` },
-    { name: "Products", url: `${process.env.NEXT_PUBLIC_SITE_URL}/search` },
-    { name: product.name, url: `${process.env.NEXT_PUBLIC_SITE_URL}/product/${product.id}` },
+    { name: "Home", url: `${origin}/` },
+    { name: "Products", url: `${origin}/search` },
+    { name: product.name, url: `${origin}/product/${product.id}` },
   ]);
 
   return (

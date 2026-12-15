@@ -4,6 +4,7 @@ import { currentUser } from "../../lib/auth";
 import { getSellerProfile } from "../../lib/seller";
 import { SiteHeader } from "../../components/SiteHeader";
 import { query } from "../../lib/db";
+import { siteOrigin } from "../../lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -150,7 +151,7 @@ export default async function SellerStorePage() {
             <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-6">
               <h2 className="text-lg font-semibold text-slate-900">Store URL</h2>
               <p className="mt-2 text-sm text-slate-700">
-                Your public store page: <code className="text-emerald-700">adom-global-commerce.xedruo.com/store/{store?.store_name?.toLowerCase().replace(/\s+/g, "-") ?? "your-store"}</code>
+                Your public store page: <code className="text-emerald-700">{siteOrigin().replace(/^https?:\/\//, "")}/store/{store?.store_name?.toLowerCase().replace(/\s+/g, "-") ?? "your-store"}</code>
               </p>
             </div>
           </div>
