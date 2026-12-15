@@ -1,15 +1,75 @@
-import { formatPrice } from "@/lib/catalog";
+"use client";
+
+import { useEffect, useState } from "react";
+
 import { readCart } from "@/lib/cart";
-import { getCartProducts } from "@/lib/cart-products";
 import { CheckoutForm } from "./checkout-form";
 import { CheckoutSummary } from "./checkout-summary";
 
-export const dynamic = "force-dynamic";
+interface ApiProduct {
+  id: string;
+  name: string;
+  price: number;
+  seller: string | null;
+}
 
-export default async function CheckoutPage() {
-  const cart = readCart();
+interface CheckoutLine {
+  id: string;
+  qty: number;
+  name: string;
+  price: number;
+  seller: string;
+}
 
-  if (!cart.length) {
+export default function CheckoutPage() {
+  const [lines, setLines] = useState<CheckoutLine[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const cart = readCart();
+      if (!cart.length) {
+        if (!cancelled) setLines([]);
+        return;
+      }
+      const enriched = await Promise.all(
+        cart.map(async (line) => {
+          let product: ApiProduct | null = null;
+          try {
+            const res = await fetch(`/api/products/${encodeURIComponent(line.id)}`, {
+              credentials: "same-origin",
+            });
+            if (res.ok) product = (await res.json()) as ApiProduct;
+          } catch {
+            product = null;
+          }
+          return {
+            id: line.id,
+            qty: line.qty,
+            name: product?.name ?? `Product ${line.id}`,
+            price: product?.price ?? 0,
+            seller: product?.seller ?? "Unknown seller",
+          } satisfies CheckoutLine;
+        }),
+      );
+      if (!cancelled) setLines(enriched);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (lines === null) {
+    return (
+      <main className="flex-1 flex items-center justify-center">
+        <div className="text-center px-4">
+          <p className="text-slate-500">Loading checkout…</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!lines.length) {
     return (
       <main className="flex-1 flex items-center justify-center">
         <div className="text-center px-4">
@@ -19,21 +79,6 @@ export default async function CheckoutPage() {
       </main>
     );
   }
-
-  const productIds = cart.map((l) => l.id);
-  const products = await getCartProducts(productIds);
-  const productMap = new Map(products.map((p) => [p.id, p]));
-
-  const lines = cart.map((l) => {
-    const product = productMap.get(l.id);
-    return {
-      id: l.id,
-      qty: l.qty,
-      name: product?.name ?? `Product ${l.id}`,
-      price: product?.price ?? 0,
-      seller: product?.seller ?? "Unknown seller",
-    };
-  });
 
   const subtotal = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
   const estimatedDelivery = subtotal >= 150000 ? 0 : 3500;
