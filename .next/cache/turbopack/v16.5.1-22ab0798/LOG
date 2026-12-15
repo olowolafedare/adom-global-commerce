@@ -1710,3 +1710,22 @@ FAM | META SEQ | SST SEQ         | RANGE
   0 | 00000837 | 00000824 00000832 OBSOLETE SST
     |          | 00000824 00000832 SST DELETED
     |          | 00000825 00000833 META DELETED
+Time 2026-12-15T13:40:58.1819103Z
+Commit 00000846 2790 keys in 8ms 501µs 500ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000843 | 00000842 SST    |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (0 MiB, fresh, 38 bytes, 1 entries, 0 tombstones)
+  3 | 00000844 | 00000841 SST    | [================================================================================================]   | 02682bf802610414-fa0d76d35801075b (0 MiB, fresh, 632 bytes, 46 entries, 23 tombstones)
+  1 | 00000845 | 00000839 SST    | [==================================================================================================] | 006bcce6408663a7-ffff9236c9849353 (0 MiB, fresh, 958556 bytes, 2193 entries, 23 tombstones)
+  2 | 00000846 | 00000840 SST    | [==================================================================================================] | 00fe779583b020ca-ff9c2a8c6280925e (1 MiB, fresh, 1151437 bytes, 550 entries, 23 tombstones)
+  0 | 00000848 | Compaction:
+  0 | 00000848 | MERGE (1 keys):
+  0 | 00000848 | 00000836 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000848 | 00000842 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000848 | 00000847 OUTPUT |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (compacted)
+Time 2026-12-15T13:40:58.2682062Z
+Commit 00000849 1 keys in 11ms 411µs 300ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000848 | 00000847 SST    |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (0 MiB, compacted, 38 bytes, 1 entries, 0 tombstones)
+  0 | 00000848 | 00000836 00000842 OBSOLETE SST
+    |          | 00000836 00000842 SST DELETED
+    |          | 00000837 00000843 META DELETED

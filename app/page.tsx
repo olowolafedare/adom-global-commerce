@@ -268,29 +268,6 @@ export default async function HomePage() {
           </section>
         ))}
 
-      <Reveal className="mt-12">
-        <section className="adom-canvas relative mb-12 overflow-hidden rounded-3xl bg-[#065F46] px-6 py-8 text-white sm:px-10">
-          <div className="adom-topo absolute inset-0" aria-hidden="true" />
-          <div className="relative">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-200">
-              For sellers
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">Are you a seller?</h2>
-            <p className="mt-2 max-w-2xl text-emerald-50/85">
-              Individuals and registered businesses can open a seller account instantly with
-              their Adom login. List products, get admin approval, sell, and get paid after
-              confirmed delivery.
-            </p>
-            <Link
-              href="/seller/register"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-[#065F46] transition hover:bg-[#EAF2E8]"
-            >
-              Register as a seller
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </section>
-      </Reveal>
       </div>
     </>
   );

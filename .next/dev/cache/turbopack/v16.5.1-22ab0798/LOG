@@ -1195,3 +1195,15 @@ Commit 00000664 3070 keys in 18ms 906µs 500ns
 FAM | META SEQ | SST SEQ         | RANGE
   0 | 00000663 | 00000662 SST    |                                                                             [==========]             | c44bdff4074eecdb-e12ef9d2eb86ceeb (0 MiB, fresh, 2132 bytes, 2 entries, 0 tombstones)
   1 | 00000664 | 00000661 SST    | [==================================================================================================] | 0023ae4b2e554313-fff885a51a8f62c5 (0 MiB, fresh, 985008 bytes, 3068 entries, 0 tombstones)
+Time 2026-12-15T13:39:43.7593935Z
+Commit 00000719 954 keys in 21ms 786µs 700ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000716 | 00000715 SST    |                                                                             [==========]             | c44bdff4074eecdb-e12ef9d2eb86ceeb (0 MiB, fresh, 2347 bytes, 2 entries, 0 tombstones)
+  3 | 00000717 | 00000713 SST    |   [================================================================================================] | 06809616bb9e3d07-ffb52a65d783156a (0 MiB, fresh, 905 bytes, 67 entries, 62 tombstones)
+  1 | 00000718 | 00000714 SST    | [==================================================================================================] | 00b29b4e82162c6b-ff7088741ffab55a (1 MiB, fresh, 1862887 bytes, 693 entries, 62 tombstones)
+  2 | 00000719 | 00000712 SST    | [==================================================================================================] | 00dfc5bf236812df-ff7088741ffab55a (0 MiB, fresh, 589219 bytes, 192 entries, 62 tombstones)
+Time 2026-12-15T13:41:04.8412946Z
+Commit 00000723 3075 keys in 8ms 187µs 500ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000722 | 00000721 SST    |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (0 MiB, fresh, 38 bytes, 1 entries, 0 tombstones)
+  1 | 00000723 | 00000720 SST    | [==================================================================================================] | 0023ae4b2e554313-fff885a51a8f62c5 (1 MiB, fresh, 1247847 bytes, 3074 entries, 0 tombstones)
