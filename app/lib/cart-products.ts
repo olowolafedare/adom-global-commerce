@@ -32,7 +32,7 @@ export async function getCartProducts(productIds: string[]): Promise<CartProduct
          select price from product_variants where product_id = p.id
           order by is_default desc, created_at asc limit 1
        ) v on true
-       where p.id in (${placeholders}) and p.status in ('active', 'approved')`,
+       where p.id in (${placeholders}) and p.status in ('active', 'approved') and ${PUBLIC_PRODUCT_SQL_FILTER}`,
     productIds,
   );
   return rows.filter(isPublicProduct).map((r) => ({
