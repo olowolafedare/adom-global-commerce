@@ -147,3 +147,11 @@
 {"timestamp":"01:04:54.307","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
 {"timestamp":"01:07:48.563","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
 {"timestamp":"01:07:57.774","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:08:37.729","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:08:57.208","source":"Server","level":"ERROR","message":"⨯ TypeError: Cannot read properties of undefined (reading '$$typeof')"}
+{"timestamp":"01:08:57.363","source":"Browser","level":"WARN","message":"Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\"smooth\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior"}
+{"timestamp":"01:08:57.477","source":"Server","level":"ERROR","message":"⨯ Error: Connection terminated unexpectedly"}
+{"timestamp":"01:08:57.566","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mDetected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\\\"smooth\\\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior\\u001b[39m\""}
+{"timestamp":"01:08:57.695","source":"Browser","level":"ERROR","message":"Uncaught Error: Connection terminated unexpectedly"}
+{"timestamp":"01:08:57.696","source":"Server","level":"ERROR","message":"[browser] \"\\u001b[31mUncaught Error: Connection terminated unexpectedly\\u001b[39m\""}
+{"timestamp":"01:09:13.221","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
