@@ -2,28 +2,16 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Trash2, Plus, Minus, ShoppingBag, Truck } from "lucide-react";
+import { Plus, Minus, ShoppingBag, Truck } from "lucide-react";
 
 import { readCart, writeCart, CART_EVENT, syncCartToServer, type CartLine } from "@/lib/cart";
 import { formatPrice } from "@/lib/catalog";
 
-interface CartProduct {
-  id: string;
-  name: string;
-  price: number;
-  seller: string | null;
-  image: string | null;
-  stock: number;
-}
-
 interface CartContentProps {
   cart: (CartLine & { name: string; price: number; seller?: string; stock: number; image: string | null })[];
-  subtotal: number;
-  estimatedDelivery: number;
-  total: number;
 }
 
-export function CartContent({ cart, subtotal, estimatedDelivery, total }: CartContentProps) {
+export function CartContent({ cart }: CartContentProps) {
   const [lines, setLines] = useState(cart);
   const [isServerSynced, setIsServerSynced] = useState(false);
 
@@ -53,6 +41,10 @@ export function CartContent({ cart, subtotal, estimatedDelivery, total }: CartCo
       syncCartToServer(lines).then(() => setIsServerSynced(true));
     }
   }, [lines, isServerSynced]);
+
+  const subtotal = lines.reduce((sum, l) => sum + l.qty * l.price, 0);
+  const estimatedDelivery = subtotal >= 150000 ? 0 : 3500;
+  const total = subtotal + estimatedDelivery;
 
   if (!lines.length) {
     return (

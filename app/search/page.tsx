@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { formatPrice } from "@/lib/catalog";
 import { searchProducts, listCategories } from "@/lib/catalog";
 import { ProductCard } from "@/components/ProductCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { query } from "@/lib/db";
+import { SearchSort } from "./SearchSort";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +48,17 @@ async function SearchContent({ searchParams }: { searchParams: Awaited<SearchPag
 
   const totalPages = Math.ceil(results.total / limit);
 
+  const pageHref = (n: number) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (category) params.set("category", category);
+    if (searchParams.min) params.set("min", searchParams.min);
+    if (searchParams.max) params.set("max", searchParams.max);
+    if (sort !== "newest") params.set("sort", sort);
+    params.set("page", String(n));
+    return `/search?${params.toString()}`;
+  };
+
   return (
     <>
       <SiteHeader user={user ? { id: user.id, name: user.name, email: user.email, role: user.role } : null} isSeller={isSeller} categories={categories} />
@@ -65,23 +76,7 @@ async function SearchContent({ searchParams }: { searchParams: Awaited<SearchPag
 
             <div className="flex items-center gap-2">
               <label htmlFor="sort" className="sr-only">Sort by</label>
-              <select
-                id="sort"
-                name="sort"
-                defaultValue={sort}
-                onChange={(e) => {
-                  const url = new URL(window.location.href);
-                  url.searchParams.set("sort", e.target.value);
-                  url.searchParams.delete("page");
-                  window.location.href = url.toString();
-                }}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              >
-                <option value="newest">Newest</option>
-                <option value="low">Price: low to high</option>
-                <option value="high">Price: high to low</option>
-                <option value="rating">Top rated</option>
-              </select>
+              <SearchSort sort={sort} />
             </div>
           </div>
 
@@ -102,7 +97,7 @@ async function SearchContent({ searchParams }: { searchParams: Awaited<SearchPag
             <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
               {page > 1 && (
                 <Link
-                  href={`/search?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(window.location.search).entries()), page: String(page - 1) }).toString()}`}
+                  href={pageHref(page - 1)}
                   className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50"
                 >
                   Previous
@@ -113,7 +108,7 @@ async function SearchContent({ searchParams }: { searchParams: Awaited<SearchPag
               </span>
               {page < totalPages && (
                 <Link
-                  href={`/search?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(window.location.search).entries()), page: String(page + 1) }).toString()}`}
+                  href={pageHref(page + 1)}
                   className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50"
                 >
                   Next
