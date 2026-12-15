@@ -24,8 +24,7 @@ export default async function AdminPayoutsPage(searchParams: Promise<{ status?: 
   const pageNum = Math.max(1, parseInt(page ?? "1", 10));
 
   return (
-    <html lang="en">
-      <body className="flex min-h-screen flex-col">
+      <div className="flex min-h-screen flex-col">
         <main className="flex-1">
           <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Admin navigation">
             <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
@@ -132,8 +131,7 @@ export default async function AdminPayoutsPage(searchParams: Promise<{ status?: 
             )}
           </div>
         </main>
-      </body>
-    </html>
+      </div>
   );
 }
 

@@ -28,8 +28,7 @@ export default async function SellerDashboardPage() {
   const stats = await getSellerDashboardStats(sellerId);
 
   return (
-    <html lang="en">
-      <body className="flex min-h-screen flex-col">
+      <div className="flex min-h-screen flex-col">
         <SiteHeader user={user} isSeller={true} categories={[]} />
         <main className="flex-1">
           <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Seller navigation">
@@ -159,7 +158,6 @@ export default async function SellerDashboardPage() {
             </div>
           </div>
         </main>
-      </body>
-    </html>
+      </div>
   );
 }

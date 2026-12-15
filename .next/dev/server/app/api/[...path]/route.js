@@ -1,6 +1,6 @@
 var R=require("../../../chunks/[turbopack]_runtime.js")("server/app/api/[...path]/route.js")
 R.c("server/chunks/packages_storage_r2_mjs_088x70xq3u3g9._.js")
-R.c("server/chunks/[root-of-the-server]__07dt3a37pz401._.js")
+R.c("server/chunks/[root-of-the-server]__1tvvy6bw23mrn._.js")
 R.c("server/chunks/node_modules_next_dist_023l99_3-uoql._.js")
 R.c("server/chunks/node_modules_drizzle-orm_04q503f5e_42h._.js")
 R.c("server/chunks/[root-of-the-server]__1xjqe7xv9iquo._.js")

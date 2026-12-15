@@ -27,8 +27,7 @@ export default async function SellerRegisterPage() {
   }
 
   return (
-    <html lang="en">
-      <body className="flex min-h-screen flex-col">
+      <div className="flex min-h-screen flex-col">
         <SiteHeader user={user} isSeller={false} categories={[]} />
         <main className="flex-1 flex items-center justify-center py-12">
           <div className="mx-auto max-w-2xl px-4">
@@ -312,7 +311,6 @@ export default async function SellerRegisterPage() {
             </div>
           </div>
         </main>
-      </body>
-    </html>
+      </div>
   );
 }
