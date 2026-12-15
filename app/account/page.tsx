@@ -97,19 +97,6 @@ async function AccountContent({ user }: { user: Awaited<ReturnType<typeof requir
           </nav>
         </section>
 
-        <section className="md:col-span-2 rounded-2xl border border-[#DCE4D9] bg-[#EAF2E8] p-6">
-          <h2 className="text-lg font-semibold text-emerald-900">Sell on Adom</h2>
-          <p className="mt-2 text-emerald-800">
-            Turn your Adom account into a seller storefront. Register as an individual or
-            business, list products, and get paid after confirmed delivery.
-          </p>
-          <Link
-            href="/seller/register"
-            className="mt-4 inline-block rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800"
-          >
-            Register as a seller
-          </Link>
-        </section>
       </div>
     </div>
   );
