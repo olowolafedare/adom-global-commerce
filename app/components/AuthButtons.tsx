@@ -24,7 +24,7 @@ export function SignInButton({
       onClick={() => signIn(next)}
       className={
         className ||
-        "rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+        "rounded-full bg-[#047857] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#065F46]"
       }
     >
       {label}
@@ -44,9 +44,9 @@ export function SignOutButton({ className = "" }: { className?: string }) {
         setBusy(true);
         try {
           await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
-        } catch {
-
-        }
+      } catch {
+        /* ignore network failures during sign-out */
+      }
         router.push("/");
         router.refresh();
       }}

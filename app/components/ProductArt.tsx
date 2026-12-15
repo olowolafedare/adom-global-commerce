@@ -63,7 +63,6 @@ export function ProductArt({
   if (src && src !== failedSrc) {
     return (
       <div className={`relative overflow-hidden bg-[#EAF2E8] ${className}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
           alt={product.name}
