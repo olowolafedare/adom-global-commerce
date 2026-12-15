@@ -8,6 +8,7 @@ import { formatPrice, type Product } from "../lib/catalog";
 import { AddToCartButton } from "./AddToCartButton";
 import { ProductArt } from "./ProductArt";
 import { StarRating, softEase } from "./primitives";
+import { WishlistButton } from "./WishlistButton";
 
 function categoryLabel(slug: string): string {
   const words = slug.replace(/[-_]+/g, " ").trim();
@@ -55,8 +56,9 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
             </span>
           ) : null}
         </div>
+        <WishlistButton productId={product.id} />
         {product.express ? (
-          <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-white/85 px-2 py-1 text-[11px] font-semibold text-[#047857] backdrop-blur">
+          <span className="absolute right-3 top-14 flex items-center gap-1 rounded-full bg-white/85 px-2 py-1 text-[11px] font-semibold text-[#047857] backdrop-blur">
             <Truck className="size-2.5" aria-hidden="true" />
             Express
           </span>

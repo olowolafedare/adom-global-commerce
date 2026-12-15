@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { generateOrganizationSchema, generateWebSiteSchema } from "@/lib/structured-data";
 import { siteOrigin } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
+import { MobileTabBar } from "@/components/MobileTabBar";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -58,7 +59,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={generateOrganizationSchema()} />
         <JsonLd data={generateWebSiteSchema()} />
       </head>
-      <body className="min-h-screen bg-background text-foreground">{children}</body>
+      <body className="min-h-screen bg-background text-foreground">
+        {children}
+        <MobileTabBar />
+      </body>
     </html>
   );
 }

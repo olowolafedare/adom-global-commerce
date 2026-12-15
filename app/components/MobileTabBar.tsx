@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { Grid2X2, Heart, Store, Tag, UserRound } from "lucide-react";
 
 export function MobileTabBar() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
+  if (pathname.startsWith("/seller") || pathname.startsWith("/admin")) return null;
   const items = [
     { label: "Home", href: "/", icon: Store, active: pathname === "/" },
     { label: "Categories", href: "/#categories", icon: Grid2X2, active: false },
@@ -14,7 +15,9 @@ export function MobileTabBar() {
     { label: "Profile", href: "/account", icon: UserRound, active: pathname.startsWith("/account") && !pathname.startsWith("/account/wishlist") },
   ];
   return (
-    <nav
+    <>
+      <div className="h-[66px] sm:hidden" aria-hidden="true" />
+      <nav
       aria-label="Main navigation"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-[#DDE5DA] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-5px_20px_rgba(12,47,27,0.12)] backdrop-blur-xl sm:hidden"
     >
@@ -38,6 +41,7 @@ export function MobileTabBar() {
           );
         })}
       </div>
-    </nav>
+      </nav>
+    </>
   );
 }

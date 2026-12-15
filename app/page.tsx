@@ -16,10 +16,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { listCategories, listPublicProducts } from "./lib/catalog";
-import { MobileTabBar } from "./components/MobileTabBar";
+import { currentUser } from "./lib/auth";
+import { listCategories, listPublicProducts, searchProducts, type Product } from "./lib/catalog";
+import { query } from "./lib/db";
 import { ProductCard } from "./components/ProductCard";
 import { Reveal } from "./components/primitives";
+import { SiteHeader } from "./components/SiteHeader";
 
 export const dynamic = "force-dynamic";
 
