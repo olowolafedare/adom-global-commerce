@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getAdminSellers, getAdminSellerDetail } from "../../lib/admin";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Sellers",
   description: "Manage sellers",
