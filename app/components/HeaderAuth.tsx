@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
-import { SignInButton, SignOutButton } from "./AuthButtons";
+import { SignOutButton } from "./AuthButtons";
+import { requestAuth } from "./AuthModal";
 
 export interface HeaderUser {
   name: string | null;
@@ -19,11 +19,18 @@ export function HeaderAuth({
   user: HeaderUser | null;
   isSeller: boolean;
 }) {
-  const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
 
   if (!user) {
-    return <SignInButton next={pathname} />;
+    return (
+      <button
+        type="button"
+        onClick={requestAuth}
+        className="rounded-full bg-[#047857] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#065F46]"
+      >
+        Sign in
+      </button>
+    );
   }
 
   const label = (user.name || user.email || "Adom member").slice(0, 1).toUpperCase();

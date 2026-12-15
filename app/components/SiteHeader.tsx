@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Heart, Search } from "lucide-react";
 
 import type { SessionUser } from "../lib/auth";
+import { AuthModal } from "./AuthModal";
 import { CartBadge } from "./CartBadge";
 import { HeaderAuth } from "./HeaderAuth";
 import { AdomMark } from "./primitives";
@@ -17,6 +18,7 @@ export async function SiteHeader({
 }) {
   return (
     <header className="sticky top-0 z-30 border-b border-[#DCE4D9] bg-[#F8FAFC]/95 backdrop-blur-xl">
+      <AuthModal />
       <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 py-3 sm:gap-6 sm:px-8">
         <Link href="/" className="shrink-0" aria-label="Adom Global Commerce home">
           <AdomMark tone="dark" />
@@ -46,6 +48,13 @@ export async function SiteHeader({
         </form>
 
         <nav className="flex items-center gap-2" aria-label="Account and cart">
+          <Link
+            href="/account/wishlist"
+            aria-label="Saved items"
+            className="grid size-10 place-items-center rounded-full border border-[#DCE4D9] bg-white text-[#183B27] transition hover:border-[#065F46]/40 hover:bg-[#EAF2E8]"
+          >
+            <Heart className="size-5" aria-hidden="true" />
+          </Link>
           <CartBadge />
           <HeaderAuth
             user={user ? { name: user.name, email: user.email, role: user.role } : null}
