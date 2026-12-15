@@ -3,7 +3,7 @@
   "name": "adom-global-commerce",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-26",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "no_handle_cross_request_promise_resolution"],
   "vars": {
     "RUNTIME_TARGET": "cloudflare",
     "XEDRUO_CENTRAL_AUTH_URL": "https://auth.xedruo.com",

@@ -93,9 +93,23 @@ export function sql(env) {
       workerPoolUrl = connectionString;
     }
     const activePool = workerPool;
+    const isTransient = (error) =>
+      /timeout|socket|ECONNRESET|ECONNREFUSED|Connection terminated|read timeout|terminating connection/i.test(
+        String(error?.message ?? error),
+      );
     return {
       orm: drizzle(activePool, { schema }),
-      query: async (text, values = []) => (await activePool.query(text, values)).rows,
+      query: async (text, values = []) => {
+        try {
+          return (await activePool.query(text, values)).rows;
+        } catch (error) {
+          // Cold Neon computes/Hyperdrive sockets fail the first query
+          // after idle; the retry runs on a fresh pooled connection
+          // against the now-awake database.
+          if (!isTransient(error)) throw error;
+          return (await activePool.query(text, values)).rows;
+        }
+      },
       transaction: async (operation) => {
         const client = await activePool.connect();
         try {
