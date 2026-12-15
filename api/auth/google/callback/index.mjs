@@ -20,6 +20,7 @@ import {
   openRegistration,
   registrationCookieOptions,
   clearRegistrationCookieOptions,
+  getAdomOrigin,
   ADOM_REGISTRATION_COOKIE,
 } from "../../../../server/lib/auth/registration-cookie.mjs";
 import { ensureLocalAccount } from "../../../../server/lib/auth/account-store.mjs";
@@ -41,13 +42,11 @@ googleCallbackRoute.get("/", async (c) => {
     const url = new URL(c.req.url);
     const code = url.searchParams.get("code")?.trim() ?? "";
     const state = url.searchParams.get("state");
-    const origin =
-      env.ADOM_FRONTEND_ORIGIN ||
-      (typeof process !== "undefined"
-        ? process.env.ADOM_FRONTEND_ORIGIN
-        : undefined);
-    if (!origin) {
-      logApiError(scope, new Error("ADOM_FRONTEND_ORIGIN is not configured."));
+    let origin;
+    try {
+      origin = getAdomOrigin(env);
+    } catch (error) {
+      logApiError(scope, error);
       return c.json(
         { error: "Authentication configuration is missing." },
         500,

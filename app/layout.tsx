@@ -1,12 +1,11 @@
 import { Metadata } from "next";
 import { generateOrganizationSchema, generateWebSiteSchema } from "@/lib/structured-data";
+import { siteOrigin } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    metadataBase: new URL(
-      process.env.NEXT_PUBLIC_SITE_URL ?? "https://adom-global-commerce.xedruo.com",
-    ),
+    metadataBase: new URL(siteOrigin()),
     title: "Adom Global Commerce - Multi-Vendor Marketplace",
     description: "Shop from verified sellers across categories. Secure payments, seller-managed delivery, and buyer protection.",
     keywords: ["marketplace", "multi-vendor", "ecommerce", "Nigeria", "online shopping"],
@@ -27,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       locale: "en_NG",
-      url: "https://adom-global-commerce.xedruo.com",
+      url: siteOrigin(),
       siteName: "Adom Global Commerce",
       title: "Adom Global Commerce - Multi-Vendor Marketplace",
       description: "Shop from verified sellers across categories. Secure payments, seller-managed delivery, and buyer protection.",
