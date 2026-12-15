@@ -9,7 +9,7 @@ interface CheckoutSummaryProps {
   total: number;
 }
 
-export function CheckoutSummary({ cart, subtotal, estimatedDelivery, total }: CheckoutSummaryProps) {
+export function CheckoutSummary({ subtotal, estimatedDelivery, total }: CheckoutSummaryProps) {
   const formatPrice = (value: number) => {
     return new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(value);
   };
@@ -76,8 +76,4 @@ export function CheckoutSummary({ cart, subtotal, estimatedDelivery, total }: Ch
       </div>
     </div>
   );
-}
-
-function formatPrice(value: number): string {
-  return new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(value);
 }

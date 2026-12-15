@@ -1,6 +1,7 @@
 {
   "/_not-found/page": "app/_not-found/page.js",
   "/account/page": "app/account/page.js",
+  "/account/wishlist/page": "app/account/wishlist/page.js",
   "/auth/start/route": "app/auth/start/route.js",
   "/category/[slug]/page": "app/category/[slug]/page.js",
   "/page": "app/page.js",
