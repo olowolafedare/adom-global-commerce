@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { isPublicProduct } from "../../packages/shared/public-product-safety.mjs";
 
 import { hasDatabase, mapProduct, sql } from "../../packages/database/client/index.mjs";
 import { CATEGORY_LIST, PRODUCT_CATALOGUE } from "../../packages/shared/catalog.mjs";
@@ -26,7 +27,7 @@ const PRODUCT_SELECT = `
     ) v on true`;
 
 const bundledProducts = () =>
-  PRODUCT_CATALOGUE.filter((product) => product.status === "active").map(mapProduct);
+  PRODUCT_CATALOGUE.filter((product) => product.status === "active").map(mapProduct).filter(isPublicProduct);
 
 function mediaBase(env) {
   return (env.PUBLIC_MEDIA_URL || env.ADOM_BACKEND_ORIGIN || "").replace(/\/+$/, "");
@@ -41,7 +42,7 @@ productRoutes.get("/products", async (c) => {
       const rows = await db.query(
         `${PRODUCT_SELECT} where p.status in ('active', 'approved') order by p.created_at asc limit 240`,
       );
-      return c.json({ source: "database", products: rows.map(mapProduct) });
+      return c.json({ source: "database", products: rows.map(mapProduct).filter(isPublicProduct) });
     } finally {
       await db.close();
     }
@@ -64,7 +65,9 @@ productRoutes.get("/products/:id", async (c) => {
         [c.req.param("id")],
       );
       if (!rows[0]) return c.json({ error: "Product not found." }, 404);
-      return c.json(mapProduct(rows[0]));
+      const product = mapProduct(rows[0]);
+      if (!isPublicProduct(product)) return c.json({ error: "Product not found." }, 404);
+      return c.json(product);
     } finally {
       await db.close();
     }
