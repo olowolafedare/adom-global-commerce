@@ -1692,3 +1692,21 @@ FAM | META SEQ | SST SEQ         | RANGE
     |          | 00000786 00000787 00000793 00000804 00000810 00000818 00000819 SST DELETED
     |          | 00000811 00000820 META DELETED
     |          | 00000789 00000797 00000809 00000823 META DELETED
+Time 2026-12-15T13:31:09.0280509Z
+Commit 00000835 150 keys in 20ms 668µs 400ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000833 | 00000832 SST    |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (0 MiB, fresh, 38 bytes, 1 entries, 0 tombstones)
+  2 | 00000834 | 00000830 SST    |                 [========================================]                                           | 2a1a8f36397288b8-93a7cd44f392ec10 (0 MiB, fresh, 24663 bytes, 3 entries, 0 tombstones)
+  1 | 00000835 | 00000831 SST    |  [================================================================================================]  | 0353d38e3ad945a9-fd646b6229cac8df (0 MiB, fresh, 375638 bytes, 146 entries, 0 tombstones)
+  0 | 00000837 | Compaction:
+  0 | 00000837 | MERGE (1 keys):
+  0 | 00000837 | 00000824 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000837 | 00000832 INPUT  |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb
+  0 | 00000837 | 00000836 OUTPUT |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (compacted)
+Time 2026-12-15T13:31:09.133737Z
+Commit 00000838 1 keys in 29ms 239µs 600ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000837 | 00000836 SST    |                                                                             O                        | c44bdff4074eecdb-c44bdff4074eecdb (0 MiB, compacted, 38 bytes, 1 entries, 0 tombstones)
+  0 | 00000837 | 00000824 00000832 OBSOLETE SST
+    |          | 00000824 00000832 SST DELETED
+    |          | 00000825 00000833 META DELETED
