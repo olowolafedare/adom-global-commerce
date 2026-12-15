@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { mapProduct } from "../../packages/database/client/index.mjs";
+import { isPublicProduct } from "../../packages/shared/public-product-safety.mjs";
 import { query } from "./db";
 
 export interface Product {
@@ -65,7 +66,7 @@ export async function listPublicProducts(limit = 48): Promise<Product[]> {
      order by p.express desc, p.created_at desc limit $1`,
     [limit],
   );
-  return rows.map(toProduct);
+  return rows.map(toProduct).filter(isPublicProduct);
 }
 
 export async function getPublicProduct(id: string): Promise<Product | null> {
@@ -73,7 +74,8 @@ export async function getPublicProduct(id: string): Promise<Product | null> {
     `${PRODUCT_SELECT} where p.id = $1 and p.status in ('active', 'approved') limit 1`,
     [id],
   );
-  return rows[0] ? toProduct(rows[0]) : null;
+  const product = rows[0] ? toProduct(rows[0]) : null;
+  return isPublicProduct(product) ? product : null;
 }
 
 export async function listCategories(): Promise<
