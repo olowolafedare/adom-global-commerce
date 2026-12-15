@@ -729,8 +729,7 @@ const { catalogue } = await import("../packages/database/client/index.mjs");
 
 const env = {
   DATABASE_URL: "postgres://adom-test/adom",
-  ADOM_FRONTEND_ORIGIN: "https://adom.example",
-  ADOM_BACKEND_ORIGIN: "https://adom.example",
+  ADOM_APP_ORIGIN: "https://adom.example",
   XEDRUO_CENTRAL_AUTH_URL: "https://auth.example",
   XEDRUO_CENTRAL_AUTH_API_KEY: "test-api-key",
   ADOM_SESSION_SECRET: "unit-test-session-secret-value-0123456789",

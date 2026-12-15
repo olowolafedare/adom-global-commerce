@@ -50,7 +50,7 @@ test("health reports an unconfigured database without throwing", async () => {
 });
 
 test("google callback redirects with mutable headers instead of throwing", async () => {
-  const response = await app.request("/api/auth/google/callback", {}, { ADOM_FRONTEND_ORIGIN: "https://adom.example" });
+  const response = await app.request("/api/auth/google/callback", {}, { ADOM_APP_ORIGIN: "https://adom.example" });
   assert.equal(response.status, 302);
   assert.equal(response.headers.get("location"), "https://adom.example/account?auth_error=oauth_failed");
   const setCookies = response.headers.getSetCookie();

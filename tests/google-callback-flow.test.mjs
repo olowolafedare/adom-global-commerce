@@ -19,8 +19,7 @@ function cookieSentFor(cookiePath, requestPath) {
 }
 
 const env = {
-  ADOM_FRONTEND_ORIGIN: "https://adom.example",
-  ADOM_BACKEND_ORIGIN: "https://adom.example",
+  ADOM_APP_ORIGIN: "https://adom.example",
   XEDRUO_CENTRAL_AUTH_URL: "https://auth.example",
   XEDRUO_CENTRAL_AUTH_API_KEY: "test-api-key",
   ADOM_SESSION_SECRET: "unit-test-session-secret-value-0123456789",
