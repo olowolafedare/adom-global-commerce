@@ -1,4 +1,4 @@
-import { Client, Pool } from "pg";
+import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import * as schema from "../schema/index.mjs";
 import catalogue from "../../shared/catalog.json" with { type: "json" };
