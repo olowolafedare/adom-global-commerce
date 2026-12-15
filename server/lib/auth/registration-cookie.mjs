@@ -59,12 +59,18 @@ export function clearRegistrationCookieOptions(env, secure) {
 
 export function getAdomOrigin(env) {
   const configured =
-    env.ADOM_FRONTEND_ORIGIN ??
-    (typeof process !== "undefined" ? process.env.ADOM_FRONTEND_ORIGIN : undefined);
-  if (!configured) throw new Error("ADOM_FRONTEND_ORIGIN is not configured.");
+    env?.ADOM_APP_ORIGIN ??
+    env?.ADOM_FRONTEND_ORIGIN ??
+    env?.ADOM_BACKEND_ORIGIN ??
+    (typeof process !== "undefined"
+      ? process.env.ADOM_APP_ORIGIN ??
+        process.env.ADOM_FRONTEND_ORIGIN ??
+        process.env.ADOM_BACKEND_ORIGIN
+      : undefined);
+  if (!configured) throw new Error("ADOM_APP_ORIGIN is not configured.");
   const url = new URL(configured);
   if (url.protocol !== "https:" || url.username || url.password) {
-    throw new Error("ADOM_FRONTEND_ORIGIN must be an HTTPS origin.");
+    throw new Error("ADOM_APP_ORIGIN must be an HTTPS origin.");
   }
   return url.origin;
 }

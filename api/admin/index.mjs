@@ -40,7 +40,7 @@ adminRoutes.post("/admin/products/media", async (c) => {
       httpMetadata: { contentType: file.type },
     });
 
-    const mediaBase = String(c.env.PUBLIC_MEDIA_URL || c.env.ADOM_BACKEND_ORIGIN || "").replace(/\/+$/, "");
+    const mediaBase = String(c.env.PUBLIC_MEDIA_URL || c.env.ADOM_APP_ORIGIN || c.env.ADOM_BACKEND_ORIGIN || "").replace(/\/+$/, "");
     const publicUrl = c.env.PUBLIC_MEDIA_URL
       ? `${mediaBase}/${key}`
       : `${mediaBase}/api/media/${key}`;

@@ -11,6 +11,7 @@ import {
   ADOM_APPLICATION_GOOGLE_LOGIN_COOKIE,
 } from "../../../../../server/lib/auth/application-google-login-cookie.mjs";
 import { getSafeAuthReturnTo } from "../../../../../server/lib/auth/safe-return-to.ts";
+import { getAdomOrigin } from "../../../../../server/lib/auth/registration-cookie.mjs";
 
 export const googleLoginStartRoute = new Hono();
 
@@ -22,15 +23,7 @@ googleLoginStartRoute.post("/", async (c) => {
     const secure =
       new URL(c.req.url).protocol === "https:" ||
       c.req.header("cf-connecting-ip") !== undefined;
-    const backendOrigin =
-      env.ADOM_BACKEND_ORIGIN ||
-      (typeof process !== "undefined"
-        ? process.env.ADOM_BACKEND_ORIGIN
-        : undefined);
-    if (!backendOrigin) {
-      throw new Error("ADOM_BACKEND_ORIGIN is not configured.");
-    }
-    const callbackUri = new URL("/api/auth/google/callback", backendOrigin).toString();
+    const callbackUri = new URL("/api/auth/google/callback", getAdomOrigin(env)).toString();
 
     const { transaction, sealed } =
       await createApplicationGoogleLoginTransaction(env);

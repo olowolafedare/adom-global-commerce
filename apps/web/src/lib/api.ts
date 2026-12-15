@@ -119,7 +119,7 @@ export class ApiError extends Error {
   }
 }
 
-const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+const BASE = "";
 
 const FETCH_TIMEOUT_MS = 30000;
 
