@@ -1,0 +1,11 @@
+-- 0009_groovy_sauron
+-- Snapshot catch-up marker (intentional no-op).
+--
+-- Migrations 0002-0008 were applied to production out-of-band and recorded
+-- in drizzle.__drizzle_migrations, but meta snapshots only existed up to
+-- 0001. The SQL originally generated here re-created tables/indexes that
+-- 0002-0008 already created, so it must NOT be applied. This file keeps the
+-- generated 0009 snapshot (which now matches the Drizzle schema in
+-- packages/database/schema) as the baseline for future generates
+-- while applying nothing to existing databases.
+SELECT 1;
