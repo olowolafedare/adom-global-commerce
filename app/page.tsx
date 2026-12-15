@@ -202,7 +202,7 @@ export default async function HomePage() {
       </section>
 
       {[...byCategory.entries()]
-        .filter(([slug, list]) => list.length > 0 && !(featured.length > 0 && list.every((p) => featured.some((f) => f.id === p.id))))
+        .filter(([, list]) => list.length > 0 && !(featured.length > 0 && list.every((p) => featured.some((f) => f.id === p.id))))
         .slice(0, 3)
         .map(([slug, list]) => (
           <section key={slug} className="mt-10" aria-label={`${slug} products`}>
