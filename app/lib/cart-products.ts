@@ -1,3 +1,4 @@
+import { isPublicProduct } from "../../packages/shared/public-product-safety.mjs";
 import { query } from "./db";
 
 export interface CartProduct {
@@ -15,12 +16,13 @@ export async function getCartProducts(productIds: string[]): Promise<CartProduct
   const rows = await query<{
     id: string;
     name: string;
+    blurb: string | null;
     price: number;
     seller: string | null;
     image: string | null;
     stock: number;
   }>(
-    `select p.id, p.name, v.price, p.seller,
+    `select p.id, p.name, p.blurb, v.price, p.seller,
             (select url from product_images where product_id = p.id order by position asc limit 1) as image,
             (select coalesce(sum(i.quantity),0) from inventory i
                join product_variants pv on pv.id = i.variant_id
@@ -33,7 +35,7 @@ export async function getCartProducts(productIds: string[]): Promise<CartProduct
        where p.id in (${placeholders}) and p.status in ('active', 'approved')`,
     productIds,
   );
-  return rows.map((r) => ({
+  return rows.filter(isPublicProduct).map((r) => ({
     id: r.id,
     name: r.name,
     price: Number(r.price),
