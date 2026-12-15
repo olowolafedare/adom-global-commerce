@@ -73,8 +73,7 @@ export default async function SellerOrderDetailPage({
 
   if (!order) {
     return (
-      <html lang="en">
-        <body className="flex min-h-screen flex-col">
+        <div className="flex min-h-screen flex-col">
           <SiteHeader user={user} isSeller={true} categories={[]} />
           <main className="flex-1 flex items-center justify-center">
             <div className="text-center">
@@ -82,14 +81,12 @@ export default async function SellerOrderDetailPage({
               <Link href="/seller/orders" className="mt-4 inline-block text-emerald-700 underline">Back to orders</Link>
             </div>
           </main>
-        </body>
-      </html>
+        </div>
     );
   }
 
   return (
-    <html lang="en">
-      <body className="flex min-h-screen flex-col">
+      <div className="flex min-h-screen flex-col">
         <SiteHeader user={user} isSeller={true} categories={[]} />
         <main className="flex-1">
           <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Seller navigation">
@@ -261,7 +258,6 @@ export default async function SellerOrderDetailPage({
             </div>
           </div>
         </main>
-      </body>
-    </html>
+      </div>
   );
 }

@@ -4,7 +4,7 @@
 type AppRoutes = "/" | "/account" | "/account/addresses" | "/account/orders" | "/account/orders/[id]" | "/account/profile" | "/account/settings" | "/account/wishlist" | "/admin" | "/admin/categories" | "/admin/commissions" | "/admin/customers" | "/admin/disputes" | "/admin/orders" | "/admin/orders/[id]" | "/admin/payouts" | "/admin/products" | "/admin/refunds" | "/admin/sellers" | "/admin/sellers/[id]" | "/admin/settings" | "/cart" | "/category/[slug]" | "/checkout" | "/product/[id]" | "/search" | "/seller/dashboard" | "/seller/earnings" | "/seller/orders" | "/seller/orders/[id]" | "/seller/payouts" | "/seller/products" | "/seller/register" | "/seller/settings" | "/seller/store"
 type AppRouteHandlerRoutes = "/api/[...path]" | "/api/account/privacy" | "/api/account/profile" | "/api/addresses/delete" | "/api/admin/payouts/process-eligible" | "/api/orders/[id]/confirm-delivery" | "/api/payments/webhook" | "/api/seller/orders/[id]/delivery-confirm" | "/api/wishlist" | "/api/wishlist/add" | "/api/wishlist/remove" | "/auth/start"
 type PageRoutes = never
-type LayoutRoutes = "/" | "/admin" | "/seller"
+type LayoutRoutes = "/" | "/admin" | "/cart" | "/checkout" | "/seller"
 type RedirectRoutes = never
 type RewriteRoutes = never
 type Routes = AppRoutes | PageRoutes | LayoutRoutes | RedirectRoutes | RewriteRoutes | AppRouteHandlerRoutes
@@ -67,6 +67,8 @@ export type ParamsOf<Route extends Routes> = ParamMap[Route]
 interface LayoutSlotMap {
   "/": never
   "/admin": never
+  "/cart": never
+  "/checkout": never
   "/seller": never
 }
 

@@ -19,22 +19,19 @@ export default async function AdminSellerDetailPage({
 
   if (!seller) {
     return (
-      <html lang="en">
-        <body className="flex min-h-screen flex-col">
+        <div className="flex min-h-screen flex-col">
           <main className="flex-1 flex items-center justify-center">
             <div className="text-center">
               <h1 className="text-2xl font-bold text-[#183B27]">Seller not found</h1>
               <Link href="/admin/sellers" className="mt-4 inline-block text-emerald-700 underline">Back to sellers</Link>
             </div>
           </main>
-        </body>
-      </html>
+        </div>
     );
   }
 
   return (
-    <html lang="en">
-      <body className="flex min-h-screen flex-col">
+      <div className="flex min-h-screen flex-col">
         <main className="flex-1">
           <nav className="border-b border-[#DCE4D9] bg-white" aria-label="Admin navigation">
             <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
@@ -145,7 +142,6 @@ export default async function AdminSellerDetailPage({
             </div>
           </div>
         </main>
-      </body>
-    </html>
+      </div>
   );
 }
