@@ -1,8 +1,9 @@
-import Link from "next/link";
 import { searchProducts, listCategories } from "@/lib/catalog";
+import { Pagination } from "@/components/Pagination";
 import { ProductCard } from "@/components/ProductCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { query } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
 import { SearchSort } from "./SearchSort";
 
 export const dynamic = "force-dynamic";
@@ -32,14 +33,7 @@ async function SearchContent({ searchParams }: { searchParams: Awaited<SearchPag
   const [results, categories, user] = await Promise.all([
     searchProducts({ q, category, minPrice, maxPrice, sort, limit, offset }),
     listCategories().catch(() => []),
-    (async () => {
-      try {
-        const { requireUser } = await import("@/lib/auth");
-        return await requireUser("/search");
-      } catch {
-        return null;
-      }
-    })(),
+    currentUser().catch(() => null),
   ]);
 
   const isSeller = user
@@ -80,9 +74,11 @@ async function SearchContent({ searchParams }: { searchParams: Awaited<SearchPag
             </div>
           </div>
 
+          <Pagination page={page} totalPages={totalPages} total={results.total} limit={limit} buildHref={pageHref} className="mb-5" />
+
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {results.products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {results.products.map((product, index) => (
+              <ProductCard key={product.id} product={product} index={index} />
             ))}
           </div>
 
@@ -93,29 +89,7 @@ async function SearchContent({ searchParams }: { searchParams: Awaited<SearchPag
             </div>
           )}
 
-          {totalPages > 1 && (
-            <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
-              {page > 1 && (
-                <Link
-                  href={pageHref(page - 1)}
-                  className="rounded-lg border border-[#D5DECF] px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
-                >
-                  Previous
-                </Link>
-              )}
-              <span className="px-4 text-sm text-[#53665A]">
-                Page {page} of {totalPages}
-              </span>
-              {page < totalPages && (
-                <Link
-                  href={pageHref(page + 1)}
-                  className="rounded-lg border border-[#D5DECF] px-4 py-2 text-sm font-medium hover:bg-[#EEF0E4]"
-                >
-                  Next
-                </Link>
-              )}
-            </nav>
-          )}
+          <Pagination page={page} totalPages={totalPages} total={results.total} limit={limit} buildHref={pageHref} className="mt-8" />
         </div>
       </main>
     </>

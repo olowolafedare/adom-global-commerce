@@ -1,8 +1,9 @@
-import Link from "next/link";
 import { searchProducts, listCategories } from "@/lib/catalog";
+import { Pagination } from "@/components/Pagination";
 import { ProductCard } from "@/components/ProductCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { query } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
 import { CategorySort } from "./CategorySort";
 
 export const dynamic = "force-dynamic";
@@ -33,14 +34,7 @@ async function CategoryContent({ params, searchParams }: { params: Awaited<Categ
   const [results, categories, user] = await Promise.all([
     searchProducts({ category: slug, sort, limit, offset }),
     listCategories().catch(() => []),
-    (async () => {
-      try {
-        const { requireUser } = await import("@/lib/auth");
-        return await requireUser(`/category/${slug}`);
-      } catch {
-        return null;
-      }
-    })(),
+    currentUser().catch(() => null),
   ]);
 
   const categoryInfo = categories.find((c) => c.slug === slug);

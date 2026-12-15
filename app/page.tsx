@@ -43,21 +43,81 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
 };
 
 export default async function HomePage() {
-  const [products, categories] = await Promise.all([
-    listPublicProducts(24).catch(() => []),
+  const user = await currentUser().catch(() => null);
+  const [pool, categories, latestRes, popularRes] = await Promise.all([
+    listPublicProducts(48).catch(() => []),
     listCategories().catch(() => []),
+    searchProducts({ limit: 24 }).catch(() => ({ products: [] as Product[], total: 0 })),
+    searchProducts({ sort: "rating", limit: 24 }).catch(() => ({ products: [] as Product[], total: 0 })),
   ]);
+  const isSeller = user
+    ? await query(`select 1 as one from seller_members where user_id = $1 and is_active = true limit 1`, [user.id])
+        .then((r) => r.length > 0)
+        .catch(() => false)
+    : false;
 
-  const byCategory = new Map<string, typeof products>();
-  for (const product of products) {
+  const shown = new Set<string>();
+  const take = (list: Product[], n: number) => {
+    const out: Product[] = [];
+    for (const p of list) {
+      if (out.length >= n) break;
+      if (shown.has(p.id)) continue;
+      shown.add(p.id);
+      out.push(p);
+    }
+    return out;
+  };
+
+  const flashDeals = take(pool.filter((p) => p.oldPrice != null && p.oldPrice > p.price), 8);
+  const featured = take(pool, 12);
+  const latest = take(latestRes.products, 8);
+  const popular = take(popularRes.products.filter((p) => p.rating > 0), 8);
+
+  const byCategory = new Map<string, Product[]>();
+  for (const product of pool) {
+    if (shown.has(product.id)) continue;
     const list = byCategory.get(product.category) ?? [];
     if (list.length < 8) list.push(product);
     byCategory.set(product.category, list);
   }
-  const featured = products.slice(0, 12);
+
+  const section = (
+    title: string,
+    eyebrow: string,
+    href: string,
+    linkLabel: string,
+    items: Product[],
+    aria: string,
+  ) =>
+    items.length ? (
+      <section key={title} className="mt-10" aria-label={aria}>
+        <div className="flex items-end justify-between gap-2">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#64816D]">{eyebrow}</p>
+            <h2 className="mt-0.5 text-lg font-bold text-[#183B27] sm:text-xl">{title}</h2>
+          </div>
+          <Link href={href} className="text-xs font-semibold text-[#065F46] hover:underline">
+            {linkLabel}
+          </Link>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {items.map((product, index) => (
+            <ProductCard key={product.id} product={product} index={index} />
+          ))}
+        </div>
+      </section>
+    ) : null;
+
+  const allShownCount = shown.size;
 
   return (
-    <div className="mx-auto max-w-[1240px] px-4 pb-24 sm:px-8 sm:pb-12">
+    <>
+      <SiteHeader
+        user={user ? { id: user.id, name: user.name, email: user.email, role: user.role } : null}
+        isSeller={isSeller}
+        categories={categories}
+      />
+      <div className="mx-auto max-w-[1240px] px-4 pb-24 sm:px-8 sm:pb-12">
       <section className="adom-canvas relative mt-4 overflow-hidden rounded-3xl bg-[#050706] text-white">
         <div className="adom-topo absolute inset-0" aria-hidden="true" />
         <div className="relative px-5 py-10 sm:px-10 sm:py-14">
@@ -175,36 +235,19 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className="mt-10" aria-label="Featured products">
-        <div className="flex items-end justify-between gap-2">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#64816D]">
-              Adom marketplace
-            </p>
-            <h2 className="mt-0.5 text-lg font-bold text-[#183B27] sm:text-xl">Latest listings</h2>
-          </div>
-          <span className="flex items-center gap-3">
-            <span className="hidden text-xs text-[#6A7D70] sm:inline">{products.length} items</span>
-            <Link href="/search" className="text-xs font-semibold text-[#065F46] hover:underline">
-              View all
-            </Link>
-          </span>
-        </div>
-        {featured.length ? (
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {featured.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} />
-            ))}
-          </div>
-        ) : (
-          <p className="mt-4 rounded-2xl border border-dashed border-[#CBD8CB] bg-white px-6 py-10 text-center text-[#6A7D70]">
-            New approved products from our sellers will appear here soon.
-          </p>
-        )}
-      </section>
+      {section("Flash deals", "Real discounts from sellers", "/search?sort=low", "View deals", flashDeals, "Flash deals")}
+      {section("Featured products", "Adom marketplace", "/search", "View all", featured, "Featured products")}
+      {section("Latest listings", "Newest approved", "/search?sort=newest", "View all", latest, "Latest listings")}
+      {section("Popular right now", "Top rated by shoppers", "/search?sort=rating", "View all", popular, "Popular products")}
+
+      {!allShownCount ? (
+        <p className="mt-10 rounded-2xl border border-dashed border-[#CBD8CB] bg-white px-6 py-10 text-center text-[#6A7D70]">
+          New approved products from our sellers will appear here soon.
+        </p>
+      ) : null}
 
       {[...byCategory.entries()]
-        .filter(([, list]) => list.length > 0 && !(featured.length > 0 && list.every((p) => featured.some((f) => f.id === p.id))))
+        .filter(([, list]) => list.length > 0)
         .slice(0, 3)
         .map(([slug, list]) => (
           <section key={slug} className="mt-10" aria-label={`${slug} products`}>
@@ -248,8 +291,7 @@ export default async function HomePage() {
           </div>
         </section>
       </Reveal>
-
-      <MobileTabBar />
-    </div>
+      </div>
+    </>
   );
 }
