@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 
 import { catalogue, sql } from "../../packages/database/client/index.mjs";
+import { isPublicProduct, PUBLIC_PRODUCT_SQL_FILTER } from "../../packages/shared/public-product-safety.mjs";
 import { errorResponse, requireCustomer } from "../../server/http.mjs";
 import { splitLinesBySeller } from "../../server/lib/marketplace/order-split.mjs";
 import { resolveCommissionRate } from "../../server/lib/marketplace/commissions.mjs";
@@ -16,13 +17,15 @@ const MAX_LINE_QUANTITY = 20;
 
 async function defaultVariantFor(db, productId) {
   const rows = await db.query(
-    `select id from product_variants
-     where product_id = $1 and is_available = true
-     order by is_default desc, created_at asc
+    `select v.id, p.name, p.blurb from product_variants v
+     join products p on p.id = v.product_id
+     where v.product_id = $1 and v.is_available = true
+       and p.status in ('active', 'approved') and ${PUBLIC_PRODUCT_SQL_FILTER}
+     order by v.is_default desc, v.created_at asc
      limit 1`,
     [productId],
   );
-  return rows[0] ?? null;
+  return isPublicProduct(rows[0]) ? rows[0] : null;
 }
 
 orderRoutes.get("/cart", async (c) => {
@@ -32,19 +35,19 @@ orderRoutes.get("/cart", async (c) => {
     const db = sql(customer.env);
     try {
       const rows = await db.query(
-        `select p.id, p.name, p.seller, p.location, p.badge, p.icon, p.category_slug,
+        `select p.id, p.name, p.blurb, p.seller, p.location, p.badge, p.icon, p.category_slug,
                 v.id as variant_id, v.name as variant_name, v.price, v.compare_at_price,
                 ci.quantity
          from cart_items ci
          join carts ca on ca.id = ci.cart_id
          join product_variants v on v.id = ci.variant_id
          join products p on p.id = v.product_id
-         where ca.customer_id = $1
+         where ca.customer_id = $1 and p.status in ('active', 'approved') and ${PUBLIC_PRODUCT_SQL_FILTER}
          order by ci.updated_at asc`,
         [customer.customer.id],
       );
       return c.json({
-        items: rows.map((row) => ({
+        items: rows.filter(isPublicProduct).map((row) => ({
           id: row.id,
           productId: row.id,
           variantId: row.variant_id,
@@ -278,17 +281,18 @@ orderRoutes.post("/orders", async (c) => {
         }
         const variants = await db.query(
           `select v.id as variant_id, v.sku, v.price, v.name as variant_name,
-                  p.name as product_name, p.seller, p.seller_subject,
+                  p.name as product_name, p.blurb, p.seller, p.seller_subject,
                   p.delivery_fee, p.delivery_mode
            from product_variants v
            join products p on p.id = v.product_id
            where v.product_id = $1 and v.is_available = true and p.status in ('active', 'approved')
+             and ${PUBLIC_PRODUCT_SQL_FILTER}
            order by v.is_default desc, v.created_at asc
            limit 1`,
           [productId],
         );
         const variant = variants[0];
-        if (!variant) {
+        if (!variant || !isPublicProduct({ name: variant.product_name, blurb: variant.blurb })) {
           return c.json({ error: "One of the items is no longer available." }, 400);
         }
         const unitPrice = Number(variant.price);

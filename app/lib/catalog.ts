@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { mapProduct } from "../../packages/database/client/index.mjs";
+import { isPublicProduct, PUBLIC_PRODUCT_SQL_FILTER } from "../../packages/shared/public-product-safety.mjs";
 import { query } from "./db";
 
 export interface Product {
@@ -61,19 +62,20 @@ function toProduct(row: Record<string, unknown>): Product {
 
 export async function listPublicProducts(limit = 48): Promise<Product[]> {
   const rows = await query<Record<string, unknown>>(
-    `${PRODUCT_SELECT} where p.status in ('active', 'approved')
+    `${PRODUCT_SELECT} where p.status in ('active', 'approved') and ${PUBLIC_PRODUCT_SQL_FILTER}
      order by p.express desc, p.created_at desc limit $1`,
     [limit],
   );
-  return rows.map(toProduct);
+  return rows.map(toProduct).filter(isPublicProduct);
 }
 
 export async function getPublicProduct(id: string): Promise<Product | null> {
   const rows = await query<Record<string, unknown>>(
-    `${PRODUCT_SELECT} where p.id = $1 and p.status in ('active', 'approved') limit 1`,
+    `${PRODUCT_SELECT} where p.id = $1 and p.status in ('active', 'approved') and ${PUBLIC_PRODUCT_SQL_FILTER} limit 1`,
     [id],
   );
-  return rows[0] ? toProduct(rows[0]) : null;
+  const product = rows[0] ? toProduct(rows[0]) : null;
+  return isPublicProduct(product) ? product : null;
 }
 
 export async function listCategories(): Promise<
@@ -109,7 +111,7 @@ export async function searchProducts(params: {
   limit?: number;
   offset?: number;
 }): Promise<{ products: Product[]; total: number }> {
-  const where: string[] = [`p.status in ('active', 'approved')`];
+  const where: string[] = [`p.status in ('active', 'approved')`, PUBLIC_PRODUCT_SQL_FILTER];
   const values: unknown[] = [];
   const add = (v: unknown) => {
     values.push(v);
