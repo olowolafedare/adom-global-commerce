@@ -40,8 +40,32 @@ async function ProductContent({ product, user }: { product: Awaited<ReturnType<t
     : false;
   const categories = await listCategories().catch(() => []);
 
+  const productSchema = generateProductSchema({
+    name: product.name,
+    description: product.blurb,
+    image: product.image ? [product.image] : [],
+    brand: product.seller,
+    sku: product.id,
+    price: product.price,
+    currency: "NGN",
+    availability: product.stock > 0 ? "InStock" : "OutOfStock",
+    sellerName: product.seller,
+    sellerUrl: `${process.env.NEXT_PUBLIC_SITE_URL}/seller/${product.seller}`,
+    rating: product.rating,
+    reviewCount: product.reviews,
+    category: product.category,
+  });
+
+  const breadcrumbSchema = generateBreadcrumbSchema([
+    { name: "Home", url: `${process.env.NEXT_PUBLIC_SITE_URL}/` },
+    { name: "Products", url: `${process.env.NEXT_PUBLIC_SITE_URL}/search` },
+    { name: product.name, url: `${process.env.NEXT_PUBLIC_SITE_URL}/product/${product.id}` },
+  ]);
+
   return (
     <>
+      <JsonLd data={productSchema} />
+      <JsonLd data={breadcrumbSchema} />
       <SiteHeader user={user ? { id: user.id, name: user.name, email: user.email, role: user.role } : null} isSeller={isSeller} categories={categories} />
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
