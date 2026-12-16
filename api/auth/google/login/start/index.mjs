@@ -50,12 +50,20 @@ googleLoginStartRoute.post("/", async (c) => {
         applicationGoogleLoginCookieOptions(env, secure),
     );
 
-    const returnTo = nextParam ? getSafeAuthReturnTo(nextParam) : null;
-    if (returnTo) {
+    let returnTo = null;
+    try {
+      const body = await c.req.json().catch(() => null);
+      returnTo =
+        typeof body?.returnTo === "string" ? body.returnTo : nextParam;
+    } catch {
+      returnTo = nextParam;
+    }
+    const sanitized = returnTo ? getSafeAuthReturnTo(returnTo) : null;
+    if (sanitized) {
       response.headers.append(
         "set-cookie",
         "adom_auth_return_to=" +
-          encodeURIComponent(returnTo) +
+          encodeURIComponent(sanitized) +
           "; " +
           applicationGoogleLoginCookieOptions(env, secure),
       );
