@@ -1,12 +1,4 @@
 {
-  "/_not-found/page": "app/_not-found/page.js",
-  "/account/page": "app/account/page.js",
-  "/account/wishlist/page": "app/account/wishlist/page.js",
-  "/api/[...path]/route": "app/api/[...path]/route.js",
-  "/auth/start/route": "app/auth/start/route.js",
-  "/cart/page": "app/cart/page.js",
-  "/category/[slug]/page": "app/category/[slug]/page.js",
-  "/page": "app/page.js",
-  "/search/page": "app/search/page.js",
-  "/seller/register/page": "app/seller/register/page.js"
+  "/api/wishlist/route": "app/api/wishlist/route.js",
+  "/page": "app/page.js"
 }
