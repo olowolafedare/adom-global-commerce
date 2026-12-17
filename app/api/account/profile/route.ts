@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { upsertCustomerAddress } from "@/lib/account";
+import { getCustomerIdForUser, upsertCustomerAddress } from "@/lib/account";
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,6 +15,18 @@ export async function POST(req: NextRequest) {
       if (value !== null) updates[field] = String(value).trim();
     }
 
+    const hasAddress = Boolean(
+      updates.recipient || updates.addressPhone || updates.address || updates.city || updates.region,
+    );
+    if (hasAddress && (!updates.address || !updates.city)) {
+      return NextResponse.json({ error: "Street address and city are required." }, { status: 400 });
+    }
+
+    const customerId = await getCustomerIdForUser(user.id);
+    if (!customerId) {
+      return NextResponse.json({ error: "No customer record is linked to this account." }, { status: 404 });
+    }
+
     const dbHandle = db();
 
     try {
@@ -24,10 +36,9 @@ export async function POST(req: NextRequest) {
       let idx = 1;
       if (updates.name !== undefined) { customerUpdates.push(`name = $${idx++}`); customerValues.push(updates.name || null); }
       if (updates.phone !== undefined) { customerUpdates.push(`phone = $${idx++}`); customerValues.push(updates.phone || null); }
-      if (updates.recipient !== undefined) { customerUpdates.push(`name = $${idx++}`); customerValues.push(updates.recipient || null); }
       if (customerUpdates.length) {
         customerUpdates.push(`updated_at = now()`);
-        customerValues.push(user.id);
+        customerValues.push(customerId);
         await dbHandle.query(
           `update customers set ${customerUpdates.join(", ")} where id = $${idx}`,
           customerValues,
@@ -35,16 +46,14 @@ export async function POST(req: NextRequest) {
       }
 
       // Upsert default address
-      if (updates.address || updates.city) {
+      if (hasAddress) {
         await upsertCustomerAddress(user.id, {
-          label: "Delivery address",
-          recipient: updates.recipient,
-          phone: updates.addressPhone ?? updates.phone,
-          address: updates.address ?? "",
-          city: updates.city ?? "",
-          region: updates.region ?? null,
-          countryCode: updates.countryCode ?? "NG",
-          isDefault: true,
+          recipient: updates.recipient || null,
+          phone: (updates.addressPhone ?? updates.phone) || null,
+          address: updates.address,
+          city: updates.city,
+          region: updates.region || null,
+          countryCode: updates.countryCode || "NG",
         });
       }
 
