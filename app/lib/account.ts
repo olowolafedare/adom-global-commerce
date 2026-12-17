@@ -1,12 +1,14 @@
+import { cache } from "react";
+
 import { query } from "./db";
 
 /**
- * Sessions carry users.id, but customer_addresses.customer_id references
+ * Sessions carry users.id, but addresses, orders and wishlists reference
  * customers.id. The two are unrelated UUIDs; auth_subject is the only link.
  * Returns null when the user has no customer record. Callers must stop there
  * rather than fall back to users.id or create a record to obtain an id.
  */
-export async function getCustomerIdForUser(userId: string): Promise<string | null> {
+export const getCustomerIdForUser = cache(async (userId: string): Promise<string | null> => {
   const rows = await query<{ id: string }>(
     `select c.id
        from users u
@@ -15,7 +17,7 @@ export async function getCustomerIdForUser(userId: string): Promise<string | nul
     [userId],
   );
   return rows[0]?.id ?? null;
-}
+});
 
 export async function getCustomerProfile(userId: string) {
   const customerId = await getCustomerIdForUser(userId);
@@ -48,7 +50,9 @@ export async function getCustomerProfile(userId: string) {
   return rows[0] ?? null;
 }
 
-export async function getCustomerOrders(customerId: string) {
+export async function getCustomerOrders(userId: string) {
+  const customerId = await getCustomerIdForUser(userId);
+  if (!customerId) return [];
   const rows = await query<{
     id: string;
     ref: string;
@@ -72,7 +76,9 @@ export async function getCustomerOrders(customerId: string) {
   return rows;
 }
 
-export async function getOrderDetail(orderId: string, customerId: string) {
+export async function getOrderDetail(orderId: string, userId: string) {
+  const customerId = await getCustomerIdForUser(userId);
+  if (!customerId) return null;
   const rows = await query<{
     id: string;
     ref: string;
@@ -202,7 +208,9 @@ export async function deleteCustomerAddress(addressId: string, userId: string) {
   await query(`delete from customer_addresses where id = $1 and customer_id = $2`, [addressId, customerId]);
 }
 
-export async function getCustomerWishlist(customerId: string) {
+export async function getCustomerWishlist(userId: string) {
+  const customerId = await getCustomerIdForUser(userId);
+  if (!customerId) return [];
   const rows = await query<{
     product_id: string;
     name: string;
@@ -228,7 +236,10 @@ export async function getCustomerWishlist(customerId: string) {
   return rows;
 }
 
-export async function addToWishlist(customerId: string, productId: string) {
+/** Returns false, saving nothing, when the user has no customer record. */
+export async function addToWishlist(userId: string, productId: string): Promise<boolean> {
+  const customerId = await getCustomerIdForUser(userId);
+  if (!customerId) return false;
   await query(
     `insert into wishlists (customer_id) values ($1) on conflict (customer_id) do nothing`,
     [customerId],
@@ -239,9 +250,12 @@ export async function addToWishlist(customerId: string, productId: string) {
      on conflict (wishlist_id, product_id) do nothing`,
     [customerId, productId],
   );
+  return true;
 }
 
-export async function removeFromWishlist(customerId: string, productId: string) {
+export async function removeFromWishlist(userId: string, productId: string) {
+  const customerId = await getCustomerIdForUser(userId);
+  if (!customerId) return;
   await query(
     `delete from wishlist_items where wishlist_id = (select id from wishlists where customer_id = $1) and product_id = $2`,
     [customerId, productId],

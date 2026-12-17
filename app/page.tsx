@@ -16,9 +16,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { currentUser } from "./lib/auth";
-import { listCategories, listPublicProducts, searchProducts, type Product } from "./lib/catalog";
-import { query } from "./lib/db";
+import { currentUser, currentUserIsSeller } from "./lib/auth";
+import { findProducts, listCategories, listPublicProducts, type Product } from "./lib/catalog";
 import { ProductCard } from "./components/ProductCard";
 import { Reveal } from "./components/primitives";
 import { SiteHeader } from "./components/SiteHeader";
@@ -43,18 +42,14 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
 };
 
 export default async function HomePage() {
-  const user = await currentUser().catch(() => null);
-  const [pool, categories, latestRes, popularRes] = await Promise.all([
+  const [user, isSeller, pool, categories, newest, topRated] = await Promise.all([
+    currentUser(),
+    currentUserIsSeller(),
     listPublicProducts(48).catch(() => []),
     listCategories().catch(() => []),
-    searchProducts({ limit: 24 }).catch(() => ({ products: [] as Product[], total: 0 })),
-    searchProducts({ sort: "rating", limit: 24 }).catch(() => ({ products: [] as Product[], total: 0 })),
+    findProducts({ limit: 24 }).catch(() => []),
+    findProducts({ sort: "rating", limit: 24 }).catch(() => []),
   ]);
-  const isSeller = user
-    ? await query(`select 1 as one from seller_members where user_id = $1 and is_active = true limit 1`, [user.id])
-        .then((r) => r.length > 0)
-        .catch(() => false)
-    : false;
 
   const shown = new Set<string>();
   const take = (list: Product[], n: number) => {
@@ -70,8 +65,8 @@ export default async function HomePage() {
 
   const flashDeals = take(pool.filter((p) => p.oldPrice != null && p.oldPrice > p.price), 8);
   const featured = take(pool, 12);
-  const latest = take(latestRes.products, 8);
-  const popular = take(popularRes.products.filter((p) => p.rating > 0), 8);
+  const latest = take(newest, 8);
+  const popular = take(topRated.filter((p) => p.rating > 0), 8);
 
   const byCategory = new Map<string, Product[]>();
   for (const product of pool) {

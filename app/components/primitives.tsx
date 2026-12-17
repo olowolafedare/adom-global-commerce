@@ -22,8 +22,9 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      // No opacity here: it would hide server-rendered content until the JavaScript loads
+      initial={reduce ? false : { y }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.7, ease: softEase, delay }}
     >

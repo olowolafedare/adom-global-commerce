@@ -2,9 +2,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { formatPrice } from "@/lib/catalog";
 import { getPublicProduct, listCategories } from "@/lib/catalog";
+import { AddToCartButton } from "@/components/AddToCartButton";
 import { ProductArt } from "@/components/ProductArt";
 import { SiteHeader } from "@/components/SiteHeader";
-import { query } from "@/lib/db";
+import { currentUser, currentUserIsSeller } from "@/lib/auth";
 import { generateProductSchema, generateBreadcrumbSchema } from "@/lib/structured-data";
 import { siteOrigin } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
@@ -31,15 +32,17 @@ export async function generateMetadata({ params }: ProductPageProps) {
   };
 }
 
-async function ProductContent({ product, user }: { product: Awaited<ReturnType<typeof getPublicProduct>>; user: { id: string; name: string | null; email: string | null; role: string } | null }) {
+export default async function ProductPage({ params }: ProductPageProps) {
+  const { id } = await params;
+  const [product, user, isSeller, categories] = await Promise.all([
+    getPublicProduct(id),
+    currentUser(),
+    currentUserIsSeller(),
+    listCategories().catch(() => []),
+  ]);
   if (!product) {
     notFound();
   }
-
-  const isSeller = user
-    ? await query(`select 1 as one from seller_members where user_id = $1 and is_active = true limit 1`, [user.id]).then(r => r.length > 0).catch(() => false)
-    : false;
-  const categories = await listCategories().catch(() => []);
 
   const origin = siteOrigin();
   const productSchema = generateProductSchema({
@@ -82,7 +85,7 @@ async function ProductContent({ product, user }: { product: Awaited<ReturnType<t
           <div className="mt-8 grid gap-8 lg:grid-cols-2">
             <section>
               <ProductArt product={product} className="aspect-square w-full rounded-2xl" />
-              {product.specs.length && (
+              {product.specs.length > 0 && (
                 <dl className="mt-6 grid gap-3 sm:grid-cols-2 text-sm">
                   {product.specs.map((spec, i) => (
                     <div key={i} className="rounded-lg bg-[#EEF0E4] px-3 py-2">
@@ -149,7 +152,12 @@ async function ProductContent({ product, user }: { product: Awaited<ReturnType<t
                 </dl>
               </div>
 
-              <AddToCartButton product={product} />
+              <AddToCartButton
+                productId={product.id}
+                disabled={product.stock <= 0}
+                label={product.stock > 0 ? `Add to cart — ${formatPrice(product.price)}` : "Out of stock"}
+                className="mt-6 w-full sm:w-auto rounded-xl bg-emerald-700 px-8 py-4 text-lg font-bold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-[#D5DECF]"
+              />
 
               {product.returnPolicy && (
                 <details className="group">
@@ -167,39 +175,5 @@ async function ProductContent({ product, user }: { product: Awaited<ReturnType<t
         </section>
       </main>
     </>
-  );
-}
-
-function AddToCartButton({ product }: { product: { id: string; name: string; price: number; stock: number } }) {
-  return (
-    <form action="/api/cart/add" method="POST" className="mt-6">
-      <input type="hidden" name="productId" value={product.id} />
-      <button
-        type="submit"
-        disabled={product.stock <= 0}
-        className="w-full sm:w-auto rounded-xl bg-emerald-700 px-8 py-4 text-lg font-bold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-[#D5DECF]"
-      >
-        {product.stock > 0 ? `Add to cart — ${formatPrice(product.price)}` : "Out of stock"}
-      </button>
-    </form>
-  );
-}
-
-export default async function ProductPage({ params }: ProductPageProps) {
-  const { id } = await params;
-  const [product, user] = await Promise.all([
-    getPublicProduct(id),
-    (async () => {
-      try {
-        const { requireUser } = await import("@/lib/auth");
-        return await requireUser(`/product/${id}`);
-      } catch {
-        return null;
-      }
-    })(),
-  ]);
-
-  return (
-    <ProductContent product={product} user={user} />
   );
 }

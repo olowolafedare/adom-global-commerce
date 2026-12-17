@@ -8,6 +8,8 @@ import { sql } from "../../../packages/database/client/index.mjs";
 import { resolveRole } from "../../roles.mjs";
 
 const COOKIE_NAME = "adom_session";
+// last_used_at is only informational, so it does not need a write on every page view
+const LAST_USED_INTERVAL_MS = 5 * 60 * 1000;
 
 function cookieOptions(env, expiresAt, secure) {
   const parts = ["HttpOnly", "SameSite=Lax", "Path=/"];
@@ -74,7 +76,7 @@ export async function getCurrentSession(env, cookieHeader) {
   try {
     const now = new Date();
     const rows = await db.query(
-      `SELECT s.id, s.user_id, s.auth_mode, s.access_token_encrypted, s.refresh_token_encrypted, s.access_token_expires_at, s.expires_at, u.email, u.name, u.auth_subject,
+      `SELECT s.id, s.user_id, s.auth_mode, s.access_token_encrypted, s.refresh_token_encrypted, s.access_token_expires_at, s.expires_at, s.last_used_at, u.email, u.name, u.auth_subject,
               (SELECT r.role FROM adom_roles r
                 WHERE r.identity_id = u.auth_subject AND r.is_active = true AND r.role = 'admin'
                 LIMIT 1) AS stored_role
@@ -88,10 +90,13 @@ export async function getCurrentSession(env, cookieHeader) {
     if (!rows.length) return null;
 
     const row = rows[0];
-    await db.query(
-      `UPDATE sessions SET last_used_at = $1 WHERE id = $2`,
-      [now, row.id],
-    );
+    const lastUsedAt = row.last_used_at ? new Date(row.last_used_at).getTime() : 0;
+    if (now.getTime() - lastUsedAt >= LAST_USED_INTERVAL_MS) {
+      await db.query(
+        `UPDATE sessions SET last_used_at = $1 WHERE id = $2`,
+        [now, row.id],
+      );
+    }
 
     const authMode = row.auth_mode ?? "central_auth";
     const role = resolveRole(env, row.email, row.stored_role, row.auth_subject);

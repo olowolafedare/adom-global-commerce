@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { formatPrice } from "@/lib/catalog";
-import { requireUser } from "@/lib/auth";
+import { currentUserIsSeller, requireUser } from "@/lib/auth";
 import { getCustomerOrders } from "@/lib/account";
 import { SiteHeader } from "@/components/SiteHeader";
 import { listCategories } from "@/lib/catalog";
-import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +15,7 @@ export default async function OrdersPage() {
   const user = await requireUser("/account/orders");
   const [orders, isSeller, categories] = await Promise.all([
     getCustomerOrders(user.id),
-    query(`select 1 as one from seller_members where user_id = $1 and is_active = true limit 1`, [user.id]).then(r => r.length > 0).catch(() => false),
+    currentUserIsSeller(),
     listCategories().catch(() => []),
   ]);
 
@@ -39,7 +38,7 @@ export default async function OrdersPage() {
                       <p className="font-medium text-[#183B27]">{order.ref}</p>
                       <p className="text-sm text-[#6A7D70]">
                         {new Date(order.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
-                        {order.item_count > 1 ? ` · {order.item_count} items` : ""}
+                        {order.item_count > 1 ? ` · ${order.item_count} items` : ""}
                       </p>
                     </div>
                   </div>
