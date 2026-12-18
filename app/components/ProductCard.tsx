@@ -1,12 +1,12 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import Link from "next/link";
 import { Truck } from "lucide-react";
 
 import { formatPrice } from "../lib/format";
 import type { Product } from "../lib/catalog";
 import { AddToCartButton } from "./AddToCartButton";
+import { HoverPrefetchLink } from "./HoverPrefetchLink";
 import { ProductArt } from "./ProductArt";
 import { StarRating, softEase } from "./primitives";
 import { WishlistButton } from "./WishlistButton";
@@ -25,19 +25,20 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
 
   return (
     <motion.article
-      initial={reduce ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      // No opacity here: it would hide server-rendered products until the JavaScript loads
+      initial={reduce ? false : { y: 24 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.55, ease: softEase, delay: Math.min(index * 0.06, 0.3) }}
       className="group relative flex flex-col overflow-hidden rounded-xl border border-[#E2E8DF] bg-white text-[#183B27] shadow-sm transition-[box-shadow,border-color] duration-200 hover:border-[#065F46]/30 hover:shadow-md"
     >
       <div className="relative aspect-square overflow-hidden bg-[#EEF2EA]">
-        <Link href={`/product/${product.id}`} aria-label={product.name} className="block size-full">
+        <HoverPrefetchLink href={`/product/${product.id}`} aria-label={product.name} className="block size-full">
           <ProductArt
             product={product}
             className="size-full transition-transform duration-500 group-hover:scale-[1.06]"
           />
-        </Link>
+        </HoverPrefetchLink>
         <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
           {product.badge ? (
             <span
@@ -74,12 +75,12 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           <StarRating rating={product.rating} reviews={product.reviews} />
         </div>
 
-        <Link
+        <HoverPrefetchLink
           href={`/product/${product.id}`}
           className="mt-2 line-clamp-2 text-[16.5px] font-semibold leading-snug tracking-[-0.01em] text-[#183B27] hover:text-[#065F46]"
         >
           {product.name}
-        </Link>
+        </HoverPrefetchLink>
 
         <p className="mt-1 truncate text-[13px] text-[#718277]">
           {product.seller} · {product.location}

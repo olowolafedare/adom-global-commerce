@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { formatPrice } from "../lib/catalog";
-import { currentUser, requireUser } from "../lib/auth";
+import { currentUserIsSeller, requireUser } from "../lib/auth";
 import { getCustomerProfile, getCustomerOrders } from "../lib/account";
 import { SiteHeader } from "../components/SiteHeader";
 import { listCategories } from "../lib/catalog";
-import { query } from "../lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -12,13 +11,10 @@ export async function generateMetadata() {
   return { title: "My Account" };
 }
 
-async function AccountContent({ user }: { user: Awaited<ReturnType<typeof requireUser>> }) {
-  const [profile, orders, categories] = await Promise.all([
-    getCustomerProfile(user.id),
-    getCustomerOrders(user.id),
-    listCategories().catch(() => []),
-  ]);
-
+function AccountContent({ profile, orders }: {
+  profile: Awaited<ReturnType<typeof getCustomerProfile>>;
+  orders: Awaited<ReturnType<typeof getCustomerOrders>>;
+}) {
   return (
     <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
       <div className="flex items-center justify-between mb-6">
@@ -104,8 +100,10 @@ async function AccountContent({ user }: { user: Awaited<ReturnType<typeof requir
 
 export default async function AccountPage() {
   const user = await requireUser("/account");
-  const [isSeller, categories] = await Promise.all([
-    query(`select 1 as one from seller_members where user_id = $1 and is_active = true limit 1`, [user.id]).then(r => r.length > 0).catch(() => false),
+  const [profile, orders, isSeller, categories] = await Promise.all([
+    getCustomerProfile(user.id),
+    getCustomerOrders(user.id),
+    currentUserIsSeller(),
     listCategories().catch(() => []),
   ]);
 
@@ -113,7 +111,7 @@ export default async function AccountPage() {
     <>
       <SiteHeader user={{ id: user.id, name: user.name, email: user.email, role: user.role }} isSeller={isSeller} categories={categories} />
       <main className="flex-1">
-        <AccountContent user={user} />
+        <AccountContent profile={profile} orders={orders} />
       </main>
     </>
   );

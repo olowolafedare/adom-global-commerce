@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
+import { currentUserIsSeller, requireUser } from "@/lib/auth";
 import { SiteHeader } from "@/components/SiteHeader";
 import { listCategories } from "@/lib/catalog";
-import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +12,7 @@ export async function generateMetadata() {
 export default async function SettingsPage() {
   const user = await requireUser("/account/settings");
   const [isSeller, categories] = await Promise.all([
-    query(`select 1 as one from seller_members where user_id = $1 and is_active = true limit 1`, [user.id]).then(r => r.length > 0).catch(() => false),
+    currentUserIsSeller(),
     listCategories().catch(() => []),
   ]);
 

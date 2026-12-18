@@ -1,9 +1,8 @@
-import { searchProducts, listCategories } from "@/lib/catalog";
+import { searchProducts, listCategories, parsePage } from "@/lib/catalog";
 import { Pagination } from "@/components/Pagination";
 import { ProductCard } from "@/components/ProductCard";
 import { SiteHeader } from "@/components/SiteHeader";
-import { query } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
+import { currentUser, currentUserIsSeller } from "@/lib/auth";
 import { CategorySort } from "./CategorySort";
 
 export const dynamic = "force-dynamic";
@@ -27,20 +26,18 @@ export async function generateMetadata({ params }: CategoryPageProps) {
 async function CategoryContent({ params, searchParams }: { params: Awaited<CategoryPageProps["params"]>; searchParams: Awaited<CategoryPageProps["searchParams"]> }) {
   const { slug } = params;
   const sort = searchParams.sort ?? "newest";
-  const page = Math.max(1, Number(searchParams.page ?? "1"));
+  const page = parsePage(searchParams.page);
   const limit = 24;
   const offset = (page - 1) * limit;
 
-  const [results, categories, user] = await Promise.all([
+  const [results, categories, user, isSeller] = await Promise.all([
     searchProducts({ category: slug, sort, limit, offset }),
     listCategories().catch(() => []),
-    currentUser().catch(() => null),
+    currentUser(),
+    currentUserIsSeller(),
   ]);
 
   const categoryInfo = categories.find((c) => c.slug === slug);
-  const isSeller = user
-    ? await query(`select 1 as one from seller_members where user_id = $1 and is_active = true limit 1`, [user.id]).then(r => r.length > 0).catch(() => false)
-    : false;
 
   const totalPages = Math.ceil(results.total / limit);
 

@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { cache } from "react";
+
 import { mapProduct } from "../../packages/database/client/index.mjs";
 import { query } from "./db";
 import { formatPrice } from "./format";
@@ -71,17 +73,37 @@ export async function listPublicProducts(limit = 48): Promise<Product[]> {
   return rows.map(toProduct);
 }
 
-export async function getPublicProduct(id: string): Promise<Product | null> {
+// Cached per request: the product page and its metadata both need the product.
+export const getPublicProduct = cache(async (id: string): Promise<Product | null> => {
   const rows = await query<Record<string, unknown>>(
     `${PRODUCT_SELECT} where p.id = $1 and p.status in ('active', 'approved') limit 1`,
     [id],
   );
   return rows[0] ? toProduct(rows[0]) : null;
-}
+});
 
-export async function listCategories(): Promise<
-  { slug: string; name: string; icon: string | null }[]
-> {
+type Category = { slug: string; name: string; icon: string | null };
+
+const CATEGORY_TTL_MS = 60_000;
+// Holds the finished list, never a pending promise: a Workers request must not
+// await I/O that another request started.
+let categoryCache: { categories: Category[]; expiresAt: number } | null = null;
+
+/**
+ * The category list is in the header of every page and is the same for
+ * everyone, so each server instance reuses it for a minute. Failures and empty
+ * lists are not kept.
+ */
+export const listCategories = cache(async (): Promise<Category[]> => {
+  if (categoryCache && categoryCache.expiresAt > Date.now()) return categoryCache.categories;
+  const categories = await loadCategories();
+  if (categories.length) {
+    categoryCache = { categories, expiresAt: Date.now() + CATEGORY_TTL_MS };
+  }
+  return categories;
+});
+
+async function loadCategories(): Promise<Category[]> {
   try {
     const rows = await query<{ slug: string; name: string; icon: string | null }>(
       `select slug, name, icon from product_categories
@@ -102,7 +124,19 @@ export async function listCategories(): Promise<
   }));
 }
 
-export async function searchProducts(params: {
+/** Page number from the URL. Anything that is not a positive number means page 1. */
+export function parsePage(value: string | undefined): number {
+  const page = Math.floor(Number(value));
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
+
+/** Price filter from the URL, or undefined when it is missing or not a number. */
+export function parsePrice(value: string | undefined): number | undefined {
+  const price = value ? Number(value) : NaN;
+  return Number.isFinite(price) ? price : undefined;
+}
+
+interface ProductSearch {
   q?: string;
   category?: string;
   minPrice?: number;
@@ -111,7 +145,9 @@ export async function searchProducts(params: {
   sort?: string;
   limit?: number;
   offset?: number;
-}): Promise<{ products: Product[]; total: number }> {
+}
+
+function buildProductSearch(params: ProductSearch) {
   const where: string[] = [`p.status in ('active', 'approved')`];
   const values: unknown[] = [];
   const add = (v: unknown) => {
@@ -148,20 +184,33 @@ export async function searchProducts(params: {
   const offset = Math.max(params.offset ?? 0, 0);
   const whereSql = where.join(" and ");
 
-  const countRows = await query<{ total: number }>(
-    `select count(*)::int as total from products p
+  return {
+    values,
+    rowsSql: `${PRODUCT_SELECT} where ${whereSql} order by ${order} limit ${limit} offset ${offset}`,
+    countSql: `select count(*)::int as total from products p
      left join lateral (
        select price from product_variants where product_id = p.id
         order by is_default desc, created_at asc limit 1
      ) v on true
      where ${whereSql}`,
-    values,
-  );
-  const rows = await query<Record<string, unknown>>(
-    `${PRODUCT_SELECT} where ${whereSql} order by ${order} limit ${limit} offset ${offset}`,
-    values,
-  );
-  return { products: rows.map(toProduct), total: countRows[0]?.total ?? 0 };
+  };
 }
 
+/** One page of matching products, for callers that do not show a total. */
+export async function findProducts(params: ProductSearch): Promise<Product[]> {
+  const { rowsSql, values } = buildProductSearch(params);
+  const rows = await query<Record<string, unknown>>(rowsSql, values);
+  return rows.map(toProduct);
+}
+
+export async function searchProducts(
+  params: ProductSearch,
+): Promise<{ products: Product[]; total: number }> {
+  const { countSql, values } = buildProductSearch(params);
+  const [countRows, products] = await Promise.all([
+    query<{ total: number }>(countSql, values),
+    findProducts(params),
+  ]);
+  return { products, total: countRows[0]?.total ?? 0 };
+}
 
