@@ -12,7 +12,7 @@
     "db:migrate": "drizzle-kit migrate --config drizzle.config.ts",
     "db:seed": "node --env-file-if-exists=.env packages/database/seed.mjs",
     "build": "opennextjs-cloudflare build",
-    "build:next": "next build",
+    "build:next": "rimraf .next/cache && next build",
     "build:vite": "vite build",
     "start": "next start",
     "cf:build": "opennextjs-cloudflare build",
@@ -104,7 +104,8 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.48.1",
     "vite": "^7.2.6",
-    "wrangler": "^4.172.1"
+    "wrangler": "^4.172.1",
+    "rimraf": "^6.0.1"
   },
   "optionalDependencies": {
     "@emnapi/core": "^1.11.1",
