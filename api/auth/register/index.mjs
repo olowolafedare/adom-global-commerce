@@ -20,12 +20,16 @@ import { getSafeAuthReturnTo } from "../../../server/lib/auth/safe-return-to.ts"
 export const registerRoute = new Hono();
 
 registerRoute.post("/", async (c) => {
+  let caughtError;
   try {
     const env = envOf(c);
     const secure =
       new URL(c.req.url).protocol === "https:" ||
       c.req.header("cf-connecting-ip") !== undefined;
     const body = await c.req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return c.json({ error: "Invalid request body." }, 400);
+    }
     const phoneNumber =
       typeof body.phoneNumber === "string" ? body.phoneNumber.trim() : "";
     const countryCode =
@@ -63,29 +67,29 @@ registerRoute.post("/", async (c) => {
       return response;
     }
 
-    const scope = "register";
+    const logScope = "register";
     if (!password || password.length < 8 || password.length > 1024) {
-      logApiError(scope, new Error("Password validation failed"));
+      logApiError(logScope, new Error("Password validation failed"));
       return c.json(
         { error: "Password must be between 8 and 1024 characters." },
         400,
       );
     }
     if (!countryCode || !phoneNumber) {
-      logApiError(scope, new Error("Phone/country validation failed"));
+      logApiError(logScope, new Error("Phone/country validation failed"));
       return c.json(
         { error: "Choose a country and enter a phone number." },
         400,
       );
     }
     if (!displayName || displayName.length > 120) {
-      logApiError(scope, new Error("Display name validation failed"));
+      logApiError(logScope, new Error("Display name validation failed"));
       return c.json({ error: "Enter a valid display name." }, 400);
     }
 
     const normalizedPhone = normalizeRegistrationPhone(phoneNumber, countryCode);
 
-    logApiError(scope, new Error("Calling Central Auth registration"));
+    logApiError(logScope, new Error("Calling Central Auth registration"));
     const registration = await completeRegistration(
       env,
       { phoneNumber: normalizedPhone, countryCode, password, displayName },
@@ -99,15 +103,16 @@ registerRoute.post("/", async (c) => {
     response.headers.set(
       "set-cookie",
       ADOM_REGISTRATION_COOKIE +
-      "=" +
+        "=" +
         (await sealRegistration(env, { ...registration, returnTo })) +
         "; " +
         registrationCookieOptions(env, secure),
     );
     return response;
   } catch (error) {
+    caughtError = error;
     if (error instanceof CentralAuthError) {
-      logApiError(scope, error);
+      logApiError(logScope, error);
       const status = error.status >= 400 && error.status <= 599 ? error.status : 502;
       const messages = {
         400: "Check your phone number, country, display name, and password, then try again.",
@@ -131,6 +136,10 @@ registerRoute.post("/", async (c) => {
       });
     }
     return errorResponse(c, error);
+  } finally {
+    if (caughtError && !(caughtError instanceof CentralAuthError)) {
+      console.error(`[api] register stack: ${caughtError?.stack ?? String(caughtError)}`);
+    }
   }
 });
 
