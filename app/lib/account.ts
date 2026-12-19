@@ -1,28 +1,58 @@
+import { cache } from "react";
+
 import { query } from "./db";
 
-export async function getCustomerProfile(customerId: string) {
+/**
+ * Sessions carry users.id, but addresses, orders and wishlists reference
+ * customers.id. The two are unrelated UUIDs; auth_subject is the only link.
+ * Returns null when the user has no customer record. Callers must stop there
+ * rather than fall back to users.id or create a record to obtain an id.
+ */
+export const getCustomerIdForUser = cache(async (userId: string): Promise<string | null> => {
+  const rows = await query<{ id: string }>(
+    `select c.id
+       from users u
+       join customers c on c.auth_subject = u.auth_subject
+      where u.id = $1 limit 1`,
+    [userId],
+  );
+  return rows[0]?.id ?? null;
+});
+
+export async function getCustomerProfile(userId: string) {
+  const customerId = await getCustomerIdForUser(userId);
+  if (!customerId) return null;
   const rows = await query<{
     id: string;
     name: string | null;
     email: string;
     phone: string | null;
     recipient: string | null;
+    address_phone: string | null;
     address: string | null;
     city: string | null;
     region: string | null;
-    country_code: string;
+    country_code: string | null;
   }>(
     `select c.id, c.name, c.email, c.phone,
-            a.recipient, a.address, a.city, a.region, a.country_code
+            a.recipient, a.phone as address_phone, a.address, a.city, a.region, a.country_code
        from customers c
-       left join customer_addresses a on a.customer_id = c.id and a.is_default = true
+       left join lateral (
+         select recipient, phone, address, city, region, country_code
+           from customer_addresses
+          where customer_id = c.id
+          order by is_default desc, updated_at desc
+          limit 1
+       ) a on true
       where c.id = $1 limit 1`,
     [customerId],
   );
   return rows[0] ?? null;
 }
 
-export async function getCustomerOrders(customerId: string) {
+export async function getCustomerOrders(userId: string) {
+  const customerId = await getCustomerIdForUser(userId);
+  if (!customerId) return [];
   const rows = await query<{
     id: string;
     ref: string;
@@ -46,7 +76,9 @@ export async function getCustomerOrders(customerId: string) {
   return rows;
 }
 
-export async function getOrderDetail(orderId: string, customerId: string) {
+export async function getOrderDetail(orderId: string, userId: string) {
+  const customerId = await getCustomerIdForUser(userId);
+  if (!customerId) return null;
   const rows = await query<{
     id: string;
     ref: string;
@@ -97,7 +129,9 @@ export async function getOrderDetail(orderId: string, customerId: string) {
   return rows[0] ?? null;
 }
 
-export async function getCustomerAddresses(customerId: string) {
+export async function getCustomerAddresses(userId: string) {
+  const customerId = await getCustomerIdForUser(userId);
+  if (!customerId) return [];
   const rows = await query<{
     id: string;
     label: string;
@@ -119,35 +153,64 @@ export async function getCustomerAddresses(customerId: string) {
   return rows;
 }
 
-export async function upsertCustomerAddress(customerId: string, data: {
-  label?: string;
+/**
+ * Saves the address shown on the profile page: updates it in place when the
+ * customer already has one, and only inserts their first address otherwise.
+ * Returns null, writing nothing, when the user has no customer record.
+ */
+export async function upsertCustomerAddress(userId: string, data: {
   recipient?: string | null;
   phone?: string | null;
   address: string;
   city: string;
   region?: string | null;
   countryCode?: string;
-  isDefault?: boolean;
 }) {
-  const label = data.label ?? "Delivery address";
-  const countryCode = (data.countryCode ?? "NG").toUpperCase();
-  if (data.isDefault) {
-    await query(`update customer_addresses set is_default = false where customer_id = $1`, [customerId]);
-  }
-  const rows = await query<{ id: string }>(
-    `insert into customer_addresses (customer_id, label, recipient, phone, address, city, region, country_code, is_default)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-     returning id`,
-    [customerId, label, data.recipient, data.phone, data.address, data.city, data.region, countryCode, Boolean(data.isDefault)],
+  const customerId = await getCustomerIdForUser(userId);
+  if (!customerId) return null;
+
+  const values = [
+    customerId,
+    data.recipient ?? null,
+    data.phone ?? null,
+    data.address,
+    data.city,
+    data.region ?? null,
+    (data.countryCode ?? "NG").toUpperCase(),
+  ];
+  const updated = await query<{ id: string }>(
+    `update customer_addresses
+        set recipient = $2, phone = $3, address = $4, city = $5, region = $6,
+            country_code = $7, is_default = true, updated_at = now()
+      where id = (
+        select id from customer_addresses
+         where customer_id = $1
+         order by is_default desc, updated_at desc
+         limit 1
+      )
+      returning id`,
+    values,
   );
-  return rows[0]?.id;
+  if (updated[0]) return updated[0].id;
+
+  const inserted = await query<{ id: string }>(
+    `insert into customer_addresses (customer_id, recipient, phone, address, city, region, country_code, is_default)
+     values ($1, $2, $3, $4, $5, $6, $7, true)
+     returning id`,
+    values,
+  );
+  return inserted[0]?.id ?? null;
 }
 
-export async function deleteCustomerAddress(addressId: string, customerId: string) {
+export async function deleteCustomerAddress(addressId: string, userId: string) {
+  const customerId = await getCustomerIdForUser(userId);
+  if (!customerId) return;
   await query(`delete from customer_addresses where id = $1 and customer_id = $2`, [addressId, customerId]);
 }
 
-export async function getCustomerWishlist(customerId: string) {
+export async function getCustomerWishlist(userId: string) {
+  const customerId = await getCustomerIdForUser(userId);
+  if (!customerId) return [];
   const rows = await query<{
     product_id: string;
     name: string;
@@ -173,7 +236,10 @@ export async function getCustomerWishlist(customerId: string) {
   return rows;
 }
 
-export async function addToWishlist(customerId: string, productId: string) {
+/** Returns false, saving nothing, when the user has no customer record. */
+export async function addToWishlist(userId: string, productId: string): Promise<boolean> {
+  const customerId = await getCustomerIdForUser(userId);
+  if (!customerId) return false;
   await query(
     `insert into wishlists (customer_id) values ($1) on conflict (customer_id) do nothing`,
     [customerId],
@@ -184,9 +250,12 @@ export async function addToWishlist(customerId: string, productId: string) {
      on conflict (wishlist_id, product_id) do nothing`,
     [customerId, productId],
   );
+  return true;
 }
 
-export async function removeFromWishlist(customerId: string, productId: string) {
+export async function removeFromWishlist(userId: string, productId: string) {
+  const customerId = await getCustomerIdForUser(userId);
+  if (!customerId) return;
   await query(
     `delete from wishlist_items where wishlist_id = (select id from wishlists where customer_id = $1) and product_id = $2`,
     [customerId, productId],

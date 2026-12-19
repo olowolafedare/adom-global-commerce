@@ -144,7 +144,9 @@ orderRoutes.post("/addresses", async (c) => {
   try {
     const customer = await requireCustomer(c);
     if (!customer) return c.json({ error: "Not authenticated." }, 401);
-    const body = await c.req.json().catch(() => ({}));
+    // The "Add address" form on /account/addresses posts form data, not JSON
+    const isForm = (c.req.header("content-type") ?? "").includes("form");
+    const body = await (isForm ? c.req.parseBody() : c.req.json()).catch(() => ({}));
 
     const address = String(body.address ?? body.line1 ?? "").trim();
     const city = String(body.city ?? "").trim();
@@ -187,6 +189,7 @@ orderRoutes.post("/addresses", async (c) => {
           Boolean(body.isDefault),
         ],
       );
+      if (isForm) return c.redirect("/account/addresses", 303);
       return c.json({ address: rows[0] }, 201);
     } finally {
       await db.close();

@@ -1,7 +1,6 @@
-import { requireUser } from "@/lib/auth";
+import { currentUserIsSeller, requireUser } from "@/lib/auth";
 import { SiteHeader } from "@/components/SiteHeader";
 import { listCategories } from "@/lib/catalog";
-import { query } from "@/lib/db";
 import { getCustomerAddresses, upsertCustomerAddress, deleteCustomerAddress } from "@/lib/account";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function AddressesPage() {
   const user = await requireUser("/account/addresses");
   const [isSeller, categories, addresses] = await Promise.all([
-    query(`select 1 as one from seller_members where user_id = $1 and is_active = true limit 1`, [user.id]).then(r => r.length > 0).catch(() => false),
+    currentUserIsSeller(),
     listCategories().catch(() => []),
     getCustomerAddresses(user.id),
   ]);

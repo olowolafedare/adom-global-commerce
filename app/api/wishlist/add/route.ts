@@ -21,7 +21,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing productId" }, { status: 400 });
   }
   try {
-    await addToWishlist(user.id, productId);
+    const added = await addToWishlist(user.id, productId);
+    if (!added) {
+      return NextResponse.json({ error: "No customer record is linked to this account." }, { status: 404 });
+    }
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Failed to add to wishlist" }, { status: 500 });

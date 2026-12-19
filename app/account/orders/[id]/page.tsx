@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { formatPrice } from "@/lib/catalog";
-import { requireUser } from "@/lib/auth";
+import { currentUserIsSeller, requireUser } from "@/lib/auth";
 import { getOrderDetail } from "@/lib/account";
 import { SiteHeader } from "@/components/SiteHeader";
 import { listCategories } from "@/lib/catalog";
-import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -97,7 +96,7 @@ async function OrderContent({ order, user }: { order: Awaited<ReturnType<typeof 
                     {so.tracking_reference && (
                       <p className="text-sm text-[#53665A]">
                         Tracking: <span className="font-mono">{so.tracking_reference}</span>
-                        {so.courier_name ? ` via {so.courier_name}` : ""}
+                        {so.courier_name ? ` via ${so.courier_name}` : ""}
                       </p>
                     )}
                     {so.status === "delivered" && !so.customer_confirmed_at && (
@@ -233,7 +232,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
   const user = await requireUser(`/account/orders/${id}`);
   const [order, isSeller, categories] = await Promise.all([
     getOrderDetail(id, user.id),
-    query(`select 1 as one from seller_members where user_id = $1 and is_active = true limit 1`, [user.id]).then(r => r.length > 0).catch(() => false),
+    currentUserIsSeller(),
     listCategories().catch(() => []),
   ]);
 
