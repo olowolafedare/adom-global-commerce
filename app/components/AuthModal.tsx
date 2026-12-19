@@ -131,7 +131,8 @@ export function AuthModal() {
           body: JSON.stringify({ xedruoId, password }),
         });
         if (!response.ok) throw new Error(await getApiError(response));
-        router.replace(next);
+        setOpen(false);
+        await router.replace(next);
         router.refresh();
         return;
       }
@@ -182,6 +183,7 @@ export function AuthModal() {
           "We couldn't start Google linking. Please try again.",
         );
       }
+      setOpen(false);
       window.location.assign(authorizationUrl);
     } catch (cause) {
       setError(
