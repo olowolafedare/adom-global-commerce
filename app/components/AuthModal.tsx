@@ -44,18 +44,29 @@ export function AuthModal() {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<AuthMode>("sign-in");
-  const [error, setError] = useState("");
+  const initialAuthError = typeof window !== "undefined"
+    ? new URLSearchParams(window.location.search).get("auth_error")
+    : null;
+  const [mode, setMode] = useState<AuthMode>(
+    () => (initialAuthError ? "sign-up" : "sign-in"),
+  );
+  const [error, setError] = useState(() => {
+    if (
+      initialAuthError &&
+      initialAuthError !== "google_account_unlinked"
+    ) {
+      return "Account not found, Tap 'Create an account'";
+    }
+    return "";
+  });
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showUnlinkedNotice, setShowUnlinkedNotice] = useState(false);
+  const [showUnlinkedNotice, setShowUnlinkedNotice] = useState(
+    () => initialAuthError === "google_account_unlinked",
+  );
 
   useEffect(() => {
-    const authError = typeof window !== "undefined"
-      ? new URLSearchParams(window.location.search).get("auth_error")
-      : null;
-    if (!authError) return;
-
+    if (!initialAuthError) return;
     const url = new URL(window.location.href);
     url.searchParams.delete("auth_error");
     window.history.replaceState(
@@ -63,16 +74,7 @@ export function AuthModal() {
       "",
       `${url.pathname}${url.search}${url.hash}`,
     );
-
-    if (authError === "google_account_unlinked") {
-      setShowUnlinkedNotice(true);
-      setMode("sign-up");
-      return;
-    }
-
-    setMode("sign-up");
-    setError("Account not found, Tap 'Create an account'");
-  }, []);
+  }, [initialAuthError]);
 
   useEffect(() => {
     const onOpen = () => {
