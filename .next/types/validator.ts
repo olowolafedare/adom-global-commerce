@@ -765,6 +765,26 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/api/auth/google/login/start/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/auth/google/login/start">> = Specific
+  const handler = {} as typeof import("../../app/api/auth/google/login/start/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/api/auth/google/register/start/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/auth/google/register/start">> = Specific
+  const handler = {} as typeof import("../../app/api/auth/google/register/start/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/api/orders/[id]/confirm-delivery/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/orders/[id]/confirm-delivery">> = Specific
