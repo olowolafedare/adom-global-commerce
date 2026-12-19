@@ -1,3 +1,5 @@
 {"timestamp":"00:00:21.363","source":"Server","level":"LOG","message":""}
 {"timestamp":"00:00:24.448","source":"Server","level":"LOG","message":"○ Compiling / ..."}
 {"timestamp":"00:00:49.511","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:26:51.442","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:53:48.861","source":"Server","level":"ERROR","message":"X [ERROR] Could not access `api.cloudflare.com`. Make sure the domain is set up to be proxied by Cloudflare.\n\n  For more details, refer to https://developers.cloudflare.com/workers/configuration/routing/routes/#set-up-a-route\n\n"}
