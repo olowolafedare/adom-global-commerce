@@ -71,23 +71,8 @@ export function AuthModal() {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/auth/google/login/start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({ returnTo: next }),
-      });
-      if (!response.ok) throw new Error(await getApiError(response));
-      const { authorizationUrl } = await response.json();
-      if (
-        typeof authorizationUrl !== "string" ||
-        !authorizationUrl.startsWith("https://")
-      ) {
-        throw new Error(
-          "We couldn't start Google sign-in. Please try again.",
-        );
-      }
-      window.location.assign(authorizationUrl);
+      const target = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+      window.location.assign(`/auth/start?next=${encodeURIComponent(target)}`);
     } catch (cause) {
       setError(
         cause instanceof Error
