@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, X } from "lucide-react";
 
 import {
   Dialog,
@@ -48,6 +48,31 @@ export function AuthModal() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showUnlinkedNotice, setShowUnlinkedNotice] = useState(false);
+
+  useEffect(() => {
+    const authError = typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("auth_error")
+      : null;
+    if (!authError) return;
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete("auth_error");
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+
+    if (authError === "google_account_unlinked") {
+      setShowUnlinkedNotice(true);
+      setMode("sign-up");
+      return;
+    }
+
+    setMode("sign-up");
+    setError("Account not found, Tap 'Create an account'");
+  }, []);
 
   useEffect(() => {
     const onOpen = () => {
@@ -55,6 +80,7 @@ export function AuthModal() {
       setError("");
       setMode("sign-in");
       setShowPassword(false);
+      setShowUnlinkedNotice(false);
     };
     window.addEventListener(OPEN_AUTH_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_AUTH_EVENT, onOpen);
@@ -185,6 +211,37 @@ export function AuthModal() {
             role="alert"
           >
             {error}
+          </div>
+        )}
+
+        {showUnlinkedNotice && (
+          <div
+            className="mb-4 rounded-xl border border-blue-200 bg-blue-50/70 p-4"
+            role="alert"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-semibold text-[#183B27]">Account not found</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("sign-up");
+                    setShowUnlinkedNotice(false);
+                  }}
+                  className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-[#065F46] hover:underline"
+                >
+                  Create an account <ArrowRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+              <button
+                type="button"
+                aria-label="Dismiss account not found notification"
+                onClick={() => setShowUnlinkedNotice(false)}
+                className="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-white hover:text-slate-700"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         )}
 

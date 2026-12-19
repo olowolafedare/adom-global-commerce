@@ -111,7 +111,7 @@ registerRoute.post("/", async (c) => {
       const status = error.status >= 400 && error.status <= 599 ? error.status : 502;
       const messages = {
         400: "Check your phone number, country, display name, and password, then try again.",
-        409: "These details are already linked to an Adom identity Try signing in or continuing an existing Google link.",
+        409: "These details are already linked to a Xedruo identity Try signing in or continuing an existing Google link.",
         422: "Check your phone number, country, display name, and password, then try again.",
         429: "Too many registration attempts Please wait before trying again.",
       };

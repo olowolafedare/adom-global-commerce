@@ -74,10 +74,16 @@ loginRoute.post("/", async (c) => {
   } catch (error) {
     if (error instanceof CentralAuthError) {
       logApiError(scope, error);
-      if (error.status === 401) {
-        return c.json({ error: "Authentication failed." }, 401);
-      }
-      return c.json({ error: error.message }, error.status);
+      const messages = {
+        401: "Invalid Xedruo ID or password.",
+        403: "Invalid Xedruo ID or password.",
+        409: "Complete Google linking before signing in.",
+        429: "Too many sign-in attempts Please wait before trying again.",
+      };
+      const message = messages[error.status] ?? error.message;
+      return c.json({ error: message }, error.status, {
+        "Cache-Control": "no-store",
+      });
     }
     logApiError(scope, error);
     return errorResponse(c, error);
